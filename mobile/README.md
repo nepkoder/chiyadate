@@ -1,0 +1,32 @@
+# Chiya Date: the app
+
+Flutter with GetX (state and routes), GetIt (services), Dio, Firebase and Lottie.
+
+## Run it
+
+```bash
+flutter pub get
+flutter run                                                        # Android emulator, server on this computer
+flutter run --dart-define=API_URL=http://192.168.1.20:8000/api/v1  # a real phone: this computer's address
+flutter run -t lib/main_demo.dart                                  # signs in as a demo person, without Google
+flutter build apk --dart-define=API_URL=https://your-server/api/v1
+```
+
+Release builds only accept `https` servers and need your own signing key in `android/app/build.gradle.kts`.
+
+## Google sign-in on Android
+
+Add the SHA-1 of the signing key to the Android app in the Firebase console, then replace `android/app/google-services.json` with the new download. Without it Google sign-in ends with an error. iOS needs its own `GoogleService-Info.plist`.
+
+## Where things are
+
+| Part | Place |
+| --- | --- |
+| Start, routes, services | `lib/app` |
+| Theme, API client, shared widgets | `lib/core` |
+| Models and repositories | `lib/data` |
+| Screens, one folder each | `lib/features` |
+| Texts | `assets/i18n/en.json`, `np.json` (the phone's language, or the choice in Settings) |
+| Colours | `lib/core/theme/colors.dart` |
+
+After changing the logo in `assets/brand`: `dart run flutter_launcher_icons` and `dart run flutter_native_splash:create`.

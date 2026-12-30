@@ -1,0 +1,36 @@
+<?php
+
+/* What the app may report, and how an admin reads it. Anything else is refused. */
+return [
+    'keep_days' => (int) env('TRACKING_DAYS', 180),
+
+    'screens' => [
+        'setup' => 'Profile setup',
+        'discover' => 'Discover', 'invitations' => 'Invitations', 'my_chiya' => 'My Chiya', 'explore' => 'Explore', 'profile' => 'Profile',
+        'person' => 'A person', 'create' => 'Create meetup', 'invitation' => 'An invitation', 'meetup' => 'A meetup', 'notifications' => 'Notifications',
+        'spots' => 'Chiya Spots', 'teas' => 'Chiya Menu', 'topics' => 'Guff Topics',
+        'edit_profile' => 'Edit profile', 'preferences' => 'Who to meet', 'personality' => 'Chiya personality',
+        'privacy' => 'Privacy', 'safety' => 'Safety', 'settings' => 'Settings', 'help' => 'Help',
+    ],
+
+    'events' => [
+        'screen' => 'Opened',
+        'app_open' => 'Opened the app',
+        'app_close' => 'Left the app',
+        'setup_step' => 'Reached a profile setup step',
+        'create_step' => 'Reached an invitation step',
+        'filter' => 'Filtered people',
+        'search' => 'Searched',
+        'photo' => 'Chose a photo',
+        'map' => 'Opened a map',
+        'topic' => 'Picked a guff topic',
+        'notification' => 'Opened a notification',
+        'language' => 'Switched language',
+        'theme' => 'Switched theme',
+        'problem' => 'Saw a problem message',
+    ],
+
+    // Steps in order, for the funnels.
+    'setup_steps' => ['about' => 'About you', 'likes' => 'Likes', 'preferences' => 'Who to meet', 'photo' => 'Photo', 'done' => 'Finished'],
+    'create_steps' => ['purpose' => 'Purpose', 'person' => 'Person', 'time' => 'Date and time', 'place' => 'Place', 'note' => 'Note', 'review' => 'Review', 'sent' => 'Sent'],
+];

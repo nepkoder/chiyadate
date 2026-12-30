@@ -1,0 +1,40 @@
+<?php
+
+return [
+    // Times are stored in UTC. This zone is used for daily logs and admin screens.
+    'timezone' => env('CHIYA_TIMEZONE', 'Asia/Kathmandu'),
+    'locales' => ['en', 'ne'],
+    'support_email' => env('SUPPORT_EMAIL', 'support@chiyadate.test'),
+
+    'min_age' => 18,
+
+    'invitations' => [
+        'per_day' => 10,            // new invitations one person may send in 24 hours
+        'decline_pause_days' => 7,  // wait after a decline before inviting the same person
+        'expire_after_days' => 7,   // unanswered invitations expire (or at the proposed time)
+        'min_notice_hours' => 2,
+        'max_days_ahead' => 30,
+        'max_time_changes' => 6,
+    ],
+
+    'meetups' => [
+        'completed_after_hours' => 3,
+    ],
+
+    'activity' => [
+        'path' => storage_path('logs/activity'),
+        'keep_days' => (int) env('ACTIVITY_LOG_DAYS', 90),
+    ],
+
+    // Push notifications only. Leave empty to use in-app notifications alone.
+    'firebase' => [
+        'project_id' => env('FIREBASE_PROJECT_ID'),
+        'credentials' => env('FIREBASE_CREDENTIALS') ? base_path(env('FIREBASE_CREDENTIALS')) : null, // service account JSON, relative to the project
+    ],
+
+    // Whole words that are never allowed in bios and invitation notes.
+    'blocked_words' => [
+        'sex', 'sexy', 'nude', 'nudes', 'naked', 'escort', 'hookup', 'xxx', 'porn',
+        'fuck', 'bitch', 'whore', 'slut', 'randi', 'muji', 'machikne', 'रण्डी', 'मुजी', 'माचिक्ने',
+    ],
+];

@@ -1,0 +1,270 @@
+{
+  "project_info": {
+    "project_number": "193816418365",
+    "project_id": "international-bingo",
+    "storage_bucket": "international-bingo.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:193816418365:android:81b6264c361410154ef254",
+        "android_client_info": {
+          "package_name": "com.bizsoft.aishorts"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "193816418365-etjrtja1el8pmir4bq4mae7iq1v8ugtk.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.bizsoft.aishorts",
+            "certificate_hash": "7440b133ac499e43ecd956ffa2ba2a199e941672"
+          }
+        },
+        {
+          "client_id": "193816418365-hc8ovhn1i55d625nfnejf1p404bd6gic.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.bizsoft.aishorts",
+            "certificate_hash": "74e8885aee4dcd98f292b40f8c03c492265ef801"
+          }
+        },
+        {
+          "client_id": "193816418365-2p5g6pl6nai4nqbuelk82pq6gta9n8u0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCffmBGzJAiZ2QvWxVI951mqmyEOLLPXk8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "193816418365-2p5g6pl6nai4nqbuelk82pq6gta9n8u0.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "193816418365-knvdnptqbaoe6f52mbuapg29e7u1ldaf.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.bizsoft.fantasynepal"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:193816418365:android:bd68fe38d0defb444ef254",
+        "android_client_info": {
+          "package_name": "com.bizsoft.chiyadate"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "193816418365-2p5g6pl6nai4nqbuelk82pq6gta9n8u0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCffmBGzJAiZ2QvWxVI951mqmyEOLLPXk8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "193816418365-2p5g6pl6nai4nqbuelk82pq6gta9n8u0.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "193816418365-knvdnptqbaoe6f52mbuapg29e7u1ldaf.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.bizsoft.fantasynepal"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:193816418365:android:d351c0bc989bad1d4ef254",
+        "android_client_info": {
+          "package_name": "com.bizsoft.fantasynepal"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "193816418365-dm7l3hu8i9umkfrhs1e9nvhapfts9fln.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.bizsoft.fantasynepal",
+            "certificate_hash": "7440b133ac499e43ecd956ffa2ba2a199e941672"
+          }
+        },
+        {
+          "client_id": "193816418365-u2nst1q75ta3s89b3f13be6ln1rv8fv2.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.bizsoft.fantasynepal",
+            "certificate_hash": "a9b5c2cfff013d0a6a873f9958342e1315942e6d"
+          }
+        },
+        {
+          "client_id": "193816418365-2p5g6pl6nai4nqbuelk82pq6gta9n8u0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCffmBGzJAiZ2QvWxVI951mqmyEOLLPXk8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "193816418365-2p5g6pl6nai4nqbuelk82pq6gta9n8u0.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "193816418365-knvdnptqbaoe6f52mbuapg29e7u1ldaf.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.bizsoft.fantasynepal"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:193816418365:android:fea7f422681194244ef254",
+        "android_client_info": {
+          "package_name": "com.bizsoft.internationalbingo"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "193816418365-9j3kn2h3n9i9l4nqn8bbk40itbqsehb8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.bizsoft.internationalbingo",
+            "certificate_hash": "ab72d5d7a4bfbc46c20c1ceb2fd485b1e7b0f21b"
+          }
+        },
+        {
+          "client_id": "193816418365-u5uucg92fqg5bvrh658ilc553d67a4vo.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.bizsoft.internationalbingo",
+            "certificate_hash": "7440b133ac499e43ecd956ffa2ba2a199e941672"
+          }
+        },
+        {
+          "client_id": "193816418365-2p5g6pl6nai4nqbuelk82pq6gta9n8u0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCffmBGzJAiZ2QvWxVI951mqmyEOLLPXk8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "193816418365-2p5g6pl6nai4nqbuelk82pq6gta9n8u0.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "193816418365-knvdnptqbaoe6f52mbuapg29e7u1ldaf.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.bizsoft.fantasynepal"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:193816418365:android:a3277dc9efd282354ef254",
+        "android_client_info": {
+          "package_name": "com.bizsoft.wwtbm"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "193816418365-cedgrt171bouufmq0vbvmbbho6uvojrp.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.bizsoft.wwtbm",
+            "certificate_hash": "2f99805c3b68ccf253d8f7171c6e9ec9bd4f477c"
+          }
+        },
+        {
+          "client_id": "193816418365-dk8j9s8jrhiqod8pg54k9ggip1utdd6e.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.bizsoft.wwtbm",
+            "certificate_hash": "59a0bf1c82c1d2dc8a14963ac21c319532f54541"
+          }
+        },
+        {
+          "client_id": "193816418365-mfhn6k3kcs51lvmidhtgg29him2vhv14.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.bizsoft.wwtbm",
+            "certificate_hash": "2f4bf934e8599e31965f19125815e9e4111b77af"
+          }
+        },
+        {
+          "client_id": "193816418365-rgjf66hpd3dajol1eoimq6r4pkgblhb9.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.bizsoft.wwtbm",
+            "certificate_hash": "6e27e17f03cb10bd8b6a9a1e269568e0cfcd33aa"
+          }
+        },
+        {
+          "client_id": "193816418365-2p5g6pl6nai4nqbuelk82pq6gta9n8u0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCffmBGzJAiZ2QvWxVI951mqmyEOLLPXk8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "193816418365-2p5g6pl6nai4nqbuelk82pq6gta9n8u0.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "193816418365-knvdnptqbaoe6f52mbuapg29e7u1ldaf.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.bizsoft.fantasynepal"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

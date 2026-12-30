@@ -1,0 +1,52 @@
+# Chiya Date: API and admin
+
+Laravel 13, MySQL 8, Blade, Tailwind 4 and Livewire (page changes without a browser refresh).
+
+## Run it
+
+```bash
+composer install
+npm install
+cp .env.example .env        # fill in DB_*, ADMIN_EMAIL, ADMIN_PASSWORD
+php artisan key:generate
+php artisan storage:link
+php artisan migrate --seed  # lists, features and the admin account
+npm run build
+
+composer serve              # http://localhost:8000/admin, with PHP's code cache on
+php artisan queue:work      # sends push messages
+php artisan schedule:work   # expires invitations, completes meetups, reminders
+```
+
+`composer serve` listens on all network addresses, so a phone on the same Wi-Fi can reach it.
+
+## Demo people
+
+```bash
+php artisan db:seed --class=DemoSeeder   # refused in production
+php artisan chiya:clear-demo             # removes everything it added; admins and lists stay
+```
+
+## Push messages
+
+Put the Firebase service account in `storage/app/private/firebase/service-account.json` and its project ID in `FIREBASE_PROJECT_ID`. The file is not in git; keep it that way.
+
+## Tests
+
+Tests use the MySQL database `chiya_date_test`. Create it once, then run `php artisan test`.
+
+## Where things are
+
+| Part | Place |
+| --- | --- |
+| App API (`/api/v1`) | `routes/api.php`, `app/Http/Controllers/Api/V1` |
+| Admin pages | `routes/web.php`, `app/Http/Controllers/Admin`, `resources/views/admin` |
+| Rules for inviting and meeting | `app/Services`, limits in `config/chiya.php` |
+| What the app may report about its use | `config/tracking.php` |
+| Daily activity files | `storage/logs/activity`, shown under Activity log |
+
+## Before going live
+
+- Google sign-in is **not** checked by the server (a project decision). Anyone who calls the API with somebody's email is signed in as that person. Check the Firebase ID token in `GoogleSignInService` before real people use the app.
+- Change the admin password (Admins page) and use a MySQL account other than `root`.
+- Set `APP_ENV=production`, `APP_DEBUG=false` and an `https` `APP_URL`.
