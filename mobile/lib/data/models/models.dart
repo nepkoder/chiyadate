@@ -68,21 +68,36 @@ class Person {
 }
 
 class Venue {
-  Venue({required this.id, required this.name, this.address = '', this.description, this.openingHours, this.mapUrl, this.photoUrl});
+  Venue({required this.id, required this.name, this.address = '', this.description, this.opensAt, this.closesAt, this.mapUrl, this.photoUrl});
 
   factory Venue.fromJson(Json j) => Venue(
         id: j['id'] as int,
         name: j['name'] as String,
         address: j['address'] as String? ?? '',
         description: j['description'] as String?,
-        openingHours: j['opening_hours'] as String?,
+        opensAt: j['opens_at'] as String?,
+        closesAt: j['closes_at'] as String?,
         mapUrl: j['map_url'] as String?,
         photoUrl: j['photo_url'] as String?,
       );
 
   final int id;
   final String name, address;
-  final String? description, openingHours, mapUrl, photoUrl;
+  final String? description, mapUrl, photoUrl;
+
+  /// Nepal clock, "07:00". Null when the hours are not known.
+  final String? opensAt, closesAt;
+
+  String? get hours => opensAt == null || closesAt == null ? null : '${Format.clock(opensAt!)} – ${Format.clock(closesAt!)}';
+
+  /// The server checks the same rule. Unknown hours never stop anyone.
+  bool isOpenAt(DateTime t) {
+    final opens = opensAt, closes = closesAt;
+    if (opens == null || closes == null) return true;
+    final at = t.toIso8601String().substring(11, 16);
+    final afterOpening = at.compareTo(opens) >= 0, beforeClosing = at.compareTo(closes) < 0;
+    return closes.compareTo(opens) > 0 ? afterOpening && beforeClosing : afterOpening || beforeClosing;
+  }
 }
 
 class Invitation {

@@ -4,6 +4,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 import '../network/api_client.dart';
 import '../network/api_exception.dart';
+import '../theme/colors.dart';
 import 'common.dart';
 import 'toast.dart';
 
@@ -109,7 +110,10 @@ class PagedList<T> extends StatelessWidget {
                         itemCount: waiting ? 4 : (items.length / columns).ceil() + (controller.hasMore.value ? 1 : 0),
                         separatorBuilder: (_, _) => const SizedBox(height: 10),
                         itemBuilder: (_, row) {
-                          if (waiting) return Skeletonizer(child: IgnorePointer(child: sample));
+                          if (waiting) {
+                            final c = context.colors;
+                            return Skeletonizer(effect: ShimmerEffect(baseColor: c.sunk, highlightColor: Color.lerp(c.sunk, c.card, .65)!), child: IgnorePointer(child: sample));
+                          }
                           if (row * columns >= items.length) {
                             return const Padding(padding: EdgeInsets.all(12), child: Center(child: SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.4))));
                           }

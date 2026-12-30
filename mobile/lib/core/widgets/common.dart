@@ -115,6 +115,15 @@ class Face extends StatelessWidget {
   }
 }
 
+/// A button text that gets a little smaller on narrow phones instead of being cut off.
+class OneLine extends StatelessWidget {
+  const OneLine(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1));
+}
+
 /// A main button that shows it is working and cannot be tapped twice.
 class BusyButton extends StatefulWidget {
   const BusyButton({super.key, required this.label, required this.onPressed, this.icon, this.outlined = false, this.danger = false});
@@ -148,7 +157,7 @@ class _BusyButtonState extends State<BusyButton> {
         visible: !_busy, maintainSize: true, maintainAnimation: true, maintainState: true,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (widget.icon != null) ...[Icon(widget.icon, size: 18), const SizedBox(width: 7)],
-          Flexible(child: Text(widget.label, maxLines: 1, overflow: TextOverflow.ellipsis)),
+          Flexible(child: OneLine(widget.label)),
         ]),
       ),
       if (_busy) SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.4, color: widget.outlined ? c.tea : c.onBrand)),

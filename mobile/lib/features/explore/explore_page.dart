@@ -26,12 +26,21 @@ class ExplorePage extends StatelessWidget {
             if (sections.isEmpty) return StateView(anim: Anim.empty, title: 'empty_explore'.tr, body: 'empty_explore_body'.tr);
             return RefreshIndicator(
               onRefresh: sl<CatalogueStore>().load,
-              child: GridView(
-                padding: const EdgeInsets.fromLTRB(14, 4, 14, 18),
-                physics: const AlwaysScrollableScrollPhysics(),
-                gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 320, mainAxisExtent: 172 + MediaQuery.textScalerOf(context).scale(14) * 1.4, mainAxisSpacing: 10, crossAxisSpacing: 10),
-                children: [for (final f in sections) _Section(f)],
-              ),
+              child: LayoutBuilder(builder: (context, box) {
+                // A row that is not full goes first with wider cards, so no hole is left at the end.
+                final columns = (box.maxWidth / 320).ceil().clamp(2, 4), first = sections.length % columns;
+                final rows = [if (first > 0) sections.take(first), for (var i = first; i < sections.length; i += columns) sections.skip(i).take(columns)];
+                return ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(14, 4, 14, 18),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  itemCount: rows.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
+                  itemBuilder: (context, i) => SizedBox(
+                    height: 172 + MediaQuery.textScalerOf(context).scale(14) * 1.4,
+                    child: Row(spacing: 10, children: [for (final f in rows[i]) Expanded(child: _Section(f))]),
+                  ),
+                );
+              }),
             );
           }),
         ),

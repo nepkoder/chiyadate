@@ -49,12 +49,12 @@ class DemoSeeder extends Seeder
     ];
 
     private const VENUES = [
-        ['Mangal Courtyard Chiya', 'Near Patan Durbar Square', 'A quiet brick courtyard with low stools and fresh masala chiya.', '7 am to 8 pm'],
-        ['Stupa View Tea House', 'Boudha main circle, second floor', 'Rooftop tables that look over the stupa.', '8 am to 9 pm'],
-        ['Bookleaf Cafe', 'Jhamsikhel Road', 'Shelves of used books, big shared tables.', '8 am to 9 pm'],
-        ['Newa Chiya Pasal', 'Close to Taumadhi Square, Bhaktapur', 'Milk chiya in clay cups and warm bara.', '6 am to 7 pm'],
-        ['Garden Cup', 'Lazimpat main road', 'Open garden seating, busy at lunch.', '9 am to 8 pm'],
-        ['Hilltop Chiya', 'Below Uma Maheshwar, Kirtipur', 'Wide view of the valley, best before sunset.', '7 am to 7 pm'],
+        ['Mangal Courtyard Chiya', 'Near Patan Durbar Square', 'A quiet brick courtyard with low stools and fresh masala chiya.', '07:00', '20:00'],
+        ['Stupa View Tea House', 'Boudha main circle, second floor', 'Rooftop tables that look over the stupa.', '08:00', '21:00'],
+        ['Bookleaf Cafe', 'Jhamsikhel Road', 'Shelves of used books, big shared tables.', '08:00', '21:00'],
+        ['Newa Chiya Pasal', 'Close to Taumadhi Square, Bhaktapur', 'Milk chiya in clay cups and warm bara.', '06:00', '19:00'],
+        ['Garden Cup', 'Lazimpat main road', 'Open garden seating, busy at lunch.', '09:00', '20:00'],
+        ['Hilltop Chiya', 'Below Uma Maheshwar, Kirtipur', 'Wide view of the valley, best before sunset.', '07:00', '19:00'],
     ];
 
     public function run(): void
@@ -81,10 +81,10 @@ class DemoSeeder extends Seeder
 
     private function venues(): void
     {
-        foreach (self::VENUES as [$name, $address, $description, $hours]) {
+        foreach (self::VENUES as [$name, $address, $description, $opens, $closes]) {
             Venue::query()->create([
                 'name' => $name.self::VENUE_MARK,
-                'address' => $address, 'description' => $description, 'opening_hours' => $hours,
+                'address' => $address, 'description' => $description, 'opens_at' => $opens, 'closes_at' => $closes,
                 'map_url' => 'https://www.google.com/maps/search/?api=1&query='.urlencode($address.' Kathmandu'),
             ]);
         }

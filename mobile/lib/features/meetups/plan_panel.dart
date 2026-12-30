@@ -27,7 +27,7 @@ class PlanPanel extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 9, children: [
               InfoLine(LucideIcons.calendar, Format.when(startsAt), strong: true, color: context.colors.ink),
               InfoLine(LucideIcons.mapPin, venueName, strong: true, maxLines: 2, color: context.colors.ink),
-              if (venue != null) Padding(padding: const EdgeInsets.only(left: 22), child: Text([venue!.address, ?venue!.openingHours].join('\n'), style: context.text.bodySmall)),
+              if (venue != null) Padding(padding: const EdgeInsets.only(left: 22), child: Text([venue!.address, ?venue!.hours].join('\n'), style: context.text.bodySmall)),
               OutlinedButton.icon(onPressed: () => openMap(venueName, venue), icon: const Icon(LucideIcons.map, size: 17), label: Text('open_map'.tr)),
             ]),
           ),

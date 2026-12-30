@@ -45,12 +45,15 @@ class AccountRepository {
 
 /// What Discover is narrowed down to.
 class PeopleFilter {
-  const PeopleFilter({this.purpose, this.gender, this.interests = const {}, this.minAge, this.maxAge});
+  const PeopleFilter({this.purpose, this.gender, this.interests = const {}, this.minAge, this.maxAge, this.invitable = false});
 
   final Purpose? purpose;
   final Gender? gender;
   final int? minAge, maxAge;
   final Set<int> interests;
+
+  /// Leaves out people who cannot be invited right now.
+  final bool invitable;
 
   int get count => [purpose, gender, minAge ?? maxAge].nonNulls.length + (interests.isEmpty ? 0 : 1);
 
@@ -60,6 +63,7 @@ class PeopleFilter {
         'min_age': ?minAge,
         'max_age': ?maxAge,
         if (interests.isNotEmpty) 'interests[]': [...interests],
+        if (invitable) 'invitable': 1,
       };
 }
 

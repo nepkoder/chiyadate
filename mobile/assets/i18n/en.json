@@ -17,7 +17,6 @@
   "saved": "Saved",
   "signin_title": "Meet over a cup of Chiya",
   "signin_google": "Continue with Google",
-  "signin_adult": "For adults only. By continuing you confirm you are 18 or older.",
   "signin_failed": "Google sign-in did not finish. Please try again.",
   "signin_unavailable": "Google sign-in is not set up on this device yet.",
   "setup_about": "About you",
@@ -265,6 +264,7 @@
   "hours_ago": "@n h",
   "days_ago": "@n d",
   "photo_approved": "Photo approved",
+  "closed_at": "Closed at @time",
   "create_where_hint": "Every meetup is at a Chiya Spot, always a public place.",
   "privacy_activity": "We note which screens you open to improve the app. Never what you type.",
   "how_find": "Find someone",
@@ -278,5 +278,8 @@
   "waiting_invitations": "Invitations waiting: @count",
   "answer": "Answer",
   "tell_friend": "Tell a friend the plan",
-  "tell_friend_text": "I am meeting @name for Chiya. @when, @place. I will message you afterwards."
+  "tell_friend_text": "I am meeting @name for Chiya. @when, @place. I will message you afterwards.",
+  "signin_agree": "By continuing you confirm you are 18 or older and accept our @terms and @privacy_policy.",
+  "terms": "Terms and Conditions",
+  "privacy_policy": "Privacy Policy"
 }

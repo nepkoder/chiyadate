@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Meetup;
+use App\Models\Venue;
 use App\Services\InvitationService;
 use App\Services\MeetupService;
 use Tests\TestCase;
@@ -68,6 +69,57 @@ class InvitationTest extends TestCase
 
         $two = $this->invite($a, $c);
         $this->as($a)->postJson("/api/v1/invitations/{$two->id}/withdraw")->assertOk()->assertJsonPath('data.status', 'withdrawn');
+    }
+
+    public function test_a_closed_spot_cannot_be_chosen(): void
+    {
+        $spot = Venue::query()->create(['name' => 'Garden Cup', 'address' => 'Lazimpat', 'opens_at' => '09:00', 'closes_at' => '20:00']);
+        $at = fn (string $clock) => now('Asia/Kathmandu')->addDays(2)->setTimeFromTimeString($clock)->toIso8601String();
+        [$a, $b] = [$this->person('Asha'), $this->person('Bibek')];
+        $send = fn (string $clock) => $this->as($a)->postJson('/api/v1/invitations', ['person_id' => $b->public_id, 'purpose' => 'friendship', 'starts_at' => $at($clock), 'venue_id' => $spot->id]);
+
+        $send('08:30')->assertUnprocessable()->assertJsonPath('code', 'spot_closed');
+        $send('20:00')->assertUnprocessable();
+        $id = $send('09:00')->assertCreated()->assertJsonPath('data.venue.opens_at', '09:00')->json('data.id');
+        $this->as($b)->postJson("/api/v1/invitations/{$id}/suggest", ['starts_at' => $at('21:00')])->assertJsonPath('code', 'spot_closed');
+        $this->as($b)->postJson("/api/v1/invitations/{$id}/suggest", ['starts_at' => $at('19:30')])->assertOk();
+
+        $late = new Venue(['opens_at' => '18:00:00', 'closes_at' => '01:00:00']);
+        $this->assertTrue($late->isOpenAt(now('Asia/Kathmandu')->setTime(0, 30)));
+        $this->assertFalse($late->isOpenAt(now('Asia/Kathmandu')->setTime(12, 0)));
+    }
+
+    public function test_nobody_can_be_in_two_places_at_once(): void
+    {
+        [$a, $b, $c] = [$this->person('Asha'), $this->person('Bibek'), $this->person('Chandra')];
+        $time = now()->addDays(2)->startOfMinute();
+        $data = ['starts_at' => $time->toIso8601String()];
+        [$one, $two] = [$this->invite($a, $b, $data), $this->invite($a, $c, $data)]; // asking several people is fine
+
+        $this->as($b)->postJson("/api/v1/invitations/{$one->id}/accept")->assertOk();
+        $this->as($c)->postJson("/api/v1/invitations/{$two->id}/accept")->assertConflict()->assertJsonPath('code', 'they_are_busy');
+        $this->as($b)->postJson('/api/v1/invitations', ['person_id' => $c->public_id, 'purpose' => 'friendship', 'venue_id' => $this->spot(),
+            'starts_at' => $time->copy()->addMinutes(30)->toIso8601String()])->assertConflict()->assertJsonPath('code', 'you_are_busy');
+
+        $this->as($c)->postJson("/api/v1/invitations/{$two->id}/suggest", ['starts_at' => $time->copy()->addHour()->toIso8601String()])->assertOk();
+        $this->as($a)->postJson("/api/v1/invitations/{$two->id}/accept")->assertOk();
+        $this->assertSame(2, Meetup::count());
+    }
+
+    public function test_the_invite_list_only_offers_people_who_can_be_invited(): void
+    {
+        $a = $this->person('Asha');
+        [$asked, $declined, $meeting] = [$this->person('Asked'), $this->person('Declined'), $this->person('Meeting')];
+        $this->person('Paused', profile: ['allow_invitations' => false]);
+        $this->person('Free');
+        $this->invite($a, $asked);
+        [$no, $yes] = [$this->invite($a, $declined), $this->invite($a, $meeting)];
+        $this->as($declined)->postJson("/api/v1/invitations/{$no->id}/decline")->assertOk();
+        $this->as($meeting)->postJson("/api/v1/invitations/{$yes->id}/accept")->assertOk();
+
+        $this->assertSame(['Free'], $this->as($a)->getJson('/api/v1/discover?invitable=1')->assertOk()->json('data.*.name'));
+        $this->assertCount(5, $this->as($a)->getJson('/api/v1/discover')->json('data'));
+        $this->as($a)->getJson("/api/v1/people/{$declined->public_id}")->assertJsonPath('data.accepts_invitations', false);
     }
 
     public function test_daily_limit(): void

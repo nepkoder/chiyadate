@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:get/get.dart' hide ContextExtensionss;
 import 'package:material_ui/material_ui.dart';
 
@@ -30,7 +31,11 @@ class ChiyaDateApp extends StatelessWidget {
           initialRoute: Routes.splash,
           onGenerateInitialRoutes: (_) => [Routes.build(const RouteSettings(name: Routes.splash))],
           onGenerateRoute: Routes.build,
-          builder: (context, child) => MediaQuery.withClampedTextScaling(maxScaleFactor: 1.4, child: child!),
+          builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+            // Pages without an app bar need readable clock and battery icons too.
+            value: Theme.of(context).appBarTheme.systemOverlayStyle!,
+            child: MediaQuery.withClampedTextScaling(maxScaleFactor: 1.4, child: child!),
+          ),
         ));
   }
 }

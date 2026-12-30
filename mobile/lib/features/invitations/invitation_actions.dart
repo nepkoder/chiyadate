@@ -57,7 +57,7 @@ Future<void> suggestTime(BuildContext context, Invitation invitation) async {
   DateTime? chosen;
   await showSheet<void>(
     context, title: 'suggest_title'.tr, hint: Format.when(invitation.startsAt),
-    children: [StatefulBuilder(builder: (_, redraw) => DayTimePicker(value: chosen, onChanged: (t) => redraw(() => chosen = t)))],
+    children: [StatefulBuilder(builder: (_, redraw) => DayTimePicker(value: chosen, isOpen: invitation.venue?.isOpenAt, onChanged: (t) => redraw(() => chosen = t)))],
     footer: Builder(
       builder: (context) => SizedBox(
         width: double.infinity,

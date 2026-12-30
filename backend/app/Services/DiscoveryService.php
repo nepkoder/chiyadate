@@ -37,6 +37,7 @@ class DiscoveryService
             ->when($filters['max_age'] ?? null, fn (Builder $q, $age) => $q->where('profiles.birth_date', '>', $this->bornAfter($age)))
             ->when($filters['interests'] ?? null, fn (Builder $q, $ids) => $q
                 ->whereHas('interests', fn ($i) => $i->whereIn('interests.id', $ids)))
+            ->when($filters['invitable'] ?? false, fn (Builder $q) => $this->invitable($q, $viewer))
             ->select('users.*')
             ->selectSub($sharedInterests, 'shared_count')
             ->with(self::RELATIONS)
@@ -91,7 +92,10 @@ class DiscoveryService
             ->whereIn('theirs.user_id', $ids)
             ->pluck('theirs.user_id')->flip();
 
+        $declined = Invitation::query()->recentlyDeclined($viewer->id)->whereIn('recipient_id', $ids)->pluck('recipient_id')->flip();
+
         foreach ($people as $person) {
+            $person->setAttribute('declined_recently', $declined->has($person->id));
             $invitation = $open->get($person->id);
             $person->setAttribute('connection', match (true) {
                 $meeting->has($person->id) => 'meetup',
@@ -100,6 +104,20 @@ class DiscoveryService
                 default => 'received',
             });
         }
+    }
+
+    /** Only people an invitation can be sent to right now. */
+    private function invitable(Builder $people, User $viewer): void
+    {
+        $people->where('profiles.allow_invitations', true)
+            ->whereNotIn('users.id', Invitation::query()->open()->where('sender_id', $viewer->id)->select('recipient_id'))
+            ->whereNotIn('users.id', Invitation::query()->open()->where('recipient_id', $viewer->id)->select('sender_id'))
+            ->whereNotIn('users.id', Invitation::query()->recentlyDeclined($viewer->id)->select('recipient_id'))
+            ->whereNotIn('users.id', DB::table('meetup_user as theirs')
+                ->join('meetup_user as mine', fn ($j) => $j->on('mine.meetup_id', '=', 'theirs.meetup_id')->where('mine.user_id', $viewer->id))
+                ->join('meetups', 'meetups.id', '=', 'theirs.meetup_id')
+                ->where('meetups.status', MeetupStatus::Upcoming)
+                ->select('theirs.user_id'));
     }
 
     private function compatible(User $viewer, ?string $purpose = null): Builder

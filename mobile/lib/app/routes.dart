@@ -9,6 +9,7 @@ import '../features/explore/spots_page.dart';
 import '../features/explore/teas_page.dart';
 import '../features/explore/topics_page.dart';
 import '../features/invitations/invitation_page.dart';
+import '../features/legal/legal_page.dart';
 import '../features/meetups/meetup_page.dart';
 import '../features/notifications/notifications_page.dart';
 import '../features/people/person_page.dart';
@@ -28,6 +29,7 @@ abstract final class Routes {
   static const spots = '/spots', teas = '/teas', topics = '/topics';
   static const editProfile = '/profile/edit', preferences = '/profile/preferences', personality = '/profile/personality';
   static const privacy = '/profile/privacy', safety = '/profile/safety', settings = '/profile/settings', help = '/profile/help';
+  static const legal = '/legal';
 
   static Route<dynamic> build(RouteSettings route) {
     final args = route.arguments;
@@ -50,6 +52,7 @@ abstract final class Routes {
       safety => () => const SafetyPage(),
       settings => () => const SettingsPage(),
       help => () => const HelpPage(),
+      legal => () => LegalPage(args! as Legal),
       _ => () => const SplashPage(),
     };
     final isRoot = const {splash, signIn, setup, shell}.contains(route.name);

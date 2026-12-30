@@ -76,6 +76,14 @@ class Invitation extends Model
         $query->where('status', InvitationStatus::Pending)->where('expires_at', '>', now());
     }
 
+    /** Declined not long ago, so the sender has to wait before asking again. */
+    #[Scope]
+    protected function recentlyDeclined(Builder $query, int $senderId): void
+    {
+        $query->where('sender_id', $senderId)->where('status', InvitationStatus::Declined)
+            ->where('responded_at', '>', now()->subDays(config('chiya.invitations.decline_pause_days')));
+    }
+
     #[Scope]
     protected function between(Builder $query, int $a, int $b): void
     {

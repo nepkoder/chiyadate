@@ -11,6 +11,7 @@ import '../../core/utils/format.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/page_parts.dart';
 import '../../core/widgets/sheets.dart';
+import '../legal/legal_page.dart';
 import '../setup/profile_form.dart';
 
 class ProfilePage extends StatelessWidget {
@@ -52,6 +53,10 @@ class ProfilePage extends StatelessWidget {
                 row(LucideIcons.shieldCheck, 'safety', Routes.safety),
                 row(LucideIcons.settings, 'settings', Routes.settings),
                 row(LucideIcons.circleQuestionMark, 'help', Routes.help),
+              ]),
+              RowGroup(children: [
+                MenuRow(LucideIcons.fileText, 'terms'.tr, onTap: Legal.terms.open),
+                MenuRow(LucideIcons.lock, 'privacy_policy'.tr, onTap: Legal.privacy.open),
               ]),
               RowGroup(children: [
                 MenuRow(LucideIcons.logOut, 'sign_out'.tr, trailing: const SizedBox(), onTap: () async {

@@ -9,10 +9,10 @@ flutter pub get
 flutter run                                                        # Android emulator, server on this computer
 flutter run --dart-define=API_URL=http://192.168.1.20:8000/api/v1  # a real phone: this computer's address
 flutter run -t lib/main_demo.dart                                  # signs in as a demo person, without Google
-flutter build apk --dart-define=API_URL=https://your-server/api/v1
+flutter build appbundle                                            # release, uses https://chiya.fantasynepal.online
 ```
 
-Release builds only accept `https` servers and need your own signing key in `android/app/build.gradle.kts`.
+Release builds use `https://chiya.fantasynepal.online` (see `lib/core/config.dart`), only accept `https` servers and need your own signing key in `android/app/build.gradle.kts`.
 
 ## Google sign-in on Android
 

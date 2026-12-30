@@ -205,7 +205,7 @@ class AdminTest extends TestCase
         $this->get('/anything-else')->assertNotFound();
         $this->put('/admin/legal/terms', ['body_en' => 'x', 'body_ne' => 'x'])->assertRedirect(route('admin.login'));
 
-        $this->actingAs($this->admin(), 'admin')->get('/admin/legal/terms')->assertOk()->assertSee('What people see');
+        $this->admin()->get('/admin/legal/terms')->assertOk()->assertSee('What people see');
         $this->put('/admin/legal/terms', ['body_en' => "## Be kind\n<script>alert(1)</script>", 'body_ne' => 'शिष्ट बन्नुहोस्'])->assertSessionHasNoErrors();
         $this->get('/terms')->assertSee('<h2>Be kind</h2>', false)->assertDontSee('<script>alert', false);
         $this->get('/terms?lang=ne')->assertSee('शिष्ट बन्नुहोस्');

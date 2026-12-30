@@ -27,6 +27,7 @@ class PeopleController extends ApiController
             'interests.*' => ['integer'],
             'min_age' => ['nullable', 'integer', 'min:18', 'max:99'],
             'max_age' => ['nullable', 'integer', 'min:18', 'max:99'],
+            'invitable' => ['nullable', 'boolean'],
         ]);
 
         return $this->page($this->discovery->people($request->user(), $filters), PersonResource::class);

@@ -15,6 +15,7 @@ return [
         'min_notice_hours' => 2,
         'max_days_ahead' => 30,
         'max_time_changes' => 6,
+        'gap_minutes' => 60,        // two meetups of one person are at least this far apart
     ],
 
     'meetups' => [

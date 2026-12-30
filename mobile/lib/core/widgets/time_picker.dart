@@ -9,9 +9,12 @@ import 'common.dart';
 
 /// Pick a day and a time in two taps. Only daytime hours are offered.
 class DayTimePicker extends StatefulWidget {
-  const DayTimePicker({super.key, required this.value, required this.onChanged});
+  const DayTimePicker({super.key, required this.value, required this.onChanged, this.isOpen});
   final DateTime? value;
   final ValueChanged<DateTime> onChanged;
+
+  /// Leaves out hours when the chosen Chiya Spot is closed.
+  final bool Function(DateTime time)? isOpen;
 
   static const daysAhead = 21;
 
@@ -40,7 +43,7 @@ class _DayTimePickerState extends State<DayTimePicker> {
       final slots = [
         for (var h = from; h < to; h++)
           for (final m in const [0, 30])
-            if (NepalTime.at(_day.year, _day.month, _day.day, h, m) case final t when DayTimePicker.isBookable(t)) t,
+            if (NepalTime.at(_day.year, _day.month, _day.day, h, m) case final t when DayTimePicker.isBookable(t) && (widget.isOpen?.call(t) ?? true)) t,
       ];
       if (slots.isEmpty) continue;
       sections.addAll([

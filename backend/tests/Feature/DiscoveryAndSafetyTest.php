@@ -68,7 +68,7 @@ class DiscoveryAndSafetyTest extends TestCase
         [$a, $b] = [$this->person('Asha'), $this->person('Bibek')];
         $first = $this->invite($a, $b);
         $this->as($b)->postJson("/api/v1/invitations/{$first->id}/accept")->assertOk();
-        $second = $this->invite($a, $b);
+        $second = $this->invite($a, $b, ['starts_at' => now()->addDays(3)->toIso8601String()]);
 
         $this->as($b)->postJson("/api/v1/people/{$a->public_id}/block")->assertOk();
 

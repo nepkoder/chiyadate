@@ -124,14 +124,14 @@ class _Hero extends StatelessWidget {
                 child: FilledButton(
                   onPressed: () => Get.toNamed<void>(Routes.create),
                   style: FilledButton.styleFrom(backgroundColor: c.onHero, foregroundColor: const Color(0xFF4A2814), minimumSize: const Size(0, 44)),
-                  child: Text('create_meetup'.tr, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  child: OneLine('create_meetup'.tr),
                 ),
               ),
               Expanded(
                 child: OutlinedButton(
                   onPressed: onFind,
                   style: OutlinedButton.styleFrom(backgroundColor: Colors.transparent, foregroundColor: c.onHero, side: BorderSide(color: c.onHero.withValues(alpha: .5)), minimumSize: const Size(0, 44)),
-                  child: Text('find_people'.tr, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  child: OneLine('find_people'.tr),
                 ),
               ),
             ]),
@@ -191,8 +191,8 @@ class PersonCard extends StatelessWidget {
             ]),
             const SizedBox(height: 9),
             Row(spacing: 7, children: [
-              Expanded(child: OutlinedButton(onPressed: open, style: _slim, child: Text('view_profile'.tr, maxLines: 1, overflow: TextOverflow.ellipsis))),
-              Expanded(flex: person.canInvite ? 1 : 2, child: Theme(data: Theme.of(context).copyWith(filledButtonTheme: FilledButtonThemeData(style: _slim.merge(Theme.of(context).filledButtonTheme.style)), outlinedButtonTheme: OutlinedButtonThemeData(style: _slim.merge(Theme.of(context).outlinedButtonTheme.style))), child: ConnectButton(person, short: true))),
+              Expanded(flex: 2, child: OutlinedButton(onPressed: open, style: _slim, child: OneLine('view_profile'.tr))),
+              Expanded(flex: person.canInvite ? 2 : 3, child: Theme(data: Theme.of(context).copyWith(filledButtonTheme: FilledButtonThemeData(style: _slim.merge(Theme.of(context).filledButtonTheme.style)), outlinedButtonTheme: OutlinedButtonThemeData(style: _slim.merge(Theme.of(context).outlinedButtonTheme.style))), child: ConnectButton(person, short: true))),
             ]),
           ]),
         ),

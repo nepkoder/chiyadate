@@ -25,7 +25,7 @@ class PersonResource extends JsonResource
             'photo_url' => $this->approvedPhoto?->url(),
             'age' => $profile?->show_age ? $profile->age() : null,
             'bio' => $profile?->bio,
-            'accepts_invitations' => (bool) $profile?->allow_invitations,
+            'accepts_invitations' => $profile?->allow_invitations && ! ($this->getAttributes()['declined_recently'] ?? false),
             'purposes' => $this->whenLoaded('purposeRows', fn () => $this->purposes()),
             'interests' => $this->whenLoaded('interests', fn () => $this->interests->map(fn ($i) => ['id' => $i->id, 'name' => $i->label()])),
             'favourite_tea' => $profile?->relationLoaded('favouriteTea') ? $profile->favouriteTea?->label() : null,

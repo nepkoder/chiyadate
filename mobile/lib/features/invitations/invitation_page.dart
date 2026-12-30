@@ -37,8 +37,8 @@ class InvitationPage extends StatelessWidget {
           ]),
           bottomNavigationBar: i.canAnswer
               ? ActionBar(children: [
-                  Expanded(child: OutlinedButton(onPressed: () => declineInvitation(context, i), style: _tight, child: Text('decline'.tr, maxLines: 1, overflow: TextOverflow.ellipsis))),
-                  Expanded(child: OutlinedButton(onPressed: () => suggestTime(context, i), style: _tight, child: Text('suggest_time'.tr, maxLines: 1, overflow: TextOverflow.ellipsis))),
+                  Expanded(child: OutlinedButton(onPressed: () => declineInvitation(context, i), style: _tight, child: OneLine('decline'.tr))),
+                  Expanded(child: OutlinedButton(onPressed: () => suggestTime(context, i), style: _tight, child: OneLine('suggest_time'.tr))),
                   Expanded(child: BusyButton(label: 'accept'.tr, onPressed: () => acceptInvitation(context, i))),
                 ])
               : i.canWithdraw

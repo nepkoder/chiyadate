@@ -70,7 +70,7 @@ class InvitationCard extends StatelessWidget {
         if (i.canAnswer) ...[
           const SizedBox(height: 12),
           Row(spacing: 8, children: [
-            Expanded(child: OutlinedButton(onPressed: () => declineInvitation(context, i), child: Text('decline'.tr, maxLines: 1))),
+            Expanded(child: OutlinedButton(onPressed: () => declineInvitation(context, i), child: OneLine('decline'.tr))),
             Expanded(child: BusyButton(label: 'accept'.tr, onPressed: () => acceptInvitation(context, i))),
           ]),
         ],

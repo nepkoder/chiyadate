@@ -1,3 +1,5 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart' hide ContextExtensionss;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +13,7 @@ import '../../core/services/tracker.dart';
 import '../../core/theme/colors.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/toast.dart';
+import '../legal/legal_page.dart';
 import 'chiya_video.dart';
 
 class SignInPage extends StatelessWidget {
@@ -32,7 +35,9 @@ class SignInPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Scaffold(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent, systemNavigationBarColor: c.page, systemNavigationBarIconBrightness: Theme.of(context).brightness == Brightness.light ? Brightness.dark : Brightness.light),
+      child: Scaffold(
       backgroundColor: c.hero,
       body: Stack(children: [
         Column(children: [
@@ -60,7 +65,7 @@ class SignInPage extends StatelessWidget {
                     const SizedBox(height: 20),
                     _GoogleButton(onPressed: _signIn),
                     const SizedBox(height: 12),
-                    Text('signin_adult'.tr, textAlign: TextAlign.center, style: context.text.bodySmall),
+                    const _Agreement(),
                   ]),
                 ),
               ),
@@ -84,7 +89,7 @@ class SignInPage extends StatelessWidget {
           ),
         ),
       ]),
-    );
+    ));
   }
 }
 
@@ -103,6 +108,45 @@ class _LanguageButton extends StatelessWidget {
       style: TextButton.styleFrom(foregroundColor: Colors.white, backgroundColor: const Color(0x66241209), padding: const EdgeInsets.symmetric(horizontal: 14)),
       icon: const Icon(LucideIcons.languages, size: 18), label: Text(other == 'en' ? 'English' : 'नेपाली'),
     );
+  }
+}
+
+/// Names both texts inside one sentence; each name opens its page.
+class _Agreement extends StatefulWidget {
+  const _Agreement();
+
+  @override
+  State<_Agreement> createState() => _AgreementState();
+}
+
+class _AgreementState extends State<_Agreement> {
+  final _taps = {'terms': TapGestureRecognizer()..onTap = Legal.terms.open, 'privacy_policy': TapGestureRecognizer()..onTap = Legal.privacy.open};
+
+  @override
+  void dispose() {
+    for (final tap in _taps.values) {
+      tap.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final link = TextStyle(color: context.colors.teaText, fontWeight: FontWeight.w600, decoration: TextDecoration.underline, decorationColor: context.colors.teaText);
+    final spans = <InlineSpan>[];
+    'signin_agree'.tr.splitMapJoin(
+      RegExp('@terms|@privacy_policy'),
+      onMatch: (m) {
+        final key = m[0]!.substring(1);
+        spans.add(TextSpan(text: key.tr, style: link, recognizer: _taps[key]));
+        return '';
+      },
+      onNonMatch: (text) {
+        spans.add(TextSpan(text: text));
+        return '';
+      },
+    );
+    return Text.rich(TextSpan(children: spans), textAlign: TextAlign.center, style: context.text.bodySmall?.copyWith(height: 1.6));
   }
 }
 

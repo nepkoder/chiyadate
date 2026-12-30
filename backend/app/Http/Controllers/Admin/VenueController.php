@@ -49,7 +49,8 @@ class VenueController extends Controller
             'name' => ['required', 'string', 'max:80'],
             'address' => ['required', 'string', 'max:160'],
             'description' => ['nullable', 'string', 'max:500'],
-            'opening_hours' => ['nullable', 'string', 'max:80'],
+            'opens_at' => ['nullable', 'required_with:closes_at', 'date_format:H:i'],
+            'closes_at' => ['nullable', 'required_with:opens_at', 'date_format:H:i', 'different:opens_at'],
             'map_url' => ['nullable', 'url:https', 'max:255'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ]);

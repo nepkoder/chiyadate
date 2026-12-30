@@ -23,6 +23,10 @@ abstract final class Format {
   static String dayOfMonth(DateTime d) => DateFormat('d', _lang).format(d);
   static String month(DateTime d) => DateFormat('MMM', _lang).format(d);
   static String time(DateTime d) => DateFormat('h:mm a', _lang).format(d);
+
+  /// "07:00" from the server.
+  static String clock(String hhmm) => time(DateTime.parse('2026-01-01T${hhmm}Z'));
+
   static String fullDate(DateTime d) => DateFormat('d MMMM y', _lang).format(d);
   static String when(DateTime d) => '${day(d)}, ${time(d)}';
 

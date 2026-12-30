@@ -81,7 +81,7 @@ class SafetyTips extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 9, children: [
           Row(children: [
             Expanded(child: Text('stay_safe'.tr, style: context.text.titleMedium)),
-            TextButton.icon(onPressed: () => launchUrl(Uri.parse('tel:100')), icon: const Icon(LucideIcons.phone, size: 17), label: Text('call_police'.tr)),
+            TextButton.icon(style: TextButton.styleFrom(padding: const EdgeInsets.only(left: 10)), onPressed: () => launchUrl(Uri.parse('tel:100')), icon: const Icon(LucideIcons.phone, size: 17), label: Text('call_police'.tr)),
           ]),
           for (final (i, icon) in _icons.indexed) InfoLine(icon, 'safety_${i + 1}'.tr, color: context.colors.ink, maxLines: 3),
           if (plan case final m?) SizedBox(width: double.infinity, child: OutlinedButton.icon(onPressed: () => _tellFriend(m), icon: const Icon(LucideIcons.messageCircle, size: 17), label: Text('tell_friend'.tr))),

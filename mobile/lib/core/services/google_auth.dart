@@ -25,6 +25,8 @@ class GoogleAuth {
         id: account.id,
       );
     } on GoogleSignInException catch (e) {
+      // Google also says "canceled" when it does not know this app's signature (SHA-1 in Firebase).
+      if (e.description?.contains('[16]') ?? false) rethrow;
       if (e.code == GoogleSignInExceptionCode.canceled || e.code == GoogleSignInExceptionCode.interrupted) return null;
       rethrow;
     }

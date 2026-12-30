@@ -104,13 +104,13 @@ class ConnectButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (person.connection) {
-        Connection.received => FilledButton(onPressed: () => _tab(1), child: Text('answer_invite'.tr, maxLines: 1, overflow: TextOverflow.ellipsis)),
-        Connection.meetup => OutlinedButton(onPressed: () => _tab(2), child: Text('meetup_planned'.tr, maxLines: 1, overflow: TextOverflow.ellipsis)),
+        Connection.received => FilledButton(onPressed: () => _tab(1), child: OneLine((short ? 'answer' : 'answer_invite').tr)),
+        Connection.meetup => OutlinedButton(onPressed: () => _tab(2), child: OneLine('meetup_planned'.tr)),
         Connection.sent => FilledButton(onPressed: null, child: Text('invited'.tr)),
-        Connection.none when !person.acceptsInvitations => FilledButton(onPressed: null, child: Text('not_accepting'.tr, maxLines: 1, overflow: TextOverflow.ellipsis)),
+        Connection.none when !person.acceptsInvitations => FilledButton(onPressed: null, child: OneLine('not_accepting'.tr)),
         Connection.none => FilledButton.icon(
             onPressed: () => Get.toNamed<void>(Routes.create, arguments: person), icon: const Icon(LucideIcons.coffee, size: 18),
-            label: Text(short ? 'invite'.tr : 'invite_name'.trParams({'name': person.firstName}), maxLines: 1, overflow: TextOverflow.ellipsis),
+            label: OneLine(short ? 'invite'.tr : 'invite_name'.trParams({'name': person.firstName})),
           ),
       };
 }

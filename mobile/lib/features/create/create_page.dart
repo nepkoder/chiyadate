@@ -82,6 +82,11 @@ class _CreatePageState extends State<CreatePage> {
         _ => true,
       };
 
+  void _setTime(DateTime time) {
+    _time = time;
+    if (_venue?.isOpenAt(time) == false) _venue = null; // the spot chosen before is closed then
+  }
+
   void _setPurpose(Purpose purpose) {
     if (purpose != _purpose && widget.person == null) _person = null; // they may not be looking for this
     _purpose = purpose;
@@ -202,14 +207,14 @@ class _CreatePageState extends State<CreatePage> {
       case _Step.person:
         final purpose = _purpose!;
         return PagedList<Person>(
-          controller: Get.put(PagedController<Person>((page) => sl<PeopleRepository>().discover(PeopleFilter(purpose: purpose), page)), tag: 'create_${purpose.key}'),
+          controller: Get.put(PagedController<Person>((page) => sl<PeopleRepository>().discover(PeopleFilter(purpose: purpose, invitable: true), page), refreshOn: [sl<Pulse>().people]), tag: 'create_${purpose.key}'),
           wideColumns: 2, padding: _padding, sample: _choosePerson(Person(id: '', name: 'Sample Person', age: 27)), builder: _choosePerson,
           empty: StateView(anim: Anim.empty, title: 'nobody_for_purpose'.tr, action: 'back'.tr, onAction: () => _go(_index - 1)),
         );
       case _Step.time:
-        return _scroll([DayTimePicker(value: _time, onChanged: (t) => _choose(() => _time = t))]);
+        return _scroll([DayTimePicker(value: _time, isOpen: widget.venue?.isOpenAt, onChanged: (t) => _choose(() => _setTime(t)))]);
       case _Step.place:
-        return SpotList(padding: _padding, builder: (venue) => VenueCard(venue, selected: _venue?.id == venue.id, onTap: () => _choose(() => _venue = venue)));
+        return SpotList(padding: _padding, builder: (venue) => VenueCard(venue, selected: _venue?.id == venue.id, closedAt: venue.isOpenAt(_time!) ? null : _time, onTap: () => _choose(() => _venue = venue)));
       case _Step.note:
         return _scroll([
           InfoLine(LucideIcons.sparkles, 'note_ready'.tr),
@@ -223,13 +228,13 @@ class _CreatePageState extends State<CreatePage> {
         void Function()? edit(_Step step) => _steps.contains(step) ? () => _go(_steps.indexOf(step)) : null;
         const pencil = Icon(LucideIcons.pencil, size: 16);
         return _scroll([
-          Panel(onTap: edit(_Step.person), child: PersonLine(_person!, size: 58, hint: _purpose!.label, trailing: edit(_Step.person) == null ? null : pencil)),
+          Panel(onTap: edit(_Step.person), child: PersonLine(_person!, size: 58, hint: _person!.bio, trailing: edit(_Step.person) == null ? null : pencil)),
           RowGroup(children: [
             MenuRow(_purpose!.icon, _purpose!.label, hint: _purpose!.hint, onTap: edit(_Step.purpose), trailing: edit(_Step.purpose) == null ? const SizedBox() : pencil),
             MenuRow(LucideIcons.calendar, Format.day(_time!), hint: Format.time(_time!), onTap: edit(_Step.time), trailing: pencil),
-            MenuRow(LucideIcons.messageCircle, _note.text.trim().isEmpty ? 'create_note'.tr : _note.text.trim(), onTap: edit(_Step.note), trailing: pencil),
+            MenuRow(LucideIcons.notebookPen, _note.text.trim().isEmpty ? 'create_note'.tr : _note.text.trim(), onTap: edit(_Step.note), trailing: pencil),
           ]),
-          VenueCard(_venue!, onTap: edit(_Step.place)),
+          VenueCard(_venue!, onTap: edit(_Step.place), trailing: edit(_Step.place) == null ? null : pencil),
         ]);
     }
   }
@@ -240,14 +245,10 @@ class _CreatePageState extends State<CreatePage> {
           selected: chosen,
           child: Panel(
             padding: const EdgeInsets.all(10), color: chosen ? c.warnBg : null,
-            onTap: p.canInvite ? () => _choose(() => _person = p) : null,
+            onTap: () => _choose(() => _person = p),
             child: PersonLine(
               p, size: 56, hint: p.bio,
-              trailing: chosen
-                  ? Icon(LucideIcons.circleCheck, size: 22, color: c.teaText)
-                  : p.canInvite
-                      ? null
-                      : Tag((switch (p.connection) { Connection.sent => 'invited', Connection.received => 'answer_invite', Connection.meetup => 'meetup_planned', Connection.none => 'not_accepting' }).tr),
+              trailing: chosen ? Icon(LucideIcons.circleCheck, size: 22, color: c.teaText) : null,
             ),
           ),
         );

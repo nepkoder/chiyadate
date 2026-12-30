@@ -16,7 +16,8 @@ class VenueResource extends JsonResource
             'name' => $this->name,
             'address' => $this->address,
             'description' => $this->description,
-            'opening_hours' => $this->opening_hours,
+            'opens_at' => $this->clock('opens_at'),
+            'closes_at' => $this->clock('closes_at'),
             'map_url' => $this->map_url,
             'photo_url' => $this->photoUrl(),
         ];
