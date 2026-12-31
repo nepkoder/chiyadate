@@ -44,7 +44,6 @@
     "Invitation declined": "निम्ता अस्वीकार भयो",
     "New time suggested": "नयाँ समय सुझाइयो",
     ":name suggested another time.": ":name ले अर्को समय सुझाउनुभयो।",
-    "Chiya tomorrow": "भोलि चिया",
     "You are meeting :name at :place.": "तपाईं :name लाई :place मा भेट्दै हुनुहुन्छ।",
     "Chiya in a little while": "केही बेरमा चिया",
     "Meeting :name at :place. Let a friend know where you are.": ":place मा :name सँग भेट। साथीलाई आफू कहाँ छु भनी जानकारी दिनुहोस्।",
@@ -76,5 +75,12 @@
     "Thank you. We will take a look soon.": "धन्यवाद। हामी चाँडै हेर्नेछौं।",
     "You are verified": "तपाईं प्रमाणित हुनुभयो",
     "Your photo is approved. People can see you now.": "तपाईंको फोटो स्वीकृत भयो। अब अरूले तपाईंलाई देख्न सक्छन्।",
-    "Please add a clear photo of yourself and scan your face again.": "कृपया आफ्नो स्पष्ट फोटो राखेर फेरि अनुहार स्क्यान गर्नुहोस्।"
+    "Please add a clear photo of yourself and scan your face again.": "कृपया आफ्नो स्पष्ट फोटो राखेर फेरि अनुहार स्क्यान गर्नुहोस्।",
+    "Your Chiya is coming up": "चिया भेट नजिकिँदै छ",
+    ":name invited you for Chiya: :when, :place.": ":name ले चियाका लागि निम्ता दिनुभयो: :when, :place।",
+    ":name accepted: :when, :place. See you there!": ":name ले स्वीकार गर्नुभयो: :when, :place। त्यहीँ भेटौँ!",
+    ":name suggested a new time: :when, :place.": ":name ले नयाँ समय सुझाउनुभयो: :when, :place।",
+    "You are meeting :name: :when, :place.": "तपाईं :name लाई भेट्दै हुनुहुन्छ: :when, :place।",
+    "Meeting :name: :when, :place. Let a friend know where you are.": ":name सँग भेट: :when, :place। साथीलाई आफू कहाँ छु भनी जानकारी दिनुहोस्।",
+    ":name cancelled the meetup: :when, :place.": ":name ले भेट रद्द गर्नुभयो: :when, :place।"
 }

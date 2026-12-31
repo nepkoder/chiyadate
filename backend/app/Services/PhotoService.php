@@ -91,7 +91,7 @@ class PhotoService
     {
         $first = ! $photo->user?->isVerified();
         $this->accept($photo, $admin);
-        $photo->user?->notify(new AppNotification($first ? 'verified' : 'photo_approved'));
+        $photo->user?->notify(new AppNotification($first ? 'verified' : 'photo_approved', target: 'people'));
     }
 
     /** Also takes back an approval: without an approved photo nobody is shown. */
@@ -105,7 +105,7 @@ class PhotoService
             if ($user->approvedPhoto()->doesntExist()) {
                 $user->forceFill(['verification' => Verification::Rejected, 'verified_at' => null])->save();
             }
-            $user->notify(new AppNotification('photo_rejected'));
+            $user->notify(new AppNotification('photo_rejected', target: 'verify'));
         }
     }
 

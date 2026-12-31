@@ -2,17 +2,10 @@
 
 namespace App\Notifications;
 
-use App\Models\DeviceToken;
+use App\Jobs\SendPush;
 use App\Models\User;
-use Composer\CaBundle\CaBundle;
-use Google\Auth\Credentials\ServiceAccountCredentials;
-use Google\Auth\HttpHandler\HttpHandlerFactory;
-use GuzzleHttp\Client;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 
-/** Sends push messages through Firebase Cloud Messaging (HTTP v1). */
+/** Hands the message to every phone the person is signed in on, one job each, in their own language. */
 class FcmChannel
 {
     public static function isConfigured(): bool
@@ -24,37 +17,38 @@ class FcmChannel
 
     public function send(User $user, AppNotification $notification): void
     {
-        $text = AppNotification::text($notification->key, $notification->params, $user->locale);
-        $url = 'https://fcm.googleapis.com/v1/projects/'.config('chiya.firebase.project_id').'/messages:send';
-
+        $message = self::message($notification, $user->locale);
         foreach ($user->deviceTokens as $device) {
-            $response = Http::withToken($this->accessToken())->withOptions(['verify' => CaBundle::getSystemCaRootBundlePath()])->timeout(10)->post($url, ['message' => [
-                'token' => $device->token,
-                'notification' => $text,
-                'data' => array_filter([
-                    'type' => $notification->key,
-                    'target' => $notification->target,
-                    'target_id' => $notification->targetId ? (string) $notification->targetId : null,
-                ]),
-                'android' => ['priority' => 'high'],
-            ]]);
-
-            if ($response->status() === 404) {
-                DeviceToken::query()->whereKey($device->id)->delete(); // app was uninstalled
-            } elseif ($response->failed()) {
-                Log::warning('Push notification failed', ['user' => $user->public_id, 'status' => $response->status()]);
-            }
+            SendPush::dispatch($device->id, $user->id, $message);
         }
     }
 
-    private function accessToken(): string
+    /** @return array<string, mixed> in the form Firebase wants, without the phone */
+    public static function message(AppNotification $notification, ?string $locale): array
     {
-        return Cache::remember('fcm.token', now()->addMinutes(50), fn () => (new ServiceAccountCredentials(
-            'https://www.googleapis.com/auth/firebase.messaging',
-            config('chiya.firebase.credentials'),
-        ))->fetchAuthToken(HttpHandlerFactory::build(
-            // Many Windows PHP installs have no certificate list of their own.
-            new Client(['verify' => CaBundle::getSystemCaRootBundlePath(), 'timeout' => 10])
-        ))['access_token']);
+        $about = $notification->targetId ? "{$notification->target}-{$notification->targetId}" : null;
+
+        return [
+            'notification' => AppNotification::text($notification->key, $notification->params, $locale),
+            'data' => array_filter([
+                'type' => $notification->key,
+                'target' => $notification->target,
+                'target_id' => $notification->targetId ? (string) $notification->targetId : null,
+            ]),
+            // A newer message about the same invitation takes the place of the older one on the phone.
+            'android' => [
+                'priority' => 'high',
+                'ttl' => $notification->usefulFor().'s',
+                'notification' => array_filter(['channel_id' => 'chiya', 'tag' => $about]),
+            ],
+            'apns' => [
+                'headers' => array_filter([
+                    'apns-priority' => '10',
+                    'apns-expiration' => (string) now()->addSeconds($notification->usefulFor())->timestamp,
+                    'apns-collapse-id' => $about,
+                ]),
+                'payload' => ['aps' => ['sound' => 'default']],
+            ],
+        ];
     }
 }

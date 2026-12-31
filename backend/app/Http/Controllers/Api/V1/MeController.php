@@ -6,7 +6,6 @@ use App\Enums\Gender;
 use App\Enums\Purpose;
 use App\Enums\Verification;
 use App\Http\Resources\MeResource;
-use App\Models\DeviceToken;
 use App\Rules\CleanText;
 use App\Services\AccountService;
 use App\Services\PhotoService;
@@ -143,21 +142,6 @@ class MeController extends ApiController
     public function updateLocale(Request $request): JsonResponse
     {
         $request->user()->update($request->validate(['locale' => ['required', Rule::in(config('chiya.locales'))]]));
-
-        return $this->ok();
-    }
-
-    public function registerDevice(Request $request): JsonResponse
-    {
-        $data = $request->validate([
-            'token' => ['required', 'string', 'max:512'],
-            'platform' => ['required', Rule::in(['android', 'ios'])],
-        ]);
-        // A phone belongs to whoever signed in on it last.
-        DeviceToken::query()->updateOrCreate(
-            ['token_hash' => hash('sha256', $data['token'])],
-            $data + ['user_id' => $request->user()->id],
-        );
 
         return $this->ok();
     }

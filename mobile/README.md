@@ -18,6 +18,12 @@ Release builds use `https://chiya.fantasynepal.online` (see `lib/core/config.dar
 
 Add the SHA-1 of the signing key to the Android app in the Firebase console, then replace `android/app/google-services.json` with the new download. Without it Google sign-in ends with an error. iOS needs its own `GoogleService-Info.plist`.
 
+## Push messages
+
+`lib/core/services/push.dart` registers the phone, for members and for guests. The phone asks for permission after sign-in, or after a guest looked at somebody. A tap opens what the message is about (`openTarget` in `lib/app/routes.dart`). Android shows them in the channel `chiya`, made in `MainActivity.kt`.
+
+iPhones also need `GoogleService-Info.plist`, the capability *Push Notifications* in Xcode, and an Apple push key (APNs) in the Firebase console.
+
 ## Guests and members
 
 The app opens without an account. Reading is free; anything that needs an account goes through `ensureMember()` in `lib/app/member_gate.dart`, which signs in, finishes the profile and then carries on. Use it (or `openAsMember`) for every new action or page of that kind.

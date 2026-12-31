@@ -49,7 +49,7 @@ class InvitationService
             return $invitation;
         });
 
-        $recipient->notify(new AppNotification('invitation_received', ['name' => $sender->name], 'invitation', $invitation->id));
+        $recipient->notify(new AppNotification('invitation_received', $invitation->notice($sender), 'invitation', $invitation->id));
 
         return $invitation;
     }
@@ -76,7 +76,7 @@ class InvitationService
         });
 
         $invitation->otherPerson($user)
-            ->notify(new AppNotification('invitation_accepted', ['name' => $user->name], 'meetup', $meetup->id));
+            ->notify(new AppNotification('invitation_accepted', $meetup->notice($user), 'meetup', $meetup->id));
 
         return $meetup;
     }
@@ -112,7 +112,7 @@ class InvitationService
         });
 
         $invitation->otherPerson($user)
-            ->notify(new AppNotification('invitation_new_time', ['name' => $user->name], 'invitation', $invitation->id));
+            ->notify(new AppNotification('invitation_new_time', $invitation->refresh()->notice($user), 'invitation', $invitation->id));
     }
 
     public function withdraw(Invitation $invitation, User $user): void

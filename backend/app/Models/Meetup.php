@@ -49,4 +49,10 @@ class Meetup extends Model
     {
         return $this->hasMany(MeetupFeedback::class);
     }
+
+    /** @return array<string, string> what a notification says about it */
+    public function notice(?User $about): array
+    {
+        return ['name' => $about?->name ?? '', 'at' => $this->starts_at->toIso8601ZuluString(), 'place' => $this->venue_name];
+    }
 }

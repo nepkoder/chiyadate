@@ -27,7 +27,7 @@ class MeetupService
         });
 
         $meetup->participants()->whereKeyNot($user->id)->get()->each(
-            fn (User $other) => $other->notify(new AppNotification('meetup_cancelled', ['name' => $user->name], 'meetup', $meetup->id))
+            fn (User $other) => $other->notify(new AppNotification('meetup_cancelled', $meetup->notice($user), 'meetup', $meetup->id))
         );
     }
 
@@ -70,9 +70,7 @@ class MeetupService
                     $meetup->update([$column => now()]);
                     foreach ($meetup->participants as $person) {
                         $other = $meetup->participants->firstWhere('id', '!=', $person->id);
-                        $person->notify(new AppNotification($type, [
-                            'name' => $other?->name ?? '', 'place' => $meetup->venue_name,
-                        ], 'meetup', $meetup->id));
+                        $person->notify(new AppNotification($type, $meetup->notice($other), 'meetup', $meetup->id));
                         $sent++;
                     }
                 }

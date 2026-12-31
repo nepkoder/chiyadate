@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ContentController;
+use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\EventController;
 use App\Http\Controllers\Api\V1\GuestController;
 use App\Http\Controllers\Api\V1\InvitationController;
@@ -23,6 +24,7 @@ Route::prefix('v1')->group(function () {
         Route::get('people/{person}', [GuestController::class, 'person'])->name('person');
         Route::get('spots', [ContentController::class, 'spots'])->name('spots');
         Route::post('events', [EventController::class, 'store'])->name('events');
+        Route::post('devices', [DeviceController::class, 'store'])->name('devices');
     });
 
     Route::middleware(['auth:sanctum', 'throttle:api', 'ready:account'])->group(function () {
@@ -38,7 +40,7 @@ Route::prefix('v1')->group(function () {
         Route::post('me/photo', [MeController::class, 'uploadPhoto'])->middleware('throttle:uploads')->name('me.photo');
         Route::post('me/face', [MeController::class, 'scanFace'])->middleware('throttle:faces')->name('me.face');
         Route::put('me/locale', [MeController::class, 'updateLocale'])->name('me.locale');
-        Route::post('me/devices', [MeController::class, 'registerDevice'])->name('me.devices');
+        Route::post('me/devices', [DeviceController::class, 'store'])->name('me.devices');
         Route::delete('me', [MeController::class, 'destroy'])->name('me.destroy');
 
         Route::middleware('ready:profile')->group(function () {

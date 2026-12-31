@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
@@ -15,14 +16,15 @@ class AppNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 
+    /** Title, text, and the text used when time and place are known. */
     public const TEXTS = [
-        'invitation_received' => ['New Chiya invitation', ':name invited you for Chiya.'],
-        'invitation_accepted' => ['Chiya confirmed', ':name accepted. See you there!'],
+        'invitation_received' => ['New Chiya invitation', ':name invited you for Chiya.', ':name invited you for Chiya: :when, :place.'],
+        'invitation_accepted' => ['Chiya confirmed', ':name accepted. See you there!', ':name accepted: :when, :place. See you there!'],
         'invitation_declined' => ['Invitation declined', ':name can\'t make it this time.'],
-        'invitation_new_time' => ['New time suggested', ':name suggested another time.'],
-        'meetup_reminder' => ['Chiya tomorrow', 'You are meeting :name at :place.'],
-        'meetup_reminder_soon' => ['Chiya in a little while', 'Meeting :name at :place. Let a friend know where you are.'],
-        'meetup_cancelled' => ['Meetup cancelled', ':name cancelled the meetup.'],
+        'invitation_new_time' => ['New time suggested', ':name suggested another time.', ':name suggested a new time: :when, :place.'],
+        'meetup_reminder' => ['Your Chiya is coming up', 'You are meeting :name at :place.', 'You are meeting :name: :when, :place.'],
+        'meetup_reminder_soon' => ['Chiya in a little while', 'Meeting :name at :place. Let a friend know where you are.', 'Meeting :name: :when, :place. Let a friend know where you are.'],
+        'meetup_cancelled' => ['Meetup cancelled', ':name cancelled the meetup.', ':name cancelled the meetup: :when, :place.'],
         'verified' => ['You are verified', 'Your photo is approved. People can see you now.'],
         'photo_approved' => ['Photo approved', 'Your new photo is now visible.'],
         'photo_rejected' => ['Photo not approved', 'Please add a clear photo of yourself and scan your face again.'],
@@ -45,10 +47,16 @@ class AppNotification extends Notification implements ShouldQueue
         return FcmChannel::isConfigured() ? ['database', FcmChannel::class] : ['database'];
     }
 
-    /** The in-app inbox is instant; only push delivery waits for the queue worker. */
+    /** The in-app list is written at once. Push only makes its jobs here; the queue worker sends them. */
     public function viaConnections(): array
     {
-        return ['database' => 'sync'];
+        return ['database' => 'sync', FcmChannel::class => 'sync'];
+    }
+
+    /** Seconds a phone that is switched off may still get this later. */
+    public function usefulFor(): int
+    {
+        return $this->key === 'meetup_reminder_soon' ? 7200 : 86400;
     }
 
     public function databaseType(): string
@@ -76,7 +84,19 @@ class AppNotification extends Notification implements ShouldQueue
         }
 
         [$title, $body] = self::TEXTS[$key];
+        if (isset($params['at'], $params['place'])) {
+            $body = self::TEXTS[$key][2] ?? $body;
+            $params['when'] = self::when($params['at'], $locale ?? app()->getLocale());
+        }
 
         return ['title' => __($title, $params, $locale), 'body' => __($body, $params, $locale)];
+    }
+
+    /** Nepal time, the way the app writes it. */
+    private static function when(string $at, string $locale): string
+    {
+        $text = CarbonImmutable::parse($at)->timezone(config('chiya.timezone'))->locale($locale)->translatedFormat('D, j M, g:i A');
+
+        return $locale === 'ne' ? strtr($text, array_combine(range(0, 9), mb_str_split('०१२३४५६७८९'))) : $text;
     }
 }

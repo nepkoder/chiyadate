@@ -20,12 +20,12 @@ class Push {
   String? token;
   bool _started = false;
 
-  /// Asked for after sign-in, when it is clear what notifications are for.
-  Future<void> start() async {
+  /// Members and guests both get push messages. The phone asks for permission after sign-in, or after
+  /// a guest looked at somebody: then it is clear what notifications are for. Otherwise [ask] is false.
+  Future<void> start({bool ask = true}) async {
     if (!_telemetry.isOn) return;
     try {
       final messaging = FirebaseMessaging.instance;
-      await messaging.requestPermission();
       if (!_started) {
         _started = true;
         FirebaseMessaging.onMessage.listen(_onMessage);
@@ -34,6 +34,8 @@ class Push {
         final first = await messaging.getInitialMessage();
         if (first != null) _open(first);
       }
+      final settings = ask ? await messaging.requestPermission() : await messaging.getNotificationSettings();
+      if (!const {AuthorizationStatus.authorized, AuthorizationStatus.provisional}.contains(settings.authorizationStatus)) return;
       final current = await messaging.getToken();
       if (current != null) await _register(current);
     } catch (e, stack) {

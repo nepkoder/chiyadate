@@ -8,7 +8,7 @@ This page explains what Chiya Date knows about you, why, and what you can do abo
 - **What you do with others:** invitations and their notes, meetups, private feedback, blocks and reports.
 - **How you use the app:** the screens you open, the actions you take, when, your IP address, and technical details when the app crashes. Never what you type.
 - **When you write to us:** your feedback, rating or question, your app version, and the name and email address you add for an answer.
-- **When you look around without signing in:** a random number for your phone, the screens and profiles you open, when, and your IP address. If you sign in later, this becomes part of your account.
+- **When you look around without signing in:** a random number for your phone, the screens and profiles you open, when, and your IP address. If you allow notifications, also the address Google gives your phone for them. If you sign in later, this becomes part of your account.
 
 - **Your location, if you allow it:** your phone asks when you set up your profile. You can say no, and the app works the same. We save it once and do not follow where you go.
 
@@ -31,7 +31,7 @@ We do **not** ask for your contacts or messages.
 ## Why we use it
 
 - to show you people and let you plan a meetup
-- to send you notifications about invitations and meetups
+- to send you notifications about invitations, meetups and news from us, if your phone allows them
 - to keep people safe: checking photos, reports and feedback
 - to answer you when you write to us
 - to fix problems and make the app easier to use

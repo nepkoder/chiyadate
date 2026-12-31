@@ -22,7 +22,8 @@ class PushController extends Controller
         return view('admin.push', [
             'audiences' => SendBroadcast::AUDIENCES,
             'configured' => FcmChannel::isConfigured(),
-            'devices' => DeviceToken::query()->count(),
+            'memberPhones' => DeviceToken::query()->whereNotNull('user_id')->count(),
+            'guestPhones' => DeviceToken::query()->ofGuests()->count(),
             'email' => $request->query('email'),
             'sent' => Broadcast::query()->with('admin')->latest('id')->paginate(10),
         ]);
@@ -39,9 +40,11 @@ class PushController extends Controller
             'body_ne' => ['nullable', 'required_with:title_ne', 'string', 'max:180'],
         ]);
 
-        $count = SendBroadcast::audience($data['audience'], $data['email'] ?? null)->count();
+        $count = SendBroadcast::count($data['audience'], $data['email'] ?? null);
         if ($count === 0) {
-            throw ValidationException::withMessages(['audience' => 'Nobody matches this choice right now.']);
+            throw ValidationException::withMessages(['audience' => $data['audience'] === 'guests' && ! FcmChannel::isConfigured()
+                ? 'Guests only get push messages, and the push service is not set up yet.'
+                : 'Nobody matches this choice right now.']);
         }
 
         // The same message twice within half a minute is a double click.

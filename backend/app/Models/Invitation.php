@@ -91,4 +91,10 @@ class Invitation extends Model
             ->where(fn ($w) => $w->where('sender_id', $a)->where('recipient_id', $b))
             ->orWhere(fn ($w) => $w->where('sender_id', $b)->where('recipient_id', $a)));
     }
+
+    /** @return array<string, string> what a notification says about it */
+    public function notice(User $about): array
+    {
+        return ['name' => $about->name, 'at' => $this->starts_at->toIso8601ZuluString(), 'place' => $this->venue_name];
+    }
 }

@@ -37,12 +37,17 @@ class ShellController extends GetxController with WidgetsBindingObserver {
     _timer = Timer.periodic(const Duration(minutes: 1), (_) => refreshBadges());
     ever(sl<Pulse>().invitations, (_) => refreshBadges());
     ever(sl<Pulse>().account, (_) => _onAccount());
-    if (sl<Session>().isMember) sl<Push>().start();
     _saveLanguage();
+    _startPush();
+    ever(sl<Pulse>().language, (_) => _startPush()); // a guest's language is kept with the phone
   }
 
+  void _startPush() => sl<Push>().start(ask: sl<Session>().isMember).ignore();
+
+  /// Signed in, signed out or changed: the phone now belongs to somebody else.
   void _onAccount() {
     refreshBadges();
+    _startPush();
     _saveLanguage();
   }
 

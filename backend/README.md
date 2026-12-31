@@ -33,7 +33,19 @@ Only approved people are shown in the app and can invite others. The service in 
 
 ## Push messages
 
-Put the Firebase service account in `storage/app/private/firebase/service-account.json` and its project ID in `FIREBASE_PROJECT_ID`. The file is not in git; keep it that way.
+Put the Firebase service account in `storage/app/private/firebase/service-account.json` and its project ID in `FIREBASE_PROJECT_ID`. The file is not in git; keep it that way. The key must be of the same Firebase project as the app's `google-services.json`.
+
+| When | Who gets it |
+| --- | --- |
+| Someone sends an invitation, suggests a new time, accepts, declines or cancels | The other person |
+| A day and two hours before a meetup | Both |
+| An admin approves or rejects a photo | The owner |
+| An admin writes under **Notifications** | Everyone, all members, guests, one person, or a group |
+
+- All texts are in `AppNotification`. Members also find every message under the bell in the app; guests only get the push.
+- `php artisan queue:work` must always run: it sends the push messages, one job for each phone (`SendPush`), and tries again up to three times when Firebase or the network has a problem. After an update run `php artisan queue:restart`.
+- `php artisan schedule:work` (or a cron job for `schedule:run`) sends the reminders.
+- Nothing arrives? Look at **Notifications** in the admin panel (is the service connected, are there phones?), then for "Push notification failed" in `storage/logs`.
 
 ## Tests
 

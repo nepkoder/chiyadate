@@ -69,7 +69,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
         return PageWidth(
           child: Panel(
             color: n.isRead ? null : c.warnBg, padding: const EdgeInsets.all(12),
-            onTap: n.targetId == null
+            onTap: n.target == null || n.target == 'notifications'
                 ? null
                 : () {
                     sl<Tracker>().event('notification', n.type);

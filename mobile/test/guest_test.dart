@@ -11,6 +11,7 @@ import 'package:chiyadate/features/create/create_page.dart';
 import 'package:chiyadate/features/people/person_page.dart';
 import 'package:chiyadate/features/setup/setup_page.dart';
 import 'package:chiyadate/features/shell/shell_page.dart';
+import 'package:chiyadate/features/verify/verify_page.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter/widgets.dart';
@@ -62,6 +63,10 @@ class _Server implements HttpClientAdapter {
         'discover' => [person('Asha Rai')],
         'people/asha' => person('Asha Rai'),
         'badges' => {'notifications': 0, 'invitations': 0},
+        'notifications' => [
+            for (final (i, (type, target)) in const [('photo_rejected', 'verify'), ('verified', 'people'), ('announcement', 'notifications')].indexed)
+              {'id': '$i', 'type': type, 'title': 'About $type', 'body': 'Text', 'target': target, 'target_id': null, 'is_read': false, 'created_at': '2026-01-01T10:00:00Z'},
+          ],
         'invitations' || 'meetups' || 'guest/spots' => <Object>[],
         'me/profile' => me,
         'me/preferences' => me..['profile_complete'] = complete = true,
@@ -365,6 +370,25 @@ void main() {
     expect(find.byType(SignInPage), findsNothing);
     await tap(tester, find.text('Done'));
     expect(find.text('Rate the app'), findsOneWidget);
+    await close(tester);
+  });
+
+  testWidgets('the history opens what each message is about', (tester) async {
+    await open(tester);
+    await tap(tester, find.text('Sign in'));
+    await tap(tester, find.text('Continue with Google'));
+    await tap(tester, find.byIcon(LucideIcons.bell));
+    expect(server.calls, contains('POST notifications/read'));
+
+    await tap(tester, find.text('About announcement'));
+    expect(find.text('About announcement'), findsOneWidget); // all of it can be read right here
+    await tap(tester, find.text('About photo_rejected'));
+    expect(find.byType(VerifyPage), findsOneWidget);
+    Get.back<void>();
+    await settle(tester);
+    await tap(tester, find.text('About verified'));
+    expect(find.byType(ShellPage), findsOneWidget);
+    expect(find.text('About verified'), findsNothing);
     await close(tester);
   });
 

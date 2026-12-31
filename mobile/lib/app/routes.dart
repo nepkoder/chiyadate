@@ -78,7 +78,20 @@ abstract final class Routes {
 
 /// Opens what a notification is about.
 void openTarget(String? target, int? id) {
-  if (id == null || !sl<Session>().isMember) return; // an old message, opened after signing out
-  if (target == 'invitation') Get.toNamed<void>(Routes.invitation, arguments: id);
-  if (target == 'meetup') Get.toNamed<void>(Routes.meetup, arguments: id);
+  if (!sl<Session>().isMember) return; // an old message, opened after signing out
+  // Another invitation may be open already, so the same page must be able to open twice.
+  void open(String route, [Object? about]) => Get.toNamed<void>(route, arguments: about, preventDuplicates: false);
+  switch (target) {
+    case 'invitation' when id != null:
+      open(Routes.invitation, id);
+    case 'meetup' when id != null:
+      open(Routes.meetup, id);
+    case 'verify':
+      open(Routes.verify);
+    case 'notifications' when Get.currentRoute != Routes.notifications:
+      open(Routes.notifications);
+    case 'people':
+      Get.until((route) => route.isFirst);
+      if (Get.isRegistered<ShellController>()) ShellController.to.open(0);
+  }
 }

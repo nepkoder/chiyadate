@@ -46,7 +46,7 @@ class AccountRepository {
 
   Future<void> saveLanguage(String code) => _api.put('me/locale', {'locale': code});
 
-  Future<void> registerDevice(String token, String platform) => _api.post('me/devices', {'token': token, 'platform': platform});
+  Future<void> registerDevice(String token, String platform) => _api.post(_api.token == null ? 'guest/devices' : 'me/devices', {'token': token, 'platform': platform});
 
   Future<void> deleteAccount() => _api.delete('me');
 }

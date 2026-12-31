@@ -3,7 +3,7 @@
         <form class="card grid content-start gap-3 p-3.5" method="post" action="{{ route('admin.push.store') }}" data-confirm="Send this message now? It cannot be taken back.">
             @csrf
             <div class="grid gap-3 sm:grid-cols-2">
-                <div><label for="audience">Who gets it</label><select id="audience" name="audience" data-audience>@foreach ($audiences as $key => $label)<option value="{{ $key }}" @selected(old('audience', $email ? 'person' : 'everyone') === $key)>{{ $label }}</option>@endforeach</select></div>
+                <div><label for="audience">Who gets it</label><select id="audience" name="audience" data-audience>@foreach ($audiences as $key => $label)<option value="{{ $key }}" @selected(old('audience', $email ? 'person' : 'all') === $key)>{{ $label }}</option>@endforeach</select></div>
                 <div data-for="person" hidden><x-admin.field name="email" label="Their email" type="email" :value="$email" /></div>
             </div>
             <div class="grid gap-3 lg:grid-cols-2"><div class="grid content-start gap-3">
@@ -16,8 +16,8 @@
             <div><button class="btn btn-main"><x-lucide-send class="i" /> Send notification</button></div>
         </form>
         <section class="card grid content-start gap-3 p-3.5">
-            <div><h2>How it arrives</h2><p class="text-soft">In the app's bell for everyone chosen, and as a push message on their phone.</p></div>
-            <dl class="facts"><dt>Push service</dt><dd>@if ($configured)<span class="pill good">Connected</span>@else<span class="pill bad">Not set up</span>@endif</dd><dt>Phones registered</dt><dd>{{ number_format($devices) }}</dd></dl>
+            <div><h2>How it arrives</h2><p class="text-soft">Members find it in the app's bell and get a push message. Guests only get the push message, if they allowed it on their phone.</p></div>
+            <dl class="facts"><dt>Push service</dt><dd>@if ($configured)<span class="pill good">Connected</span>@else<span class="pill bad">Not set up</span>@endif</dd><dt>Phones of members</dt><dd>{{ number_format($memberPhones) }}</dd><dt>Phones of guests</dt><dd>{{ number_format($guestPhones) }}</dd></dl>
             <p class="text-xs text-soft">Invitations, answers, new times, cancellations, reminders and photo reviews send their own notifications automatically.</p>
         </section>
     </div>

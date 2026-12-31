@@ -7,6 +7,7 @@ import '../../app/member_gate.dart';
 import '../../app/routes.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/services/pulse.dart';
+import '../../core/services/push.dart';
 import '../../core/services/session.dart';
 import '../../core/theme/colors.dart';
 import '../../core/widgets/common.dart';
@@ -39,6 +40,7 @@ class _PersonPageState extends State<PersonPage> {
   void dispose() {
     _changes.dispose();
     _account.dispose();
+    if (!sl<Session>().isMember) sl<Push>().start().ignore();
     super.dispose();
   }
 
