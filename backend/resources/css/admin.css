@@ -60,6 +60,13 @@
   .page > :nth-last-child(1 of :not(dialog)) { @apply flex-1; }
   .page > p:last-child { @apply flex-none; }
   .page > .card:has(+ p:last-child) { @apply flex-1; }
+  /* A list with a panel on its right. On wide screens both fill the window and scroll by themselves. */
+  .split { @apply grid content-start gap-3 xl:grid-cols-[minmax(0,1fr)_max(300px,25%)] xl:grid-rows-[minmax(0,1fr)] xl:content-stretch; }
+  @variant xl {
+    main:has(.split) { @apply h-dvh; }
+    .page:has(> .split), .split { @apply min-h-0; }
+    .split > * { @apply overflow-y-auto; scrollbar-width: thin; }
+  }
   .i { @apply size-4 flex-none; }
   .card { @apply rounded-xl border border-line bg-card; }
   .card-head { @apply flex items-center gap-2.5 px-3.5 pt-3 pb-2; }

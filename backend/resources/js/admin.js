@@ -81,7 +81,7 @@ function visit(href) {
 }
 document.addEventListener('click', (event) => {
   const link = event.target.closest('a[href]');
-  if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || link.target || link.matches('[data-drawer], [href^="#"]')) return;
+  if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || link.target || link.matches('[data-drawer], [data-panel-link], [href^="#"]')) return;
   if (link.matches('[data-download]')) {
     if (link.hasAttribute('aria-busy')) return event.preventDefault();
     setBusy(link, true);
@@ -251,6 +251,30 @@ document.addEventListener('click', async (event) => {
   }
 });
 
+// A panel asks another service for its content, so it loads after the page.
+async function fillPanel(panel, href) {
+  panel.dataset.wanted = href; // a slow answer must not replace a newer one
+  setBusy(panel, true);
+  let html;
+  try {
+    const response = await fetch(href, { headers: { 'X-Panel': '1' } });
+    if (!response.ok || response.redirected) throw new Error();
+    html = await response.text();
+  } catch {
+    html = '<p class="p-3.5 text-soft">This could not be loaded. <a data-panel-link>Try again</a></p>';
+  }
+  if (!panel.isConnected || panel.dataset.wanted !== href) return;
+  panel.innerHTML = html;
+  panel.querySelectorAll('[data-panel-link]:not([href])').forEach((link) => (link.href = href));
+  setBusy(panel, false);
+}
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('[data-panel-link]');
+  if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  fillPanel(link.closest('[data-panel]'), link.href);
+});
+
 // Every page, whether it was opened directly or swapped in.
 let menuPosition = 0;
 function start() {
@@ -258,6 +282,7 @@ function start() {
   setUpAudience();
   setUpUploads();
   setUpDates();
+  document.querySelectorAll('[data-panel]').forEach((panel) => fillPanel(panel, panel.dataset.panel));
   // The chart library is only loaded on pages with charts.
   if (document.querySelector('canvas[data-chart]')) import('./charts').then((charts) => charts.draw());
   const menu = document.querySelector('.side');

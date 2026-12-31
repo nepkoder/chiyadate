@@ -97,7 +97,7 @@ class PhotoCheckTest extends TestCase
         $this->scanFace()->assertOk()->assertJsonPath('data.verification.status', 'review');
         $this->assertHidden();
         $this->admin()->get('/admin/photos')->assertOk()->assertSee('Not checked');
-        $this->get('/admin/photos/check')->assertOk()->assertSee('The service does not answer');
+        $this->get('/admin/photos/check', ['X-Panel' => '1'])->assertOk()->assertSee('The service does not answer');
     }
 
     public function test_approved_people_change_their_photo_without_a_gap(): void
@@ -145,7 +145,9 @@ class PhotoCheckTest extends TestCase
                 'faces' => ['ok' => 4, 'review' => 1, 'refuse' => 0], 'average_ms' => 41, 'reasons' => ['nudity' => 2], 'sources' => []]),
             '*/v1/logs*' => Http::response(['lines' => [['at' => '2026-01-01T10:20:30.000+05:45', 'event' => 'scan', 'source' => 'google', 'ref' => $this->asha->public_id, 'verdict' => 'refuse', 'reasons' => ['nudity'], 'ms' => 39]]]),
         ]);
-        $this->admin()->get('/admin/photos/check')->assertOk()
+        $this->admin()->get('/admin/photos')->assertOk()->assertSee('data-panel="'.route('admin.photos.safety').'"', false);
+        $this->get('/admin/photos/check')->assertRedirect('/admin/photos');
+        $this->get('/admin/photos/check', ['X-Panel' => '1'])->assertOk()
             ->assertSee('The service is healthy')->assertSee('41 ms')->assertSee('10:20:30')->assertSee('Asha')->assertSee('Google picture');
     }
 

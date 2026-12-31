@@ -16,7 +16,6 @@
         ['admin.messages.index', [], 'Messages', 'inbox', $messages],
         'Safety',
         ['admin.photos.index', [], 'Photo review', 'image', $waiting],
-        ['admin.photos.safety', [], 'Photo check', 'scan-face', null],
         ['admin.reports.index', [], 'Reports', 'flag', $reports],
         ['admin.feedback.index', [], 'Meetup feedback', 'star', $unsafe],
         ['admin.watch', [], 'Watch list', 'eye', null],
@@ -28,8 +27,6 @@
         ['admin.features.index', [], 'Explore sections', 'toggle-right', null],
         ['admin.catalogue.index', ['interests'], 'Interests', 'heart', null],
         ['admin.legal.edit', ['terms'], 'Terms and privacy', 'file-text', null],
-        'System',
-        ['admin.admins.index', [], 'Admins', 'shield-check', null],
     ];
 @endphp
 <!doctype html>

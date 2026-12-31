@@ -36,7 +36,7 @@ class TrackingTest extends TestCase
         $log = app(ActivityLogger::class);
         $this->assertContains('Opened Discover', array_column($log->read($log->today(), ['search' => 'Asha'])['entries'], 'label'));
 
-        $this->admin()->get('/admin/journeys')->assertOk()->assertSee('Where they go next')->assertSee('100%');
+        $this->admin()->get('/admin/journeys')->assertOk()->assertSee('Where they go next')->assertSee('100%')->assertSeeInOrder(['Visits with invite sent', '0.0%']);
         $this->get("/admin/users/{$asha->public_id}")->assertOk()->assertSee('Reached an invitation step');
     }
 

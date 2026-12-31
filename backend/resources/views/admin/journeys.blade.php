@@ -5,8 +5,8 @@
         @if (! $summary->sessions)
             <section class="card"><x-admin.empty title="No app visits recorded yet" icon="route">As soon as people use the app, every screen and step they take shows up here.</x-admin.empty></section>
         @else
-        <div class="grid grid-cols-2 gap-3 lg:grid-cols-5">
-            @foreach ([['App visits', number_format($summary->sessions), 'smartphone'], ['Members', number_format($summary->people), 'users'], ['Guests', number_format($summary->guests), 'footprints'], ['Screens per visit', number_format($summary->screens, 1), 'layers'], ['Time per visit', JourneyService::time($summary->seconds), 'clock']] as [$name, $value, $icon])
+        <div class="grid grid-cols-2 gap-3 lg:grid-cols-3">
+            @foreach ([['App visits', number_format($summary->sessions), 'smartphone'], ['Members', number_format($summary->people), 'users'], ['Guests', number_format($summary->guests), 'footprints'], ['Screens per visit', number_format($summary->screens, 1), 'layers'], ['Time per visit', JourneyService::time($summary->seconds), 'clock'], ['Visits with invite sent', number_format(end($funnels['Making an invitation']) / $summary->sessions * 100, 1).'%', 'send']] as [$name, $value, $icon])
                 <div class="card px-3.5 py-2"><div class="flex items-center gap-1.5 text-[13px] text-soft"><x-dynamic-component :component="'lucide-'.$icon" class="i text-tea" /> {{ $name }}</div><div class="font-display text-[28px]/9 font-bold">{{ $value }}</div></div>
             @endforeach
         </div>

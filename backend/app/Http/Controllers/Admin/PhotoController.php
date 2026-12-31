@@ -31,14 +31,17 @@ class PhotoController extends Controller
         ]);
     }
 
-    /** How the photo check service is doing, and what it found. */
-    public function safety(Request $request, PhotoScanner $scanner): View
+    /** How the photo check service is doing, and what it found: the panel next to the photos, loaded by script. */
+    public function safety(Request $request, PhotoScanner $scanner): View|RedirectResponse
     {
+        if (! $request->hasHeader('X-Panel')) {
+            return to_route('admin.photos.index');
+        }
         $days = in_array($request->integer('days', 30), InsightsService::PERIODS, true) ? $request->integer('days', 30) : 30;
         $asked = microtime(true);
         $service = $scanner->status($days);
         $answeredIn = (int) round((microtime(true) - $asked) * 1000);
-        $lines = $service ? $scanner->log(25) : [];
+        $lines = $service ? $scanner->log(6) : [];
         $people = User::query()->toBase()->whereNull('deleted_at')->selectRaw('verification, count(*) as total')->groupBy('verification')->pluck('total', 'verification');
 
         return view('admin.photo-check', [

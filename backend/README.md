@@ -29,7 +29,7 @@ php artisan chiya:clear-demo             # removes everything it added; admins a
 
 ## Photo and face check
 
-Only approved people are shown in the app and can invite others. The service in [`../photo-check`](../photo-check/README.md) decides that when it is sure, and an admin when it is not. Set `PHOTO_CHECK_URL` and `PHOTO_CHECK_KEY`; without them every photo waits for an admin. Its health, numbers and log are in the admin panel under **Photo check**.
+Only approved people are shown in the app and can invite others. The service in [`../photo-check`](../photo-check/README.md) decides that when it is sure, and an admin when it is not. Set `PHOTO_CHECK_URL` and `PHOTO_CHECK_KEY`; without them every photo waits for an admin. Its health, numbers and log are in the admin panel on the right of **Photo review**.
 
 ## Rules between two people
 
@@ -76,7 +76,9 @@ Tests use the MySQL database `chiya_date_test`. Create it once, then run `php ar
 
 ## Before going live
 
+How to install it on Ubuntu with Apache, with or without demo data: [DEPLOY.md](DEPLOY.md).
+
 - Google sign-in is **not** checked by the server (a project decision). Anyone who calls the API with somebody's email is signed in as that person. Check the Firebase ID token in `GoogleSignInService` before real people use the app.
 - Run the photo check and try it with your own pictures: `python -m app.check`.
-- Change the admin password (Admins page) and use a MySQL account other than `root`.
+- Set a strong admin password with `php artisan chiya:admin` (the same email again sets a new password) and use a MySQL account other than `root`.
 - Set `APP_ENV=production`, `APP_DEBUG=false` and an `https` `APP_URL`.
