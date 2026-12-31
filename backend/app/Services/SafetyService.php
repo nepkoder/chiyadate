@@ -20,12 +20,13 @@ class SafetyService
     public function block(User $user, User $other): void
     {
         DB::transaction(function () use ($user, $other) {
+            User::lockTogether([$user->id, $other->id]); // an answer sent at this moment comes before or after, not in between
             Block::query()->firstOrCreate(['blocker_id' => $user->id, 'blocked_id' => $other->id]);
 
             Invitation::query()->between($user->id, $other->id)
                 ->where('status', InvitationStatus::Pending)
                 ->update(['status' => InvitationStatus::Withdrawn, 'awaiting_user_id' => null, 'responded_at' => now()]);
-        });
+        }, 3);
 
         Meetup::query()
             ->where('status', MeetupStatus::Upcoming)

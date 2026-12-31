@@ -26,6 +26,9 @@ class User extends Authenticatable implements HasLocalePreference
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasUlids, Notifiable, SoftDeletes;
 
+    /** @var array<int, int>|null */
+    public ?array $blockedBy = null;
+
     protected $fillable = [
         'name', 'email', 'google_id', 'avatar_url', 'google_photo_path', 'locale', 'status', 'suspended_reason', 'last_active_at', 'terms_accepted_at',
     ];
@@ -163,6 +166,28 @@ class User extends Authenticatable implements HasLocalePreference
     public function googlePhotoUrl(): ?string
     {
         return $this->google_photo_path ? url('storage/'.$this->google_photo_path) : $this->avatar_url;
+    }
+
+    /**
+     * Call this first in a transaction that depends on what these people have planned. Whoever comes second
+     * waits here, and then reads what the first one did. Always in the same order, so nobody waits in a circle.
+     *
+     * @param  iterable<int, int>  $ids
+     */
+    public static function lockTogether(iterable $ids): void
+    {
+        self::query()->whereKey(collect($ids)->all())->orderBy('id')->lockForUpdate()->get(['id']);
+    }
+
+    /** This person blocked the viewer, who may not read their profile any more. Asked for once in each request. */
+    public function hidesFrom(?User $viewer): bool
+    {
+        if (! $viewer) {
+            return false;
+        }
+        $viewer->blockedBy ??= Block::query()->where('blocked_id', $viewer->id)->pluck('blocker_id')->flip()->all();
+
+        return isset($viewer->blockedBy[$this->id]);
     }
 
     /** Is there a block between these two people, in either direction? */

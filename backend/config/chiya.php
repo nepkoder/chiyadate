@@ -17,6 +17,8 @@ return [
     'invitations' => [
         'per_day' => 10,            // new invitations one person may send in 24 hours
         'decline_pause_days' => 7,  // wait after a decline before inviting the same person
+        'max_unanswered' => 2,      // to one person, withdrawn or expired, within the days below
+        'unanswered_pause_days' => 7,
         'expire_after_days' => 7,   // unanswered invitations expire (or at the proposed time)
         'min_notice_hours' => 2,
         'max_days_ahead' => 30,

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\InvitationStatus;
+use App\Enums\MeetupStatus;
 use App\Exceptions\ApiException;
 use App\Models\Invitation;
 use App\Models\Meetup;
@@ -24,9 +25,8 @@ class InvitationService
         $this->meetups->assertOpen($venue, $startsAt);
 
         $invitation = DB::transaction(function () use ($sender, $recipient, $data, $venue, $startsAt) {
-            // Lock both people, always in the same order, so two quick taps (or two
-            // people inviting each other at once) cannot create two invitations.
-            User::query()->whereKey([$sender->id, $recipient->id])->orderBy('id')->lockForUpdate()->get();
+            // Two quick taps, or two people inviting each other at once, must not create two invitations.
+            User::lockTogether([$sender->id, $recipient->id]);
             $this->assertCanInvite($sender, $recipient, $data['purpose']);
             $this->meetups->assertFree($sender, $startsAt);
 
@@ -45,7 +45,7 @@ class InvitationService
             $invitation->proposals()->create(['proposed_by' => $sender->id, 'starts_at' => $startsAt]);
 
             return $invitation;
-        });
+        }, 3);
 
         $recipient->notify(new AppNotification('invitation_received', $invitation->notice($sender), 'invitation', $invitation->id));
 
@@ -55,8 +55,7 @@ class InvitationService
     public function accept(Invitation $invitation, User $user): Meetup
     {
         $meetup = $this->answer($invitation, $user, function (Invitation $locked) use ($user) {
-            // Both are locked, so two answers at once cannot put one person in two places.
-            User::query()->whereKey([$locked->sender_id, $locked->recipient_id])->orderBy('id')->lockForUpdate()->get();
+            $this->assertStillThere($locked->otherPerson($user));
             $this->meetups->assertFree($user, $locked->starts_at);
             $this->meetups->assertFree($locked->otherPerson($user), $locked->starts_at, theirs: true);
             $locked->update(['status' => InvitationStatus::Accepted, 'awaiting_user_id' => null, 'responded_at' => now()]);
@@ -97,6 +96,7 @@ class InvitationService
             if ($locked->proposals()->count() > config('chiya.invitations.max_time_changes')) {
                 throw new ApiException(__('This invitation has changed many times. Please accept or decline it.'), 422, 'too_many_changes');
             }
+            $this->assertStillThere($locked->otherPerson($user));
             if ($locked->venue) {
                 $this->meetups->assertOpen($locked->venue, $startsAt);
             }
@@ -141,6 +141,8 @@ class InvitationService
     private function answer(Invitation $invitation, User $user, callable $change): mixed
     {
         return DB::transaction(function () use ($invitation, $user, $change) {
+            // The people first: two answers at once must not put one person in two places.
+            User::lockTogether([$invitation->sender_id, $invitation->recipient_id]);
             $locked = $this->lockOpen($invitation);
             if ($locked->awaiting_user_id !== $user->id) {
                 throw new ApiException(__('You are waiting for their answer.'), 409, 'not_your_turn');
@@ -150,7 +152,15 @@ class InvitationService
             }
 
             return $change($locked);
-        });
+        }, 3);
+    }
+
+    /** Their account or approval may have been taken away since. Declining is always possible. */
+    private function assertStillThere(User $other): void
+    {
+        if (! $other->isActive() || ! $other->isVerified()) {
+            throw new ApiException(__('This person is not available.'), 422, 'unavailable');
+        }
     }
 
     private function lockOpen(Invitation $invitation): Invitation
@@ -177,8 +187,14 @@ class InvitationService
             throw new ApiException(__('You already have an open invitation with this person.'), 409, 'already_open');
         }
 
+        if ($sender->meetups()->where('status', MeetupStatus::Upcoming)->whereHas('participants', fn ($q) => $q->whereKey($recipient->id))->exists()) {
+            throw new ApiException(__('You already have a meetup planned with this person.'), 409, 'already_meeting');
+        }
         if (Invitation::query()->recentlyDeclined($sender->id)->where('recipient_id', $recipient->id)->exists()) {
             throw new ApiException(__('They recently declined. Please give it a few days.'), 422, 'declined_recently');
+        }
+        if (Invitation::query()->pausedFor($sender->id)->where('recipient_id', $recipient->id)->exists()) {
+            throw new ApiException(__('You invited them several times without an answer. Please give it a few days.'), 422, 'asked_enough');
         }
 
         $sentToday = Invitation::query()

@@ -117,10 +117,10 @@ class DiscoveryService
             ->whereIn('theirs.user_id', $ids)
             ->pluck('theirs.user_id')->flip();
 
-        $declined = Invitation::query()->recentlyDeclined($viewer->id)->whereIn('recipient_id', $ids)->pluck('recipient_id')->flip();
+        $paused = Invitation::query()->pausedFor($viewer->id)->whereIn('recipient_id', $ids)->pluck('recipient_id')->flip();
 
         foreach ($people as $person) {
-            $person->setAttribute('declined_recently', $declined->has($person->id));
+            $person->setAttribute('invite_later', $paused->has($person->id));
             $invitation = $open->get($person->id);
             $person->setAttribute('connection', match (true) {
                 $meeting->has($person->id) => 'meetup',
@@ -137,7 +137,7 @@ class DiscoveryService
         $people->where('profiles.allow_invitations', true)
             ->whereNotIn('users.id', Invitation::query()->open()->where('sender_id', $viewer->id)->select('recipient_id'))
             ->whereNotIn('users.id', Invitation::query()->open()->where('recipient_id', $viewer->id)->select('sender_id'))
-            ->whereNotIn('users.id', Invitation::query()->recentlyDeclined($viewer->id)->select('recipient_id'))
+            ->whereNotIn('users.id', Invitation::query()->pausedFor($viewer->id))
             ->whereNotIn('users.id', DB::table('meetup_user as theirs')
                 ->join('meetup_user as mine', fn ($j) => $j->on('mine.meetup_id', '=', 'theirs.meetup_id')->where('mine.user_id', $viewer->id))
                 ->join('meetups', 'meetups.id', '=', 'theirs.meetup_id')

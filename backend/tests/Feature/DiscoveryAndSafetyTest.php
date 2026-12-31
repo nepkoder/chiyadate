@@ -68,17 +68,22 @@ class DiscoveryAndSafetyTest extends TestCase
         [$a, $b] = [$this->person('Asha'), $this->person('Bibek')];
         $first = $this->invite($a, $b);
         $this->as($b)->postJson("/api/v1/invitations/{$first->id}/accept")->assertOk();
-        $second = $this->invite($a, $b, ['starts_at' => now()->addDays(3)->toIso8601String()]);
 
         $this->as($b)->postJson("/api/v1/people/{$a->public_id}/block")->assertOk();
 
         $this->assertSame([], $this->names($a));
         $this->assertSame([], $this->names($b));
         $this->as($a)->getJson("/api/v1/people/{$b->public_id}")->assertNotFound();
-        $this->assertSame('withdrawn', $second->fresh()->status->value);
         $this->assertSame('cancelled', $first->meetup->fresh()->status->value);
         $this->as($a)->postJson('/api/v1/invitations', ['person_id' => $b->public_id, 'purpose' => 'friendship',
             'starts_at' => now()->addDay()->toIso8601String(), 'venue_id' => $this->spot()])->assertUnprocessable();
+
+        // The old invitation still says who it was, so they can be reported, but shows nothing more to the blocked person.
+        $b->profile->update(['bio' => 'A private bio']);
+        $seen = $this->as($a)->getJson('/api/v1/invitations?box=sent')->assertOk()->json('data.0.person');
+        $this->assertSame(['Bibek', null, null, false], [$seen['name'], $seen['bio'], $seen['photo_url'], $seen['accepts_invitations']]);
+        $this->assertNull($this->as($a)->getJson("/api/v1/meetups/{$first->meetup->id}")->json('data.people.0.bio'));
+        $this->as($a)->postJson("/api/v1/people/{$b->public_id}/report", ['reason' => 'felt_unsafe'])->assertCreated();
 
         $this->as($b)->deleteJson("/api/v1/people/{$a->public_id}/block")->assertOk();
         $this->assertSame(['Bibek'], $this->names($a));
@@ -91,5 +96,17 @@ class DiscoveryAndSafetyTest extends TestCase
         $this->as($a)->postJson("/api/v1/people/{$b->public_id}/report", ['reason' => 'fake_profile', 'details' => 'More'])->assertCreated();
         $this->assertSame('fake_profile', Report::sole()->reason->value);
         $this->as($a)->postJson("/api/v1/people/{$a->public_id}/report", ['reason' => 'other'])->assertUnprocessable();
+    }
+
+    public function test_blocking_closes_an_open_invitation_without_a_message(): void
+    {
+        [$a, $b] = [$this->person('Asha'), $this->person('Bibek')];
+        $invitation = $this->invite($a, $b);
+        $this->as($b)->postJson("/api/v1/people/{$a->public_id}/block")->assertOk();
+        $this->assertSame('withdrawn', $invitation->fresh()->status->value);
+        $this->assertSame(0, $a->notifications()->count());
+        foreach (['accept', 'suggest'] as $answer) {
+            $this->as($b)->postJson("/api/v1/invitations/{$invitation->id}/{$answer}", ['starts_at' => now()->addDays(3)->toIso8601String()])->assertConflict();
+        }
     }
 }

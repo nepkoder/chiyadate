@@ -96,5 +96,7 @@
     "This suggestion is no longer open.": "यो सुझाव अब खुला छैन।",
     "The time of this meetup can no longer be changed.": "यो भेटको समय अब बदल्न मिल्दैन।",
     "New time agreed.": "नयाँ समय मिल्यो।",
-    "The time stays the same.": "समय उही रह्यो।"
+    "The time stays the same.": "समय उही रह्यो।",
+    "You already have a meetup planned with this person.": "यस व्यक्तिसँग तपाईंको भेट पहिल्यै तय छ।",
+    "You invited them several times without an answer. Please give it a few days.": "तपाईंले जवाफ नआई धेरै पटक निम्ता दिनुभयो। कृपया केही दिन पर्खनुहोस्।"
 }

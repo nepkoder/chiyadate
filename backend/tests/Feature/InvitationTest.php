@@ -167,4 +167,36 @@ class InvitationTest extends TestCase
             ->firstWhere('type', 'meetup_cancelled')['title'];
         $this->assertSame('भेट रद्द भयो', $title);
     }
+
+    public function test_nobody_is_invited_again_and_again(): void
+    {
+        [$a, $b] = [$this->person('Asha'), $this->person('Bibek')];
+        $again = fn () => $this->as($a)->postJson('/api/v1/invitations', ['person_id' => $b->public_id, 'purpose' => 'friendship',
+            'starts_at' => now()->addDays(2)->toIso8601String(), 'venue_id' => $this->spot()]);
+
+        $this->as($a)->postJson("/api/v1/invitations/{$this->invite($a, $b)->id}/withdraw")->assertOk();
+        $second = $this->invite($a, $b);
+        $this->travel(3)->days(); // no answer, and the scheduler has not run yet
+        $this->assertFalse($second->fresh()->isOpen());
+        $again()->assertUnprocessable()->assertJsonPath('code', 'asked_enough');
+        $this->as($a)->getJson("/api/v1/people/{$b->public_id}")->assertJsonPath('data.accepts_invitations', false);
+        $this->assertSame([], $this->as($a)->getJson('/api/v1/discover?invitable=1')->json('data'));
+        $this->as($b)->getJson("/api/v1/people/{$a->public_id}")->assertJsonPath('data.accepts_invitations', true); // the other way is open
+
+        $this->travel(8)->days();
+        $invitation = $again()->assertCreated()->json('data.id');
+        $this->as($b)->postJson("/api/v1/invitations/{$invitation}/accept")->assertOk();
+        $again()->assertConflict()->assertJsonPath('code', 'already_meeting');
+        $this->as($b)->postJson('/api/v1/invitations', ['person_id' => $a->public_id, 'purpose' => 'friendship',
+            'starts_at' => now()->addDays(4)->toIso8601String(), 'venue_id' => $this->spot()])->assertJsonPath('code', 'already_meeting');
+    }
+
+    public function test_only_approved_people_can_be_met_even_with_an_older_invitation(): void
+    {
+        [$a, $b] = [$this->person('Asha'), $this->person('Bibek')];
+        $invitation = $this->invite($a, $b);
+        $a->forceFill(['verification' => 'rejected'])->save();
+        $this->as($b)->postJson("/api/v1/invitations/{$invitation->id}/accept")->assertUnprocessable()->assertJsonPath('code', 'unavailable');
+        $this->as($b)->postJson("/api/v1/invitations/{$invitation->id}/decline")->assertOk();
+    }
 }

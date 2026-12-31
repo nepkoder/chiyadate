@@ -31,6 +31,15 @@ php artisan chiya:clear-demo             # removes everything it added; admins a
 
 Only approved people are shown in the app and can invite others. The service in [`../photo-check`](../photo-check/README.md) decides that when it is sure, and an admin when it is not. Set `PHOTO_CHECK_URL` and `PHOTO_CHECK_KEY`; without them every photo waits for an admin. Its health, numbers and log are in the admin panel under **Photo check**.
 
+## Rules between two people
+
+- One open invitation between two people, and one planned meetup at a time. Ten new invitations a day.
+- After a decline the sender waits 7 days. Two invitations to the same person without an answer: also 7 days.
+- Nobody can have two meetups within an hour, and only approved people can be met.
+- A block works both ways: no profile, no invitation, open invitations are closed without a message, planned meetups are cancelled. The blocked person can still report the other.
+
+The limits are in `config/chiya.php`. Everything that depends on what two people have planned starts with `User::lockTogether()`, so two taps at the same moment cannot get around a rule.
+
 ## Push messages
 
 Put the Firebase service account in `storage/app/private/firebase/service-account.json` and its project ID in `FIREBASE_PROJECT_ID`. The file is not in git; keep it that way. The key must be of the same Firebase project as the app's `google-services.json`.

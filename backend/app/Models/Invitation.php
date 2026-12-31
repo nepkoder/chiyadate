@@ -84,6 +84,24 @@ class Invitation extends Model
             ->where('responded_at', '>', now()->subDays(config('chiya.invitations.decline_pause_days')));
     }
 
+    /**
+     * People this sender has to leave alone for some days: they said no, or they were asked
+     * again and again without an answer. Each invitation is a message on somebody's phone.
+     */
+    #[Scope]
+    protected function pausedFor(Builder $query, int $senderId): void
+    {
+        $limits = config('chiya.invitations');
+        $query->where('sender_id', $senderId)->select('recipient_id')->groupBy('recipient_id')->havingRaw(
+            'sum(status = ? and responded_at > ?) > 0 or sum(created_at > ? and (status in (?, ?) or (status = ? and expires_at <= ?))) >= ?',
+            [
+                InvitationStatus::Declined->value, now()->subDays($limits['decline_pause_days']),
+                now()->subDays($limits['unanswered_pause_days']), InvitationStatus::Withdrawn->value, InvitationStatus::Expired->value,
+                InvitationStatus::Pending->value, now(), $limits['max_unanswered'],
+            ],
+        );
+    }
+
     #[Scope]
     protected function between(Builder $query, int $a, int $b): void
     {

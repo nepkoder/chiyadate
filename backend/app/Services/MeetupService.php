@@ -16,7 +16,9 @@ class MeetupService
 {
     public function cancel(Meetup $meetup, User $user, ?string $reason = null): void
     {
-        DB::transaction(function () use ($meetup, $user, $reason) {
+        $people = $meetup->participants()->pluck('users.id');
+        DB::transaction(function () use ($meetup, $user, $reason, $people) {
+            User::lockTogether($people);
             $locked = Meetup::query()->lockForUpdate()->findOrFail($meetup->id);
             if ($locked->status !== MeetupStatus::Upcoming) {
                 throw new ApiException(__('This meetup can no longer be cancelled.'), 409, 'closed');
@@ -27,7 +29,7 @@ class MeetupService
                 'cancel_reason' => $reason,
                 'cancelled_at' => now(),
             ]);
-        });
+        }, 3);
 
         $meetup->participants()->whereKeyNot($user->id)->get()->each(
             fn (User $other) => $other->notify(new AppNotification('meetup_cancelled', $meetup->notice($user), 'meetup', $meetup->id))
@@ -68,9 +70,7 @@ class MeetupService
             if ($locked->new_time_by === $user->id) {
                 throw new ApiException(__('You are waiting for their answer.'), 409, 'not_your_turn');
             }
-            // Everybody is locked, so two answers at once cannot put one person in two places.
-            $people = User::query()->whereKey($locked->participants()->pluck('users.id'))->orderBy('id')->lockForUpdate()->get();
-            foreach ($people as $person) {
+            foreach ($locked->participants as $person) {
                 $this->assertFree($person, $startsAt, theirs: ! $person->is($user), except: $locked);
             }
             $locked->update([
@@ -108,14 +108,17 @@ class MeetupService
      */
     private function move(Meetup $meetup, callable $change): mixed
     {
-        return DB::transaction(function () use ($meetup, $change) {
+        $people = $meetup->participants()->pluck('users.id');
+
+        return DB::transaction(function () use ($meetup, $change, $people) {
+            User::lockTogether($people); // two answers at once must not put one person in two places
             $locked = Meetup::query()->lockForUpdate()->findOrFail($meetup->id);
             if (! $locked->canMove()) {
                 throw new ApiException(__('The time of this meetup can no longer be changed.'), 409, 'closed');
             }
 
             return $change($locked);
-        });
+        }, 3);
     }
 
     private function tellOthers(Meetup $meetup, User $user, string $key, CarbonInterface $at): void
