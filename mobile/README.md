@@ -6,13 +6,17 @@ Flutter with GetX (state and routes), GetIt (services), Dio, Firebase and Lottie
 
 ```bash
 flutter pub get
-flutter run                                                        # Android emulator, server on this computer
-flutter run --dart-define=API_URL=http://192.168.1.20:8000/api/v1  # a real phone: this computer's address
-flutter run -t lib/main_demo.dart                                  # signs in as a demo person, without Google
-flutter build appbundle                                            # release, uses https://chiya.fantasynepal.online
+flutter run                                                          # uses the live server
+flutter run --dart-define=API_URL=http://10.0.2.2:8000/api/v1        # Android emulator, server on this computer
+flutter run --dart-define=API_URL=http://192.168.1.20:8000/api/v1    # a real phone, server on this computer: its address
+flutter run -t lib/main_demo.dart                                    # signs in as a demo person, without Google
+flutter build apk                                                    # release, to install directly
+flutter build appbundle                                              # release, for the Play Store
 ```
 
-Release builds use `https://chiya.fantasynepal.online` (see `lib/core/config.dart`), only accept `https` servers and need your own signing key in `android/app/build.gradle.kts`.
+Every build uses `https://chiya.fantasynepal.online` unless you pass another `API_URL` (see `lib/core/config.dart`). Release builds only accept `https` servers.
+
+The release key is `android/app/chiyadate.jks`, with its alias and passwords in `android/key.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`). Neither is in git. Keep a copy of both: without them, nobody can publish an update of the app.
 
 ## Google sign-in on Android
 

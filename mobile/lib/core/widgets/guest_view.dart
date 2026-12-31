@@ -38,8 +38,7 @@ class GuestNote extends StatelessWidget {
     final c = context.colors, session = sl<Session>(), member = session.isMember;
     final waiting = member && session.user.verification == Verification.review && session.user.nextStep == VerifyStep.none;
     final note = waiting ? 'verify_waiting_note' : member ? 'verify_note' : 'guest_note';
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Panel(
+    return Panel(
       color: c.warnBg, padding: const EdgeInsets.fromLTRB(14, 12, 10, 12), onTap: join,
       child: Row(children: [
         Icon(member ? LucideIcons.scanFace : LucideIcons.sparkles, color: c.teaText),
@@ -49,9 +48,6 @@ class GuestNote extends StatelessWidget {
         if (!waiting) Text(joinLabel, style: context.text.titleSmall?.copyWith(color: c.teaText)),
         Icon(LucideIcons.chevronRight, size: 19, color: c.teaText),
       ]),
-      ),
-      const SizedBox(height: 6),
-      Text('adults_only'.tr, textAlign: TextAlign.center, style: context.text.bodySmall),
-    ]);
+    );
   });
 }
