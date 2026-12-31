@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/di.dart';
 import '../../app/member_gate.dart';
-import '../../app/routes.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/services/session.dart';
 import '../../core/services/settings.dart';
@@ -18,20 +17,17 @@ import '../../core/widgets/toast.dart';
 import '../legal/legal_page.dart';
 import 'chiya_video.dart';
 
-/// The welcome page on the first start, and the sign-in page whenever an action needs an account.
+/// Opened on top of the app, only when something needs an account.
 class SignInPage extends StatelessWidget {
-  const SignInPage({super.key, this.reason});
+  const SignInPage({super.key, this.reason = AskFor.general});
 
-  /// What the person was about to do. Null on the welcome page.
-  final AskFor? reason;
-
-  void _enter() => Get.offAllNamed<void>(Routes.shell)?.ignore();
+  /// What the person was about to do.
+  final AskFor reason;
 
   Future<void> _signIn(BuildContext context) async {
     final session = sl<Session>();
     try {
-      if (!await session.signIn() || !context.mounted) return;
-      reason == null ? _enter() : Navigator.pop(context); // whoever asked carries on
+      if (await session.signIn() && context.mounted) Navigator.pop(context); // whoever asked carries on
     } on ApiException catch (e) {
       Toast.error(e);
     } catch (e, stack) {
@@ -53,32 +49,32 @@ class SignInPage extends StatelessWidget {
           Expanded(
             child: Stack(fit: StackFit.expand, children: [
               const ChiyaVideo(),
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: Container(height: 26, decoration: BoxDecoration(color: c.page, borderRadius: const BorderRadius.vertical(top: Radius.circular(26)))),
+              Positioned(
+                left: 0, right: 0, bottom: -1, // no hairline where it meets the page
+                child: Container(height: 27, decoration: BoxDecoration(color: c.page, borderRadius: const BorderRadius.vertical(top: Radius.circular(26)))),
               ),
             ]),
           ),
-          ColoredBox(
+          Container(
             color: c.page,
+            // Short phones and large texts scroll here, so the picture never disappears.
+            constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .72),
             child: SafeArea(
               top: false,
               child: PageWidth(
-                max: 480,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(22, 0, 22, 16),
+                max: 480, fill: false,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(22, 0, 22, 14),
                   child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Text((reason == null ? 'signin_title' : 'ask_${reason!.name}').tr, style: context.text.headlineMedium),
-                    const SizedBox(height: 16),
-                    const _HowItWorks(),
+                    OneLine('ask_${reason.name}'.tr, style: context.text.headlineMedium),
+                    const SizedBox(height: 2),
+                    Text('ask_hint'.tr, textAlign: TextAlign.center, style: context.text.bodyMedium?.copyWith(color: c.soft)),
                     const SizedBox(height: 20),
-                    if (reason == null) ...[
-                      FilledButton(onPressed: _enter, style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)), child: Text('look_around'.tr)),
-                      const SizedBox(height: 10),
-                    ],
+                    const _HowItWorks(),
+                    const SizedBox(height: 22),
                     _GoogleButton(onPressed: () => _signIn(context)),
-                    if (reason != null) TextButton(onPressed: () => Navigator.pop(context), child: Text('not_now'.tr)),
-                    const SizedBox(height: 12),
+                    TextButton(onPressed: () => Navigator.pop(context), child: Text('not_now'.tr)),
+                    const SizedBox(height: 6),
                     const _Agreement(),
                   ]),
                 ),
@@ -93,12 +89,11 @@ class SignInPage extends StatelessWidget {
         ),
         SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 8, 14, 0),
+            padding: const EdgeInsets.fromLTRB(6, 8, 14, 0),
             child: Row(children: [
-              if (reason == null)
-                Image.asset('assets/brand/logo.png', width: 36, height: 36, excludeFromSemantics: true)
-              else
-                IconButton(tooltip: 'close'.tr, onPressed: () => Navigator.pop(context), color: Colors.white, icon: const Icon(LucideIcons.x)),
+              IconButton(tooltip: 'close'.tr, onPressed: () => Navigator.pop(context), color: Colors.white, icon: const Icon(LucideIcons.x)),
+              const SizedBox(width: 4),
+              Image.asset('assets/brand/logo.png', width: 34, height: 34, excludeFromSemantics: true),
               const SizedBox(width: 9),
               Expanded(child: Text('app_name'.tr, style: context.text.titleLarge?.copyWith(color: Colors.white))),
               const _LanguageButton(),
@@ -167,19 +162,31 @@ class _AgreementState extends State<_Agreement> {
   }
 }
 
+/// Three steps joined by a line, each named in a word or two.
 class _HowItWorks extends StatelessWidget {
   const _HowItWorks();
+
+  static const _steps = [(LucideIcons.search, 'how_find'), (LucideIcons.send, 'how_invite'), (LucideIcons.coffee, 'how_meet')];
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    Widget line(bool visible) => Expanded(child: Container(height: 2, color: visible ? c.line : null));
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      for (final (icon, text) in const [(LucideIcons.search, 'how_find'), (LucideIcons.send, 'how_invite'), (LucideIcons.coffee, 'how_meet')])
+      for (final (i, (icon, text)) in _steps.indexed)
         Expanded(
           child: Column(children: [
-            Container(width: 46, height: 46, decoration: BoxDecoration(color: c.warnBg, shape: BoxShape.circle), child: Icon(icon, size: 21, color: c.teaText)),
-            const SizedBox(height: 6),
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Text(text.tr, textAlign: TextAlign.center, style: context.text.labelMedium?.copyWith(color: c.ink, height: 1.25))),
+            Row(children: [
+              line(i > 0),
+              Container(
+                width: 50, height: 50, margin: const EdgeInsets.symmetric(horizontal: 6),
+                decoration: BoxDecoration(color: c.warnBg, shape: BoxShape.circle),
+                child: Icon(icon, size: 22, color: c.teaText),
+              ),
+              line(i < _steps.length - 1),
+            ]),
+            const SizedBox(height: 7),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: OneLine(text.tr, style: context.text.titleSmall)),
           ]),
         ),
     ]);

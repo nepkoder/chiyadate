@@ -3,6 +3,7 @@
     $waiting = \App\Models\ProfilePhoto::where('status', 'pending')->has('user')->count();
     $reports = \App\Models\Report::where('status', 'open')->count();
     $unsafe = \App\Models\MeetupFeedback::query()->needsCheck()->count();
+    $messages = \App\Models\SupportMessage::whereNull('handled_at')->count();
     $nav = [
         ['admin.dashboard', [], 'Dashboard', 'layout-dashboard', null],
         ['admin.journeys', [], 'App flow', 'route', null],
@@ -12,10 +13,11 @@
         ['admin.invitations', [], 'Invitations', 'mail', null],
         ['admin.meetups', [], 'Meetups', 'coffee', null],
         ['admin.push.create', [], 'Notifications', 'bell', null],
+        ['admin.messages.index', [], 'Messages', 'inbox', $messages],
         'Safety',
         ['admin.photos.index', [], 'Photo review', 'image', $waiting],
         ['admin.reports.index', [], 'Reports', 'flag', $reports],
-        ['admin.feedback.index', [], 'Feedback', 'star', $unsafe],
+        ['admin.feedback.index', [], 'Meetup feedback', 'star', $unsafe],
         ['admin.watch', [], 'Watch list', 'eye', null],
         ['admin.blocks.index', [], 'Blocks', 'ban', null],
         'App content',

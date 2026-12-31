@@ -7,6 +7,7 @@ use App\Enums\MeetupStatus;
 use App\Enums\UserStatus;
 use App\Models\Invitation;
 use App\Models\Meetup;
+use App\Models\SupportMessage;
 use App\Models\User;
 use App\Notifications\AppNotification;
 use Illuminate\Support\Facades\DB;
@@ -42,6 +43,7 @@ class AccountService
             $user->deviceTokens()->delete();
             $user->notifications()->delete();
             DB::table('app_events')->where('user_id', $user->id)->delete();
+            SupportMessage::query()->where('user_id', $user->id)->delete();
             $user->purposeRows()->delete();
             $user->interests()->detach();
             $user->teasToTry()->detach();

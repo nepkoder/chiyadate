@@ -5,13 +5,14 @@ return [
     'keep_days' => (int) env('TRACKING_DAYS', 180),
 
     'screens' => [
-        'welcome' => 'Welcome', 'sign_in' => 'Sign in',
+        'sign_in' => 'Sign in',
         'setup' => 'Profile setup',
         'discover' => 'Discover', 'invitations' => 'Invitations', 'my_chiya' => 'My Chiya', 'explore' => 'Explore', 'profile' => 'Profile',
         'person' => 'A person', 'create' => 'Create meetup', 'invitation' => 'An invitation', 'meetup' => 'A meetup', 'notifications' => 'Notifications',
         'spots' => 'Chiya Spots', 'teas' => 'Chiya Menu', 'topics' => 'Guff Topics',
         'edit_profile' => 'Edit profile', 'preferences' => 'Who to meet', 'personality' => 'Chiya personality',
         'privacy' => 'Privacy', 'safety' => 'Safety', 'settings' => 'Settings', 'help' => 'Help',
+        'feedback' => 'App feedback', 'contact' => 'Contact us',
     ],
 
     'events' => [
@@ -29,6 +30,7 @@ return [
         'notification' => 'Opened a notification',
         'language' => 'Switched language',
         'theme' => 'Switched theme',
+        'rate' => 'Went to the store to rate the app',
         'problem' => 'Saw a problem message',
     ],
 

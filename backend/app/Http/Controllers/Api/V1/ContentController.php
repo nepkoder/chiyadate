@@ -14,7 +14,7 @@ class ContentController extends ApiController
 {
     public function catalogue(CatalogueService $catalogue): JsonResponse
     {
-        return $this->ok($catalogue->all() + ['support_email' => config('chiya.support_email')]);
+        return $this->ok($catalogue->all() + ['support_email' => config('chiya.support_email'), 'stores' => config('chiya.stores')]);
     }
 
     public function spots(Request $request): JsonResponse

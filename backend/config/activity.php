@@ -20,6 +20,8 @@ return [
     'guest.person' => 'Viewed a profile as a guest',
     'guest.spots' => 'Browsed Chiya Spots as a guest',
 
+    'messages.store' => 'Wrote to the team',
+
     'discover' => 'Browsed people',
     'people.show' => 'Viewed a profile',
     'people.block' => 'Blocked someone',
@@ -52,6 +54,7 @@ return [
     'admin.invitations.export' => 'Exported invitations',
     'admin.meetups.export' => 'Exported meetups',
     'admin.feedback.check' => 'Checked meetup feedback',
+    'admin.messages.update' => 'Handled a message',
     'admin.admins.store' => 'Added an admin',
     'admin.admins.destroy' => 'Removed an admin',
     'admin.admins.password' => 'Changed their admin password',

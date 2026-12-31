@@ -1,23 +1,42 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart' hide ContextExtensionss;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/di.dart';
 import '../../app/member_gate.dart';
 import '../../app/routes.dart';
 import '../../core/services/catalogue_store.dart';
 import '../../core/services/session.dart';
+import '../../core/services/tracker.dart';
 import '../../core/theme/colors.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/guest_view.dart';
 import '../../core/widgets/page_parts.dart';
 import '../../core/widgets/sheets.dart';
+import '../../core/widgets/toast.dart';
 import '../legal/legal_page.dart';
 import '../setup/profile_form.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
+
+  /// The page of the app in the store of this phone.
+  static String? get _store => sl<CatalogueStore>().data.store(defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android');
+
+  Future<void> _review(String link) async {
+    sl<Tracker>().event('rate');
+    final page = defaultTargetPlatform == TargetPlatform.iOS ? '$link?action=write-review' : link;
+    try {
+      if (await launchUrl(Uri.parse(page), mode: LaunchMode.externalApplication)) return;
+    } on PlatformException {
+      // No store and no browser on this phone.
+    }
+    Toast.info('store_failed'.tr);
+  }
 
   @override
   Widget build(BuildContext context) => Obx(() {
@@ -55,6 +74,11 @@ class ProfilePage extends StatelessWidget {
                 row(LucideIcons.shieldCheck, 'safety', Routes.safety),
                 row(LucideIcons.settings, 'settings', Routes.settings),
                 row(LucideIcons.circleQuestionMark, 'help', Routes.help),
+              ]),
+              RowGroup(children: [
+                row(LucideIcons.messageSquareHeart, 'app_feedback', Routes.feedback, hint: 'app_feedback_row'.tr),
+                if (_store case final link?) MenuRow(LucideIcons.star, 'rate_app'.tr, hint: 'rate_app_row'.tr, onTap: () => _review(link)),
+                row(LucideIcons.mail, 'contact', Routes.contact, hint: 'contact_row'.tr),
               ]),
               RowGroup(children: [
                 MenuRow(LucideIcons.fileText, 'terms'.tr, onTap: Legal.terms.open),

@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\AppTracker;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -24,6 +25,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('sign-in', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
         RateLimiter::for('uploads', fn (Request $request) => Limit::perHour(20)->by('uploads:'.$who($request)));
         RateLimiter::for('reports', fn (Request $request) => Limit::perHour(20)->by('reports:'.$who($request)));
+        RateLimiter::for('messages', fn (Request $request) => [
+            Limit::perHour(10)->by('messages:'.($request->user('sanctum')?->id ?? AppTracker::guest($request) ?? $request->ip())),
+            Limit::perHour(60)->by('messages-ip:'.$request->ip()), // many phones can share one address
+        ]);
         RateLimiter::for('admin-login', fn (Request $request) => Limit::perMinute(5)->by($request->input('email').'|'.$request->ip()));
     }
 }

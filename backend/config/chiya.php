@@ -6,6 +6,12 @@ return [
     'locales' => ['en', 'ne'],
     'support_email' => env('SUPPORT_EMAIL', 'support@chiyadate.test'),
 
+    // Where "Rate the app" leads. Hidden in the app while a link is empty.
+    'stores' => [
+        'android' => env('PLAY_STORE_URL', 'https://play.google.com/store/apps/details?id=com.bizsoft.chiyadate'),
+        'ios' => env('APP_STORE_URL'), // https://apps.apple.com/app/id…, known once the app is in the App Store
+    ],
+
     'min_age' => 18,
 
     'invitations' => [

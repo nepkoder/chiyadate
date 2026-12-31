@@ -18,13 +18,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:material_ui/material_ui.dart' show FilledButton;
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart' show FilledButton, TextField;
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// A small stand-in for our server: refuses what needs an account, like the real one.
 class _Server implements HttpClientAdapter {
   final calls = <String>[];
-  bool complete = true, fits = true;
+  final sent = <Object?>[];
+  bool complete = true, fits = true, online = true;
 
   Map<String, dynamic> person(String name) => {
         'id': 'asha', 'name': name, 'age': 26, 'bio': 'Tea and hills', 'accepts_invitations': true, 'connection': 'none',
@@ -42,12 +44,14 @@ class _Server implements HttpClientAdapter {
   Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? body, Future<void>? cancel) async {
     final path = options.path, signedIn = options.headers.containsKey('Authorization');
     calls.add('${options.method} $path');
-    final open = path.startsWith('guest/') || path == 'catalogue' || path == 'auth/google';
+    if (!online) throw DioException.connectionError(requestOptions: options, reason: 'offline');
+    if (path == 'messages') sent.add(options.data);
+    final open = path.startsWith('guest/') || path == 'catalogue' || path == 'messages' || path == 'auth/google';
     if (!open && !signedIn) return _reply({'message': 'Please sign in again.', 'code': 'signed_out'}, 401);
     if (path == 'people/asha' && !fits) return _reply({'message': 'Gone', 'code': 'not_found'}, 404);
     return _reply({
       'data': switch (path) {
-        'catalogue' => {'interests': [{'id': 1, 'name': 'Music'}], 'teas': <Object>[], 'topics': <Object>[], 'features': <Object>[], 'support_email': 'a@x.test'},
+        'catalogue' => {'interests': [{'id': 1, 'name': 'Music'}], 'teas': <Object>[], 'topics': <Object>[], 'features': <Object>[], 'support_email': 'a@x.test', 'stores': {'android': 'https://play.test/app', 'ios': null}},
         'auth/google' => {'token': 'abc', 'is_new': !complete, 'user': me},
         'guest/people' => [person('Asha')],
         'guest/people/asha' => person('Asha'),
@@ -87,14 +91,14 @@ void main() {
     }
   }
 
-  Future<void> open(WidgetTester tester, {bool welcomed = true}) async {
+  Future<void> open(WidgetTester tester, {bool online = true}) async {
     tester.view.physicalSize = const Size(412, 915) * 2;
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     GoogleFonts.config.allowRuntimeFetching = false;
-    SharedPreferences.setMockInitialValues({'welcomed': welcomed});
+    SharedPreferences.setMockInitialValues({});
     FlutterSecureStorage.setMockInitialValues({});
-    server = _Server();
+    server = _Server()..online = online;
     google = _Google();
     await tester.runAsync(() async {
       await initializeDateFormatting();
@@ -103,7 +107,9 @@ void main() {
     await tester.pumpWidget(const ChiyaDateApp());
     await settle(tester);
     await tester.runAsync(GoogleFonts.pendingFonts);
-    await settle(tester);
+    for (var i = 0; i < 3; i++) {
+      await settle(tester); // the splash pours a glass first
+    }
   }
 
   /// Ends the timers of the tabs, and forgets everything for the next test.
@@ -121,14 +127,24 @@ void main() {
     await settle(tester);
   }
 
-  testWidgets('the first start welcomes, and lets people in without an account', (tester) async {
-    await open(tester, welcomed: false);
-    expect(find.byType(SignInPage), findsOneWidget);
-    await tap(tester, find.text('Look around first'));
+  testWidgets('the very first start opens the main page, not a sign-in', (tester) async {
+    await open(tester);
+    expect(find.byType(SignInPage), findsNothing);
     expect(find.byType(ShellPage), findsOneWidget);
     expect(find.text('Asha, 26'), findsOneWidget);
     expect(find.text('Tea and hills'), findsOneWidget);
     await close(tester);
+  });
+
+  testWidgets('the sign-in page fits a small phone, each step on one line', (tester) async {
+    await open(tester);
+    tester.view.physicalSize = const Size(320, 568) * 2;
+    await tap(tester, find.text('Sign in'));
+    expect(find.byType(SignInPage), findsOneWidget);
+    for (final step in ['Find someone', 'Send invite', 'Meet for Chiya']) {
+      expect(tester.widget<Text>(find.text(step)).maxLines, 1);
+    }
+    await close(tester); // an overflow would have failed the test
   });
 
   testWidgets('a guest can open every tab and a profile, and the server never has to refuse', (tester) async {
@@ -217,6 +233,61 @@ void main() {
     await tap(tester, find.text('Invitations'));
     expect(find.text('Your invitations will be here').hitTestable(), findsOneWidget);
     expect(server.calls.where((c) => !c.contains(' guest/')), isEmpty);
+    await close(tester);
+  });
+
+  testWidgets('without internet the splash offers to try again', (tester) async {
+    await open(tester, online: false);
+    expect(find.byType(ShellPage), findsNothing);
+    server.online = true;
+    await tap(tester, find.text('Try again'));
+    await settle(tester);
+    await settle(tester);
+    expect(find.byType(ShellPage), findsOneWidget);
+    expect(find.text('Asha, 26'), findsOneWidget);
+    await close(tester);
+  });
+
+  Future<void> openFromProfile(WidgetTester tester, String row) async {
+    await tap(tester, find.text('Profile').last);
+    await tester.ensureVisible(find.text(row));
+    await settle(tester);
+    await tap(tester, find.text(row));
+  }
+
+  testWidgets('a guest can ask a question, and says where to answer', (tester) async {
+    await open(tester);
+    await openFromProfile(tester, 'Contact us');
+    await tap(tester, find.text('Tea shop or partner'));
+    await tester.enterText(find.byType(TextField).at(0), 'Can my shop join?');
+    await tap(tester, find.text('Send'));
+    expect(server.sent, isEmpty); // no address yet
+
+    await tester.enterText(find.byType(TextField).at(1), 'Maya');
+    await tester.enterText(find.byType(TextField).at(2), 'maya@');
+    await tap(tester, find.text('Send'));
+    expect(server.sent, isEmpty);
+
+    await tester.enterText(find.byType(TextField).at(2), 'maya@x.test');
+    await tap(tester, find.text('Send'));
+    expect(server.sent.single, {'kind': 'contact', 'topic': 'business', 'message': 'Can my shop join?', 'name': 'Maya', 'email': 'maya@x.test'});
+    expect(find.byType(SignInPage), findsNothing);
+    await tap(tester, find.text('Done'));
+    expect(find.text('Rate the app'), findsOneWidget);
+    await close(tester);
+  });
+
+  testWidgets('a member gives feedback without typing who they are', (tester) async {
+    await open(tester);
+    await tap(tester, find.text('Sign in'));
+    await tap(tester, find.text('Continue with Google'));
+    await openFromProfile(tester, 'Give feedback');
+    expect(find.byType(TextField), findsOneWidget);
+    await tap(tester, find.byIcon(LucideIcons.coffee).at(3));
+    await tap(tester, find.text('An idea'));
+    await tap(tester, find.text('Send'));
+    expect(server.sent.single, {'kind': 'feedback', 'topic': 'idea', 'rating': 4});
+    expect(find.text('Thank you!'), findsOneWidget);
     await close(tester);
   });
 }

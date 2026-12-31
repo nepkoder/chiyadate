@@ -100,7 +100,6 @@ class _ShellPageState extends State<ShellPage> {
   @override
   void initState() {
     super.initState();
-    sl<Settings>().setWelcomed();
     // Signed in, but the profile was never finished.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (sl<Session>().me.value != null && !sl<Session>().isMember) ensureMember();

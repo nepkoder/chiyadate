@@ -7,12 +7,15 @@ use App\Http\Controllers\Api\V1\GuestController;
 use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MeetupController;
+use App\Http\Controllers\Api\V1\MessageController;
 use App\Http\Controllers\Api\V1\PeopleController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
     Route::post('auth/google', [AuthController::class, 'google'])->middleware('throttle:sign-in')->name('auth.google');
     Route::get('catalogue', [ContentController::class, 'catalogue'])->middleware('throttle:api')->name('catalogue');
+
+    Route::post('messages', [MessageController::class, 'store'])->middleware('throttle:messages')->name('messages.store');
 
     // Looking around without an account
     Route::prefix('guest')->name('guest.')->middleware('throttle:api')->group(function () {

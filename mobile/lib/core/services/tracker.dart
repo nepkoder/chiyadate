@@ -23,9 +23,10 @@ class Tracker extends NavigatorObserver with WidgetsBindingObserver {
 
   /// Route name to screen name. Tabs report themselves.
   static const _screens = {
-    '/setup': 'setup', '/person': 'person', '/invite': 'create', '/invitation': 'invitation', '/meetup': 'meetup', '/notifications': 'notifications',
+    '/sign-in': 'sign_in', '/setup': 'setup', '/person': 'person', '/invite': 'create', '/invitation': 'invitation', '/meetup': 'meetup', '/notifications': 'notifications',
     '/spots': 'spots', '/teas': 'teas', '/topics': 'topics', '/profile/edit': 'edit_profile', '/profile/preferences': 'preferences',
     '/profile/personality': 'personality', '/profile/privacy': 'privacy', '/profile/safety': 'safety', '/profile/settings': 'settings', '/profile/help': 'help',
+    '/profile/feedback': 'feedback', '/profile/contact': 'contact',
   };
 
   final _waiting = <Json>[];
@@ -107,8 +108,6 @@ class Tracker extends NavigatorObserver with WidgetsBindingObserver {
     final name = route?.settings.name; // sheets and dialogs have none
     if (name == '/home') {
       screen(_tab);
-    } else if (name == '/sign-in') {
-      screen(route?.settings.arguments == null ? 'welcome' : 'sign_in');
     } else if (_screens[name] case final known?) {
       screen(known);
     }

@@ -35,7 +35,8 @@ class GuestNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Panel(
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Panel(
       color: c.warnBg, padding: const EdgeInsets.fromLTRB(14, 12, 10, 12), onTap: ensureMember,
       child: Row(children: [
         Icon(LucideIcons.sparkles, color: c.teaText),
@@ -45,6 +46,9 @@ class GuestNote extends StatelessWidget {
         Text(joinLabel, style: context.text.titleSmall?.copyWith(color: c.teaText)),
         Icon(LucideIcons.chevronRight, size: 19, color: c.teaText),
       ]),
-    );
+      ),
+      const SizedBox(height: 6),
+      Text('adults_only'.tr, textAlign: TextAlign.center, style: context.text.bodySmall),
+    ]);
   }
 }

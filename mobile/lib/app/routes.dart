@@ -16,6 +16,7 @@ import '../features/notifications/notifications_page.dart';
 import '../features/people/person_page.dart';
 import '../features/profile/edit_profile_page.dart';
 import '../features/profile/help_page.dart';
+import '../features/profile/message_page.dart';
 import '../features/profile/personality_page.dart';
 import '../features/profile/preferences_page.dart';
 import '../features/profile/privacy_page.dart';
@@ -32,12 +33,13 @@ abstract final class Routes {
   static const spots = '/spots', teas = '/teas', topics = '/topics';
   static const editProfile = '/profile/edit', preferences = '/profile/preferences', personality = '/profile/personality';
   static const privacy = '/profile/privacy', safety = '/profile/safety', settings = '/profile/settings', help = '/profile/help';
+  static const feedback = '/profile/feedback', contact = '/profile/contact';
   static const legal = '/legal';
 
   static Route<dynamic> build(RouteSettings route) {
     final args = route.arguments;
     final page = switch (route.name) {
-      signIn => () => SignInPage(reason: args is AskFor ? args : null),
+      signIn => () => SignInPage(reason: args is AskFor ? args : AskFor.general),
       setup => () => const SetupPage(),
       shell => () => const ShellPage(),
       person => () => PersonPage(person: args! as Person),
@@ -55,6 +57,8 @@ abstract final class Routes {
       safety => () => const SafetyPage(),
       settings => () => const SettingsPage(),
       help => () => const HelpPage(),
+      feedback => () => const MessagePage(MessageKind.feedback),
+      contact => () => const MessagePage(MessageKind.contact),
       legal => () => LegalPage(args! as Legal),
       _ => () => const SplashPage(),
     };
@@ -62,7 +66,8 @@ abstract final class Routes {
     return GetPageRoute<dynamic>(
       settings: route, page: page,
       transition: isRoot ? Transition.fadeIn : Transition.cupertino,
-      transitionDuration: Duration(milliseconds: isRoot ? 220 : 300),
+      customTransition: route.name == shell ? SplashReveal() : null,
+      transitionDuration: Duration(milliseconds: route.name == shell ? 650 : isRoot ? 220 : 300),
     );
   }
 }

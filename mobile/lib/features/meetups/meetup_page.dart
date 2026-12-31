@@ -127,24 +127,10 @@ class _FeedbackFormState extends State<_FeedbackForm> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     return Panel(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         SectionTitle('feedback'.tr, hint: 'feedback_private'.tr),
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          for (var i = 1; i <= 5; i++)
-            Semantics(
-              button: true, selected: _rating == i, label: Format.number(i),
-              child: InkWell(
-                onTap: () => setState(() => _rating = i), borderRadius: BorderRadius.circular(16),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 150), width: 52, height: 50,
-                  decoration: BoxDecoration(color: i <= _rating ? c.tea : c.sunk, borderRadius: BorderRadius.circular(16)),
-                  child: Icon(LucideIcons.coffee, color: i <= _rating ? const Color(0xFF2A160B) : c.soft),
-                ),
-              ),
-            ),
-        ]),
+        CupRating(value: _rating, onChanged: (v) => setState(() => _rating = v)),
         SwitchListTile(contentPadding: EdgeInsets.zero, value: _safe, onChanged: (v) => setState(() => _safe = v), title: Text('felt_safe'.tr, style: context.text.titleSmall)),
         TextField(controller: _note, maxLength: 500, minLines: 1, maxLines: 4, decoration: InputDecoration(hintText: 'feedback_note'.tr)),
         const SizedBox(height: 4),

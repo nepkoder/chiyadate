@@ -286,11 +286,16 @@ class Catalogue {
         teas = _items(j['teas']),
         topics = _items(j['topics']),
         features = _list(j['features'], (f) => (key: f['key'] as String, isOpen: f['status'] == 'live', photoUrl: f['photo_url'] as String?)),
-        supportEmail = j['support_email'] as String? ?? '';
+        supportEmail = j['support_email'] as String? ?? '',
+        _stores = j['stores'] as Json? ?? const {};
 
   static List<CatalogueItem> _items(Object? value) => _list(value, (i) => CatalogueItem.fromJson(i as Json));
 
   final List<CatalogueItem> interests, teas, topics;
   final List<Feature> features;
   final String supportEmail;
+  final Json _stores;
+
+  /// Where people can review the app. Null until it is in that store.
+  String? store(String platform) => _stores[platform] as String?;
 }

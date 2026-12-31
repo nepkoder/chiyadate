@@ -6,6 +6,7 @@ This page explains what Chiya Date knows about you, why, and what you can do abo
 - **What you add:** photo, birthday, gender, a few lines about you, interests, tea choices, and whom you would like to meet.
 - **What you do with others:** invitations and their notes, meetups, private feedback, blocks and reports.
 - **How you use the app:** the screens you open, the actions you take, when, your IP address, and technical details when the app crashes. Never what you type.
+- **When you write to us:** your feedback, rating or question, your app version, and the name and email address you add for an answer.
 - **When you look around without signing in:** a random number for your phone, the screens and profiles you open, when, and your IP address. If you sign in later, this becomes part of your account.
 
 We do **not** ask for your location, contacts or messages.
@@ -21,6 +22,7 @@ We do **not** ask for your location, contacts or messages.
 - to show you people and let you plan a meetup
 - to send you notifications about invitations and meetups
 - to keep people safe: checking photos, reports and feedback
+- to answer you when you write to us
 - to fix problems and make the app easier to use
 
 ## Who helps us
@@ -31,7 +33,7 @@ We use Google services for sign-in, notifications, usage statistics and crash re
 
 - Your profile stays until you delete your account.
 - Records of app use are removed after **180 days**, and activity records after **90 days**.
-- When you delete your account, your profile, photos, email address and the notes you wrote are removed. Past invitations and meetups stay without your name. Reports may be kept to protect others.
+- When you delete your account, your profile, photos, email address, the notes you wrote and your messages to us are removed. Past invitations and meetups stay without your name. Reports may be kept to protect others.
 
 ## Your choices
 

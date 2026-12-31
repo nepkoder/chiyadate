@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FeatureController;
 use App\Http\Controllers\Admin\LegalController as AdminLegalController;
 use App\Http\Controllers\Admin\MeetingController;
+use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\PhotoController;
 use App\Http\Controllers\Admin\PushController;
 use App\Http\Controllers\Admin\ReportController;
@@ -45,6 +46,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
         Route::put('reports/{report}', [ReportController::class, 'update'])->name('reports.update');
+
+        Route::get('messages', [MessageController::class, 'index'])->name('messages.index');
+        Route::put('messages/{message}', [MessageController::class, 'update'])->name('messages.update');
 
         Route::get('feedback', [SafetyController::class, 'feedback'])->name('feedback.index');
         Route::post('feedback/{feedback}/check', [SafetyController::class, 'check'])->name('feedback.check');

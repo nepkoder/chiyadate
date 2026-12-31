@@ -8,6 +8,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 import '../../data/models/models.dart';
 import '../network/api_exception.dart';
 import '../theme/colors.dart';
+import '../utils/format.dart';
 
 enum Anim { steam, loading, empty, cheers }
 
@@ -115,13 +116,14 @@ class Face extends StatelessWidget {
   }
 }
 
-/// A button text that gets a little smaller on narrow phones instead of being cut off.
+/// A text that gets a little smaller on narrow phones instead of being cut off.
 class OneLine extends StatelessWidget {
-  const OneLine(this.text, {super.key});
+  const OneLine(this.text, {super.key, this.style});
   final String text;
+  final TextStyle? style;
 
   @override
-  Widget build(BuildContext context) => FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1));
+  Widget build(BuildContext context) => FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1, style: style));
 }
 
 /// A main button that shows it is working and cannot be tapped twice.
@@ -262,6 +264,32 @@ class Choice extends StatelessWidget {
   }
 }
 
+/// One to five cups of Chiya.
+class CupRating extends StatelessWidget {
+  const CupRating({super.key, required this.value, required this.onChanged});
+  final int value;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+      for (var i = 1; i <= 5; i++)
+        Semantics(
+          button: true, selected: value == i, label: Format.number(i),
+          child: InkWell(
+            onTap: () => onChanged(i), borderRadius: BorderRadius.circular(16),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 150), width: 52, height: 50,
+              decoration: BoxDecoration(color: i <= value ? c.tea : c.sunk, borderRadius: BorderRadius.circular(16)),
+              child: Icon(LucideIcons.coffee, color: i <= value ? const Color(0xFF2A160B) : c.soft),
+            ),
+          ),
+        ),
+    ]);
+  }
+}
+
 class Tag extends StatelessWidget {
   const Tag(this.text, {super.key, this.icon, this.highlight = false});
   final String text;
@@ -323,13 +351,16 @@ class StatusPill extends StatelessWidget {
 
 /// Keeps text comfortable on tablets while backgrounds stay full width.
 class PageWidth extends StatelessWidget {
-  const PageWidth({super.key, required this.child, this.max = 640});
+  const PageWidth({super.key, required this.child, this.max = 640, this.fill = true});
   final Widget child;
+
+  /// False to be only as tall as the content.
+  final bool fill;
   final double max;
 
   @override
   Widget build(BuildContext context) =>
-      Align(alignment: Alignment.topCenter, child: ConstrainedBox(constraints: BoxConstraints(maxWidth: max), child: child));
+      Align(alignment: Alignment.topCenter, heightFactor: fill ? null : 1, child: ConstrainedBox(constraints: BoxConstraints(maxWidth: max), child: child));
 }
 
 /// Bottom area for the main action of a page.

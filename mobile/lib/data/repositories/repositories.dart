@@ -148,6 +148,9 @@ class ContentRepository {
 
   Future<PageOf<Notice>> notices(int page) => _api.page('notifications', Notice.fromJson, page: page);
 
+  /// Feedback or a question for the team. Open to everyone.
+  Future<void> writeToTeam(Json message) => _api.post('messages', message);
+
   Future<void> markNoticesRead() => _api.post('notifications/read');
 
   Future<({int notices, int invitations})> badges() async {

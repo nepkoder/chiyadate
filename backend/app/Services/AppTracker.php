@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\SupportMessage;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -30,6 +31,7 @@ class AppTracker
     public function claim(string $guest, User $user): void
     {
         DB::table('app_events')->where('guest', $guest)->whereNull('user_id')->update(['user_id' => $user->id]);
+        SupportMessage::query()->where('guest', $guest)->whereNull('user_id')->update(['user_id' => $user->id]);
     }
 
     public function visit(User $user): void
