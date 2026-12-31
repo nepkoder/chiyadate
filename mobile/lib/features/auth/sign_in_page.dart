@@ -5,6 +5,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/di.dart';
+import '../../app/member_gate.dart';
+import '../../app/routes.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/services/session.dart';
 import '../../core/services/settings.dart';
@@ -16,13 +18,20 @@ import '../../core/widgets/toast.dart';
 import '../legal/legal_page.dart';
 import 'chiya_video.dart';
 
+/// The welcome page on the first start, and the sign-in page whenever an action needs an account.
 class SignInPage extends StatelessWidget {
-  const SignInPage({super.key});
+  const SignInPage({super.key, this.reason});
 
-  Future<void> _signIn() async {
+  /// What the person was about to do. Null on the welcome page.
+  final AskFor? reason;
+
+  void _enter() => Get.offAllNamed<void>(Routes.shell)?.ignore();
+
+  Future<void> _signIn(BuildContext context) async {
     final session = sl<Session>();
     try {
-      if (await session.signIn()) await Get.offAllNamed<void>(session.homeRoute);
+      if (!await session.signIn() || !context.mounted) return;
+      reason == null ? _enter() : Navigator.pop(context); // whoever asked carries on
     } on ApiException catch (e) {
       Toast.error(e);
     } catch (e, stack) {
@@ -59,11 +68,16 @@ class SignInPage extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(22, 0, 22, 16),
                   child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Text('signin_title'.tr, style: context.text.headlineMedium),
+                    Text((reason == null ? 'signin_title' : 'ask_${reason!.name}').tr, style: context.text.headlineMedium),
                     const SizedBox(height: 16),
                     const _HowItWorks(),
                     const SizedBox(height: 20),
-                    _GoogleButton(onPressed: _signIn),
+                    if (reason == null) ...[
+                      FilledButton(onPressed: _enter, style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)), child: Text('look_around'.tr)),
+                      const SizedBox(height: 10),
+                    ],
+                    _GoogleButton(onPressed: () => _signIn(context)),
+                    if (reason != null) TextButton(onPressed: () => Navigator.pop(context), child: Text('not_now'.tr)),
                     const SizedBox(height: 12),
                     const _Agreement(),
                   ]),
@@ -81,7 +95,10 @@ class SignInPage extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(18, 8, 14, 0),
             child: Row(children: [
-              Image.asset('assets/brand/logo.png', width: 36, height: 36, excludeFromSemantics: true),
+              if (reason == null)
+                Image.asset('assets/brand/logo.png', width: 36, height: 36, excludeFromSemantics: true)
+              else
+                IconButton(tooltip: 'close'.tr, onPressed: () => Navigator.pop(context), color: Colors.white, icon: const Icon(LucideIcons.x)),
               const SizedBox(width: 9),
               Expanded(child: Text('app_name'.tr, style: context.text.titleLarge?.copyWith(color: Colors.white))),
               const _LanguageButton(),

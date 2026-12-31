@@ -12,7 +12,7 @@ class JourneyService
 {
     /** Screens in order within each session, with the next one and how long it stayed open (10 minutes at most). */
     private const STEPS = "with steps as (
-        select session, user_id, name, screen, happened_at,
+        select session, coalesce(user_id, guest) as person, name, screen, happened_at,
             row_number() over w as position, lead(screen) over w as next_screen,
             least(timestampdiff(second, happened_at, lead(happened_at) over w), 600) as seconds
         from app_events where name in ('screen', 'app_close') and happened_at >= ?
@@ -27,12 +27,12 @@ class JourneyService
         $name = fn ($screen) => $names[$screen] ?? $screen;
 
         $summary = DB::selectOne(
-            "select count(*) as sessions, count(distinct user_id) as people, avg(screens) as screens, avg(seconds) as seconds from (
-                select session, min(user_id) as user_id, sum(name = 'screen') as screens, least(timestampdiff(second, min(happened_at), max(happened_at)), 7200) as seconds
+            "select count(*) as sessions, count(distinct user_id) as people, count(distinct case when user_id is null then guest end) as guests, avg(screens) as screens, avg(seconds) as seconds from (
+                select session, min(user_id) as user_id, min(guest) as guest, sum(name = 'screen') as screens, least(timestampdiff(second, min(happened_at), max(happened_at)), 7200) as seconds
                 from app_events where happened_at >= ? group by session) s", [$since]);
 
         $screens = array_map(fn ($r) => ['name' => $name($r->screen), 'views' => (int) $r->views, 'people' => (int) $r->people, 'seconds' => (int) $r->seconds, 'exits' => (int) $r->exits], DB::select(
-            self::STEPS."select screen, count(*) as views, count(distinct user_id) as people, avg(seconds) as seconds, sum(next_screen is null) as exits
+            self::STEPS."select screen, count(*) as views, count(distinct person) as people, avg(seconds) as seconds, sum(next_screen is null) as exits
              from steps where name = 'screen' group by screen order by views desc", [$since]));
 
         // The first five screens of every visit.
@@ -68,13 +68,14 @@ class JourneyService
     public function sessions(int $limit, ?User $user = null): Collection
     {
         $sessions = DB::table('app_events')->when($user, fn ($q) => $q->where('user_id', $user->id), fn ($q) => $q->where('happened_at', '>=', now()->subDays(30)))
-            ->selectRaw('session, min(user_id) as user_id, min(happened_at) as started, max(happened_at) as ended')
+            ->selectRaw('session, min(user_id) as user_id, min(guest) as guest, min(happened_at) as started, max(happened_at) as ended')
             ->groupBy('session')->orderByDesc('started')->limit($limit)->get();
         $events = DB::table('app_events')->whereIn('session', $sessions->pluck('session'))->orderBy('happened_at')->orderBy('id')->limit(2000)->get()->groupBy('session');
-        $people = $user ? collect([$user->id => $user]) : User::query()->withTrashed()->with('approvedPhoto')->findMany($sessions->pluck('user_id'))->keyBy('id');
+        $people = $user ? collect([$user->id => $user]) : User::query()->withTrashed()->with('approvedPhoto')->findMany($sessions->pluck('user_id')->filter())->keyBy('id');
 
         return $sessions->map(fn ($s) => [
-            'user' => $people[$s->user_id],
+            'user' => $s->user_id === null ? null : $people[$s->user_id], // null for a guest who never signed in
+            'guest' => $s->guest,
             'started' => CarbonImmutable::parse($s->started, 'UTC'),
             'seconds' => (int) CarbonImmutable::parse($s->started)->diffInSeconds($s->ended),
             'events' => $events[$s->session]->map(fn ($e) => [

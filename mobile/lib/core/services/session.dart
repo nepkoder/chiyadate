@@ -8,12 +8,14 @@ import '../network/api_client.dart';
 import '../network/api_exception.dart';
 import '../widgets/toast.dart';
 import 'google_auth.dart';
+import 'pulse.dart';
 import 'push.dart';
 import 'telemetry.dart';
+import 'tracker.dart';
 
-/// Who is signed in. The token is kept in the phone's secure storage.
+/// Who is signed in, if anybody: the app also works for guests. The token is kept in the phone's secure storage.
 class Session {
-  Session(this._api, this._accounts, this._google, this._push, this._telemetry, {FlutterSecureStorage? storage})
+  Session(this._api, this._accounts, this._google, this._push, this._telemetry, this._tracker, this._pulse, {FlutterSecureStorage? storage})
       : _storage = storage ?? const FlutterSecureStorage() {
     _api.onSignedOut = (error) => _leave(error);
   }
@@ -23,12 +25,17 @@ class Session {
   final GoogleAuth _google;
   final Push _push;
   final Telemetry _telemetry;
+  final Tracker _tracker;
+  final Pulse _pulse;
   final FlutterSecureStorage _storage;
 
   static const _tokenKey = 'token';
 
   final me = Rxn<Me>();
   Me get user => me.value!;
+
+  /// Signed in with a finished profile. Everybody else looks around as a guest.
+  bool get isMember => me.value?.isComplete ?? false;
 
   /// Restores the last sign-in. Throws an [ApiException] when offline.
   Future<void> restore() async {
@@ -59,13 +66,18 @@ class Session {
   }
 
   void _arrive(Me user) {
-    me.value = user;
     _telemetry.user(user.id);
+    update(user);
   }
 
-  void update(Me user) => me.value = user;
+  void update(Me? user) {
+    final before = isMember;
+    me.value = user;
+    if (isMember != before) _pulse.account.value++;
+  }
 
   Future<void> signOut() async {
+    await _tracker.send(); // the last steps still belong to this account
     try {
       await _accounts.signOut(_push.token);
     } on ApiException {
@@ -85,14 +97,12 @@ class Session {
     await _storage.delete(key: _tokenKey);
     await _google.signOut();
     _telemetry.user(null);
-    await Get.offAllNamed<void>(Routes.signIn);
-    me.value = null;
+    _tracker.startOver();
+    if (me.value != null) {
+      // Back to the tabs, which carry on as a guest. While starting up there are none yet.
+      Get.until((route) => route.settings.name == Routes.shell);
+      update(null);
+    }
     if (why != null) Toast.info(why.message);
   }
-
-  String get homeRoute => switch (me.value) {
-        null => Routes.signIn,
-        Me(isComplete: false) => Routes.setup,
-        _ => Routes.shell,
-      };
 }

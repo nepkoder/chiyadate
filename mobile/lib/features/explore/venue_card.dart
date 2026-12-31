@@ -20,7 +20,7 @@ class SpotList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PagedList<Venue>(
-        controller: Get.put(PagedController<Venue>(sl<ContentRepository>().spots, refreshOn: [sl<Pulse>().language])),
+        controller: Get.put(PagedController<Venue>(sl<ContentRepository>().spots, refreshOn: [sl<Pulse>().language], membersOnly: false)),
         wideColumns: 2, padding: padding, builder: builder,
         sample: VenueCard(Venue(id: 0, name: 'A Chiya Spot', address: 'Street and part of town', opensAt: '07:00', closesAt: '20:00')),
         empty: StateView(anim: Anim.empty, title: 'empty_spots'.tr, body: 'empty_spots_body'.tr),

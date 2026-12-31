@@ -1,0 +1,222 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:chiyadate/app/app.dart';
+import 'package:chiyadate/app/di.dart';
+import 'package:chiyadate/core/services/google_auth.dart';
+import 'package:chiyadate/core/services/session.dart';
+import 'package:chiyadate/data/repositories/repositories.dart';
+import 'package:chiyadate/features/auth/sign_in_page.dart';
+import 'package:chiyadate/features/create/create_page.dart';
+import 'package:chiyadate/features/people/person_page.dart';
+import 'package:chiyadate/features/setup/setup_page.dart';
+import 'package:chiyadate/features/shell/shell_page.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:material_ui/material_ui.dart' show FilledButton;
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// A small stand-in for our server: refuses what needs an account, like the real one.
+class _Server implements HttpClientAdapter {
+  final calls = <String>[];
+  bool complete = true, fits = true;
+
+  Map<String, dynamic> person(String name) => {
+        'id': 'asha', 'name': name, 'age': 26, 'bio': 'Tea and hills', 'accepts_invitations': true, 'connection': 'none',
+        'purposes': ['friendship'], 'interests': [{'id': 1, 'name': 'Music'}],
+      };
+
+  Map<String, dynamic> get me => {
+        'id': 'me', 'name': 'Bibek', 'email': 'b@x.test', 'profile_complete': complete, 'interest_ids': [1],
+        'preferences': {'purposes': ['friendship'], 'meet_men': true, 'meet_women': true, 'meet_others': true, 'min_age': 18, 'max_age': 99},
+        'privacy': {'is_discoverable': true, 'allow_invitations': true, 'show_age': true},
+        'teas': {'favourite_id': null, 'second_id': null, 'to_try_ids': <int>[]},
+      };
+
+  @override
+  Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? body, Future<void>? cancel) async {
+    final path = options.path, signedIn = options.headers.containsKey('Authorization');
+    calls.add('${options.method} $path');
+    final open = path.startsWith('guest/') || path == 'catalogue' || path == 'auth/google';
+    if (!open && !signedIn) return _reply({'message': 'Please sign in again.', 'code': 'signed_out'}, 401);
+    if (path == 'people/asha' && !fits) return _reply({'message': 'Gone', 'code': 'not_found'}, 404);
+    return _reply({
+      'data': switch (path) {
+        'catalogue' => {'interests': [{'id': 1, 'name': 'Music'}], 'teas': <Object>[], 'topics': <Object>[], 'features': <Object>[], 'support_email': 'a@x.test'},
+        'auth/google' => {'token': 'abc', 'is_new': !complete, 'user': me},
+        'guest/people' => [person('Asha')],
+        'guest/people/asha' => person('Asha'),
+        'discover' => [person('Asha Rai')],
+        'people/asha' => person('Asha Rai'),
+        'badges' => {'notifications': 0, 'invitations': 0},
+        'invitations' || 'meetups' || 'guest/spots' => <Object>[],
+        _ => <String, Object>{},
+      },
+    }, 200);
+  }
+
+  ResponseBody _reply(Object data, int status) =>
+      ResponseBody.fromString(jsonEncode(data), status, headers: {Headers.contentTypeHeader: [Headers.jsonContentType]});
+
+  @override
+  void close({bool force = false}) {}
+}
+
+class _Google implements GoogleAuth {
+  bool agrees = true;
+
+  @override
+  Future<GoogleProfile?> signIn() async => agrees ? (email: 'b@x.test', name: 'Bibek', photoUrl: null, id: '1') : null;
+
+  @override
+  Future<void> signOut() async {}
+}
+
+void main() {
+  late _Server server;
+  late _Google google;
+
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 100)); // the steam never stops, so pumpAndSettle would not return
+    }
+  }
+
+  Future<void> open(WidgetTester tester, {bool welcomed = true}) async {
+    tester.view.physicalSize = const Size(412, 915) * 2;
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    GoogleFonts.config.allowRuntimeFetching = false;
+    SharedPreferences.setMockInitialValues({'welcomed': welcomed});
+    FlutterSecureStorage.setMockInitialValues({});
+    server = _Server();
+    google = _Google();
+    await tester.runAsync(() async {
+      await initializeDateFormatting();
+      await setUpServices(googleAuth: google, dio: Dio(BaseOptions(baseUrl: 'http://x.test/'))..httpClientAdapter = server);
+    });
+    await tester.pumpWidget(const ChiyaDateApp());
+    await settle(tester);
+    await tester.runAsync(GoogleFonts.pendingFonts);
+    await settle(tester);
+  }
+
+  /// Ends the timers of the tabs, and forgets everything for the next test.
+  Future<void> close(WidgetTester tester) async {
+    await tester.pump(const Duration(seconds: 8)); // toasts
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+    await Get.deleteAll(force: true);
+    Get.reset();
+    await sl.reset();
+  }
+
+  Future<void> tap(WidgetTester tester, Finder what) async {
+    await tester.tap(what.hitTestable().first);
+    await settle(tester);
+  }
+
+  testWidgets('the first start welcomes, and lets people in without an account', (tester) async {
+    await open(tester, welcomed: false);
+    expect(find.byType(SignInPage), findsOneWidget);
+    await tap(tester, find.text('Look around first'));
+    expect(find.byType(ShellPage), findsOneWidget);
+    expect(find.text('Asha, 26'), findsOneWidget);
+    expect(find.text('Tea and hills'), findsOneWidget);
+    await close(tester);
+  });
+
+  testWidgets('a guest can open every tab and a profile, and the server never has to refuse', (tester) async {
+    await open(tester);
+    expect(find.byType(SignInPage), findsNothing);
+    for (final (tab, text) in [('Invitations', 'Your invitations will be here'), ('My Chiya', 'Your Chiya plans will be here'), ('Explore', 'Nothing to explore yet'), ('Profile', 'You are looking around'), ('Discover', 'Asha, 26')]) {
+      await tap(tester, find.text(tab));
+      expect(find.text(text).hitTestable(), findsOneWidget, reason: tab);
+    }
+    await tap(tester, find.text('Asha, 26'));
+    expect(find.byType(PersonPage), findsOneWidget);
+    expect(server.calls.where((c) => !c.contains(' guest/') && !c.endsWith('catalogue')), isEmpty);
+    await close(tester);
+  });
+
+  testWidgets('inviting asks for a sign-in, then goes on with the same person', (tester) async {
+    await open(tester);
+    await tap(tester, find.text('Asha, 26'));
+    await tap(tester, find.text('Invite Asha'));
+    expect(find.text('Sign in to send an invitation'), findsOneWidget);
+    await tap(tester, find.text('Continue with Google'));
+    expect(find.byType(CreatePage), findsOneWidget);
+    expect(tester.widget<CreatePage>(find.byType(CreatePage)).person!.name, 'Asha Rai');
+    expect(server.calls, containsAllInOrder(['POST auth/google', 'GET people/asha']));
+    await close(tester);
+  });
+
+  testWidgets('changing your mind leads back to the same page', (tester) async {
+    await open(tester);
+    await tap(tester, find.text('Asha, 26'));
+    google.agrees = false;
+    await tap(tester, find.text('Invite Asha'));
+    await tap(tester, find.text('Continue with Google'));
+    expect(find.byType(SignInPage), findsOneWidget);
+    await tap(tester, find.text('Not now'));
+    expect(find.byType(PersonPage).hitTestable(), findsOneWidget);
+    expect(find.byType(CreatePage), findsNothing);
+    await close(tester);
+  });
+
+  testWidgets('people who do not fit each other are told so before they write an invitation', (tester) async {
+    await open(tester);
+    server.fits = false;
+    await tap(tester, find.text('Asha, 26'));
+    await tap(tester, find.text('Invite Asha'));
+    await tap(tester, find.text('Continue with Google'));
+    expect(find.textContaining('are not a match'), findsOneWidget);
+    expect(find.byType(CreatePage), findsNothing);
+    expect(find.byType(PersonPage), findsNothing);
+    await close(tester);
+  });
+
+  testWidgets('a new person sets up a profile first, and can leave that for later', (tester) async {
+    await open(tester);
+    server.complete = false;
+    await tap(tester, find.text('Invite'));
+    await tap(tester, find.text('Continue with Google'));
+    expect(find.byType(SetupPage), findsOneWidget);
+    await tap(tester, find.text('Not now'));
+    expect(find.byType(CreatePage), findsNothing);
+    expect(find.text('Asha, 26').hitTestable(), findsOneWidget);
+    expect(find.text('Finish profile').hitTestable(), findsWidgets);
+    await close(tester);
+  });
+
+  testWidgets('tabs work after signing in on top of them, and are empty again after signing out', (tester) async {
+    await open(tester);
+    await tap(tester, find.text('Invitations'));
+    await tap(tester, find.text('Sign in'));
+    await tap(tester, find.text('Continue with Google'));
+    expect(find.text('No invitations yet').hitTestable(), findsOneWidget);
+    expect(sl<Session>().isMember, isTrue);
+    await tap(tester, find.text('Discover'));
+    expect(find.text('Asha Rai, 26').hitTestable(), findsOneWidget);
+
+    await tap(tester, find.text('Profile').last);
+    await tester.drag(find.text('Settings').hitTestable(), const Offset(0, -600));
+    await settle(tester);
+    await tap(tester, find.text('Sign out'));
+    await tap(tester, find.widgetWithText(FilledButton, 'Sign out'));
+    expect(find.text('You are looking around').hitTestable(), findsOneWidget);
+    server.calls.clear();
+    await tap(tester, find.text('Discover'));
+    expect(find.text('Asha Rai, 26'), findsNothing);
+    expect(find.text('Asha, 26').hitTestable(), findsOneWidget);
+    await tap(tester, find.text('Invitations'));
+    expect(find.text('Your invitations will be here').hitTestable(), findsOneWidget);
+    expect(server.calls.where((c) => !c.contains(' guest/')), isEmpty);
+    await close(tester);
+  });
+}

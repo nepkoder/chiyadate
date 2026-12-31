@@ -11,6 +11,7 @@
             ['users', 'Wants to meet', collect(['Men' => $p->meet_men, 'Women' => $p->meet_women, 'Others' => $p->meet_others])->filter()->keys()->join(', ')],
             ['sliders-horizontal', 'Age range', $p->min_age.' to '.$p->max_age],
             ['eye', 'In Discover', $p->is_discoverable ? 'Visible' : 'Hidden'],
+            ['globe', 'Without sign-in', $p->is_discoverable && $p->show_to_guests ? 'Visible to guests' : 'Hidden from guests'],
             ['mail', 'Invitations', $p->allow_invitations ? 'Accepting' : 'Turned off'],
             ['calendar-days', 'Age on profile', $p->show_age ? 'Shown' : 'Hidden'],
         ] : [],

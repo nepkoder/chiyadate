@@ -58,7 +58,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 },
               )),
         ]),
-        RowGroup(children: [MenuRow(LucideIcons.trash2, 'delete_account'.tr, danger: true, onTap: () => _delete(context))]),
+        if (sl<Session>().me.value != null) RowGroup(children: [MenuRow(LucideIcons.trash2, 'delete_account'.tr, danger: true, onTap: () => _delete(context))]),
       ]),
     );
   }

@@ -57,6 +57,9 @@ class PeopleFilter {
 
   int get count => [purpose, gender, minAge ?? maxAge].nonNulls.length + (interests.isEmpty ? 0 : 1);
 
+  /// Guests can only filter by what profiles show to everyone.
+  PeopleFilter get forGuests => PeopleFilter(purpose: purpose, interests: interests);
+
   Json toQuery() => {
         'purpose': ?purpose?.key,
         'gender': ?gender?.name,
@@ -75,6 +78,12 @@ class PeopleRepository {
       _api.page('discover', Person.fromJson, page: page, query: filter.toQuery());
 
   Future<Person> person(String id) async => Person.fromJson(await _api.get('people/$id') as Json);
+
+  /// The same without an account.
+  Future<PageOf<Person>> guestPeople(PeopleFilter filter, int page) =>
+      _api.page('guest/people', Person.fromJson, page: page, query: filter.forGuests.toQuery());
+
+  Future<Person> guestPerson(String id) async => Person.fromJson(await _api.get('guest/people/$id') as Json);
 
   Future<PageOf<Person>> blocked() => _api.page('blocks', Person.fromJson);
 
@@ -135,7 +144,7 @@ class ContentRepository {
 
   Future<Json> catalogue() async => await _api.get('catalogue') as Json;
 
-  Future<PageOf<Venue>> spots(int page) => _api.page('spots', Venue.fromJson, page: page);
+  Future<PageOf<Venue>> spots(int page) => _api.page('guest/spots', Venue.fromJson, page: page); // open to everyone
 
   Future<PageOf<Notice>> notices(int page) => _api.page('notifications', Notice.fromJson, page: page);
 

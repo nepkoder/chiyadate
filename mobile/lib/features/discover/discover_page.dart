@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/di.dart';
+import '../../app/member_gate.dart';
 import '../../app/routes.dart';
 import '../../core/services/pulse.dart';
 import '../../core/services/session.dart';
@@ -10,6 +11,7 @@ import '../../core/services/tracker.dart';
 import '../../core/theme/colors.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/guest_view.dart';
 import '../../core/widgets/paged_list.dart';
 import '../../data/models/models.dart';
 import '../../data/repositories/repositories.dart';
@@ -19,10 +21,17 @@ import 'filter_sheet.dart';
 
 class DiscoverController extends PagedController<Person> {
   DiscoverController._(this.filter)
-      : super((page) => sl<PeopleRepository>().discover(filter.value, page), refreshOn: [sl<Pulse>().people, sl<Pulse>().language]);
+      : super((page) => sl<Session>().isMember ? sl<PeopleRepository>().discover(filter.value, page) : sl<PeopleRepository>().guestPeople(filter.value, page),
+            refreshOn: [sl<Pulse>().people, sl<Pulse>().language], membersOnly: false);
   factory DiscoverController() => DiscoverController._(const PeopleFilter().obs);
 
   final Rx<PeopleFilter> filter;
+
+  @override
+  void startOver() {
+    if (!sl<Session>().isMember) filter.value = filter.value.forGuests;
+    super.startOver();
+  }
 
   void apply(PeopleFilter next) {
     filter.value = next;
@@ -37,7 +46,7 @@ class DiscoverPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final people = Get.put(DiscoverController());
+    final people = Get.put(DiscoverController(), permanent: true);
     Future<void> openFilters() async {
       final next = await showFilters(context, people.filter.value);
       if (next != null) people.apply(next);
@@ -51,10 +60,11 @@ class DiscoverPage extends StatelessWidget {
         const _TopBar(),
         Padding(padding: const EdgeInsets.fromLTRB(14, 4, 14, 0), child: _Hero(onFind: openFilters)),
         const _Waiting(),
+        Obx(() => sl<Session>().isMember ? const SizedBox() : const Padding(padding: EdgeInsets.fromLTRB(14, 10, 14, 0), child: GuestNote())),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 8, 2),
           child: Row(children: [
-            Expanded(child: Text('people_you_may_like'.tr, style: context.text.titleMedium)),
+            Expanded(child: Obx(() => Text((sl<Session>().isMember ? 'people_you_may_like' : 'people_here').tr, style: context.text.titleMedium))),
             Obx(() {
               final count = people.filter.value.count;
               return TextButton.icon(onPressed: openFilters, icon: const Icon(LucideIcons.slidersHorizontal, size: 17), label: Text(count == 0 ? 'filters'.tr : '${'filters'.tr} (${Format.number(count)})'));
@@ -63,11 +73,11 @@ class DiscoverPage extends StatelessWidget {
         ),
       ]),
       empty: Obx(() {
-        final filtered = people.filter.value.count > 0;
+        final filtered = people.filter.value.count > 0, guest = !sl<Session>().isMember;
         return StateView(
-          anim: Anim.empty, title: 'empty_people'.tr, body: 'empty_people_body'.tr,
-          action: filtered ? 'clear_filters'.tr : 'preferences'.tr,
-          onAction: () => filtered ? people.apply(const PeopleFilter()) : Get.toNamed<void>(Routes.preferences),
+          anim: Anim.empty, title: 'empty_people'.tr, body: (guest ? 'empty_people_guest' : 'empty_people_body').tr,
+          action: filtered ? 'clear_filters'.tr : (guest ? joinLabel : 'preferences'.tr),
+          onAction: () => filtered ? people.apply(const PeopleFilter()) : (guest ? ensureMember() : Get.toNamed<void>(Routes.preferences)),
         );
       }),
     );
@@ -89,7 +99,7 @@ class _TopBar extends StatelessWidget {
               Text('tagline'.tr, style: context.text.bodySmall),
             ]),
           ),
-          BellButton(onTap: () => Get.toNamed<void>(Routes.notifications)),
+          Obx(() => sl<Session>().isMember ? BellButton(onTap: () => Get.toNamed<void>(Routes.notifications)) : TextButton(onPressed: ensureMember, child: Text(joinLabel))),
         ]),
       );
 }
@@ -122,7 +132,7 @@ class _Hero extends StatelessWidget {
             Row(spacing: 9, children: [
               Expanded(
                 child: FilledButton(
-                  onPressed: () => Get.toNamed<void>(Routes.create),
+                  onPressed: () => openAsMember(Routes.create, reason: AskFor.invite),
                   style: FilledButton.styleFrom(backgroundColor: c.onHero, foregroundColor: const Color(0xFF4A2814), minimumSize: const Size(0, 44)),
                   child: OneLine('create_meetup'.tr),
                 ),

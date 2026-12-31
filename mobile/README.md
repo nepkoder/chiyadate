@@ -18,6 +18,10 @@ Release builds use `https://chiya.fantasynepal.online` (see `lib/core/config.dar
 
 Add the SHA-1 of the signing key to the Android app in the Firebase console, then replace `android/app/google-services.json` with the new download. Without it Google sign-in ends with an error. iOS needs its own `GoogleService-Info.plist`.
 
+## Guests and members
+
+The app opens without an account. Reading is free; anything that needs an account goes through `ensureMember()` in `lib/app/member_gate.dart`, which signs in, finishes the profile and then carries on. Use it (or `openAsMember`) for every new action or page of that kind.
+
 ## Where things are
 
 | Part | Place |

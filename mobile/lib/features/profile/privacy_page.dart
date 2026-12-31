@@ -24,10 +24,10 @@ class _PrivacyPageState extends State<PrivacyPage> {
   late Privacy _now = sl<Session>().user.privacy;
   bool _saving = false;
 
-  Future<void> _set({bool? discoverable, bool? invitations, bool? showAge}) async {
+  Future<void> _set({bool? discoverable, bool? guests, bool? invitations, bool? showAge}) async {
     final before = _now;
     setState(() {
-      _now = Privacy(discoverable: discoverable ?? before.discoverable, invitations: invitations ?? before.invitations, showAge: showAge ?? before.showAge);
+      _now = Privacy(discoverable: discoverable ?? before.discoverable, guests: guests ?? before.guests, invitations: invitations ?? before.invitations, showAge: showAge ?? before.showAge);
       _saving = true;
     });
     final me = await attempt(() => sl<AccountRepository>().savePrivacy(_now));
@@ -50,6 +50,7 @@ class _PrivacyPageState extends State<PrivacyPage> {
         body: PageBody(children: [
           RowGroup(children: [
             _row(LucideIcons.compass, 'privacy_discoverable', _now.discoverable, (v) => _set(discoverable: v)),
+            if (_now.discoverable) _row(LucideIcons.globe, 'privacy_guests', _now.guests, (v) => _set(guests: v)),
             _row(LucideIcons.mail, 'privacy_invitations', _now.invitations, (v) => _set(invitations: v)),
             _row(LucideIcons.cake, 'privacy_age', _now.showAge, (v) => _set(showAge: v)),
           ]),

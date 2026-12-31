@@ -81,6 +81,7 @@ class MeController extends ApiController
     {
         $request->user()->profile->update($request->validate([
             'is_discoverable' => ['required', 'boolean'],
+            'show_to_guests' => ['sometimes', 'boolean'], // older app versions do not send it
             'allow_invitations' => ['required', 'boolean'],
             'show_age' => ['required', 'boolean'],
         ]));

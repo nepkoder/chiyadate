@@ -2,17 +2,23 @@ import 'package:get/get.dart' hide ContextExtensionss;
 import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../app/di.dart';
 import '../network/api_client.dart';
 import '../network/api_exception.dart';
+import '../services/pulse.dart';
+import '../services/session.dart';
 import '../theme/colors.dart';
 import 'common.dart';
 import 'toast.dart';
 
 /// Loads a list page by page and knows its loading, empty and error states.
 class PagedController<T> extends GetxController {
-  PagedController(this._fetch, {this.refreshOn = const []});
+  PagedController(this._fetch, {this.refreshOn = const [], this.membersOnly = true});
   final Future<PageOf<T>> Function(int page) _fetch;
   final List<RxInterface<Object?>> refreshOn;
+
+  /// Stays empty for guests instead of asking the server for what it will refuse.
+  final bool membersOnly;
 
   final items = <T>[].obs;
   final loading = true.obs, hasMore = false.obs;
@@ -26,11 +32,20 @@ class PagedController<T> extends GetxController {
     for (final signal in refreshOn) {
       ever(signal, (_) => reload(quiet: true));
     }
+    ever(sl<Pulse>().account, (_) => startOver());
+    reload();
+  }
+
+  /// Another account, or none: nothing of the old one may stay.
+  void startOver() {
+    items.clear();
+    hasMore.value = false;
     reload();
   }
 
   Future<void> reload({bool quiet = false}) async {
     final run = ++_run; // answers to older requests are ignored
+    if (membersOnly && !sl<Session>().isMember) return;
     if (!quiet || error.value != null) loading.value = true;
     error.value = null;
     try {

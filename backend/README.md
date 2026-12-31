@@ -40,10 +40,11 @@ Tests use the MySQL database `chiya_date_test`. Create it once, then run `php ar
 | Part | Place |
 | --- | --- |
 | App API (`/api/v1`) | `routes/api.php`, `app/Http/Controllers/Api/V1` |
+| Looking around without an account (`/api/v1/guest`) | `GuestController`, `GuestPersonResource`, rules in `DiscoveryService` |
 | Admin pages | `routes/web.php`, `app/Http/Controllers/Admin`, `resources/views/admin` |
 | Rules for inviting and meeting | `app/Services`, limits in `config/chiya.php` |
 | What the app may report about its use | `config/tracking.php` |
-| Daily activity files | `storage/logs/activity`, shown under Activity log |
+| Daily activity files | `storage/logs/activity`, shown under Activity log. Guests appear by the random ID of their phone (`X-Guest`) |
 
 ## Before going live
 

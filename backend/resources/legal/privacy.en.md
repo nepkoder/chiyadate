@@ -6,12 +6,14 @@ This page explains what Chiya Date knows about you, why, and what you can do abo
 - **What you add:** photo, birthday, gender, a few lines about you, interests, tea choices, and whom you would like to meet.
 - **What you do with others:** invitations and their notes, meetups, private feedback, blocks and reports.
 - **How you use the app:** the screens you open, the actions you take, when, your IP address, and technical details when the app crashes. Never what you type.
+- **When you look around without signing in:** a random number for your phone, the screens and profiles you open, when, and your IP address. If you sign in later, this becomes part of your account.
 
 We do **not** ask for your location, contacts or messages.
 
 ## What other people see
 
 - **They can see:** your name, photo, a few lines about you, interests, favourite chiya and what you are looking for. Your age is shown unless you turn it off.
+- **People who have not signed in** see the same, but only your first name. You can turn this off.
 - **They never see:** your email address, birthday, gender setting, private feedback, or whom you blocked or reported.
 
 ## Why we use it
@@ -34,6 +36,7 @@ We use Google services for sign-in, notifications, usage statistics and crash re
 ## Your choices
 
 - **Hide yourself**, stop invitations or hide your age: **Profile → Privacy**
+- **Hide from people who have not signed in:** **Profile → Privacy**
 - **Change** what you added: **Profile → Edit profile**
 - **Delete everything:** **Profile → Settings → Delete account**
 - Ask us for a copy of your information, or to correct it, at the address below

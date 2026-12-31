@@ -4,13 +4,14 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Middleware\SetLocale;
 use App\Http\Resources\MeResource;
+use App\Services\AppTracker;
 use App\Services\GoogleSignInService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class AuthController extends ApiController
 {
-    public function google(Request $request, GoogleSignInService $google): JsonResponse
+    public function google(Request $request, GoogleSignInService $google, AppTracker $tracker): JsonResponse
     {
         $data = $request->validate([
             'email' => ['required', 'email', 'max:255'],
@@ -22,6 +23,10 @@ class AuthController extends ApiController
 
         $result = $google->handle($data, SetLocale::from($request), $data['device'] ?? 'mobile');
         $request->attributes->set('actor', $result['user']);
+        if ($guest = AppTracker::guest($request)) {
+            $tracker->claim($guest, $result['user']);
+            $request->attributes->set('about', AppTracker::guestName($guest));
+        }
 
         return $this->ok([
             'token' => $result['token'],

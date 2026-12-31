@@ -16,6 +16,10 @@ return [
     'me.locale' => 'Changed language',
     'me.destroy' => 'Deleted account',
 
+    'guest.people' => 'Browsed people as a guest',
+    'guest.person' => 'Viewed a profile as a guest',
+    'guest.spots' => 'Browsed Chiya Spots as a guest',
+
     'discover' => 'Browsed people',
     'people.show' => 'Viewed a profile',
     'people.block' => 'Blocked someone',

@@ -43,6 +43,7 @@ class MeResource extends JsonResource
             ],
             'privacy' => [
                 'is_discoverable' => $p->is_discoverable ?? true,
+                'show_to_guests' => $p->show_to_guests ?? true,
                 'allow_invitations' => $p->allow_invitations ?? true,
                 'show_age' => $p->show_age ?? true,
             ],

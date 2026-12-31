@@ -5,8 +5,8 @@
         @if (! $summary->sessions)
             <section class="card"><x-admin.empty title="No app visits recorded yet" icon="route">As soon as people use the app, every screen and step they take shows up here.</x-admin.empty></section>
         @else
-        <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            @foreach ([['App visits', number_format($summary->sessions), 'smartphone'], ['People', number_format($summary->people), 'users'], ['Screens per visit', number_format($summary->screens, 1), 'layers'], ['Time per visit', JourneyService::time($summary->seconds), 'clock']] as [$name, $value, $icon])
+        <div class="grid grid-cols-2 gap-3 lg:grid-cols-5">
+            @foreach ([['App visits', number_format($summary->sessions), 'smartphone'], ['Members', number_format($summary->people), 'users'], ['Guests', number_format($summary->guests), 'footprints'], ['Screens per visit', number_format($summary->screens, 1), 'layers'], ['Time per visit', JourneyService::time($summary->seconds), 'clock']] as [$name, $value, $icon])
                 <div class="card px-3.5 py-2"><div class="flex items-center gap-1.5 text-[13px] text-soft"><x-dynamic-component :component="'lucide-'.$icon" class="i text-tea" /> {{ $name }}</div><div class="font-display text-[28px]/9 font-bold">{{ $value }}</div></div>
             @endforeach
         </div>
@@ -58,9 +58,9 @@
             </section>
             </div>
         </div>
-        <section class="card overflow-x-auto"><header class="card-head"><h2>Latest visits</h2><span class="text-xs text-soft">click a person to see all their visits</span></header>
+        <section class="card overflow-x-auto"><header class="card-head"><h2>Latest visits</h2><span class="text-xs text-soft">click a person to see all their visits, or a guest to see that day</span></header>
             <table><thead><tr><th>Person</th><th>Started</th><th class="text-right!">Length</th><th>Path</th></tr></thead><tbody>
-                @foreach ($sessions as $s)<tr><td class="whitespace-nowrap"><x-admin.person :user="$s['user']" /></td><td><x-admin.time :at="$s['started']" format="j M, g:i a" /></td><td class="text-right whitespace-nowrap tabular-nums">{{ JourneyService::time($s['seconds']) }}</td>
+                @foreach ($sessions as $s)<tr><td class="whitespace-nowrap">@if ($s['user'])<x-admin.person :user="$s['user']" />@else<a class="font-semibold text-ink" href="{{ route('admin.activity.index', ['date' => $s['started']->timezone(config('chiya.timezone'))->toDateString(), 'search' => $s['guest']]) }}">{{ \App\Services\AppTracker::guestName($s['guest']) }}</a>@endif</td><td><x-admin.time :at="$s['started']" format="j M, g:i a" /></td><td class="text-right whitespace-nowrap tabular-nums">{{ JourneyService::time($s['seconds']) }}</td>
                     <td><div class="flex flex-wrap items-center gap-x-1 gap-y-0.5">@foreach ($s['events']->where('name', 'screen')->take(14) as $e)@if (! $loop->first)<x-lucide-chevron-right class="size-3 text-soft" />@endif<span class="whitespace-nowrap">{{ $e['label'] }}</span>@endforeach</div></td></tr>@endforeach
             </tbody></table></section>
         @endif

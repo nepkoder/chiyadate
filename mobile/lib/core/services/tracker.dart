@@ -12,12 +12,14 @@ import 'telemetry.dart';
 /// Records the path people take: screens, steps and actions. Never what they type.
 /// Events wait on the phone and are sent to our server in small groups.
 class Tracker extends NavigatorObserver with WidgetsBindingObserver {
-  Tracker(this._api, this._telemetry, this._store);
+  Tracker(this._api, this._telemetry, this._store) {
+    _api.guest = _store.getString(_guestKey) ?? _newGuest();
+  }
   final ApiClient _api;
   final Telemetry _telemetry;
   final SharedPreferences _store;
 
-  static const _key = 'events', _group = 20, _most = 300;
+  static const _key = 'events', _guestKey = 'guest', _group = 20, _most = 300;
 
   /// Route name to screen name. Tabs report themselves.
   static const _screens = {
@@ -63,16 +65,15 @@ class Tracker extends NavigatorObserver with WidgetsBindingObserver {
     if (_waiting.length >= _group) send();
   }
 
-  /// Only signed-in people have an account to attach events to; earlier ones wait.
   Future<void> send() async {
-    if (_sending || _waiting.isEmpty || _api.token == null) return;
+    if (_sending || _waiting.isEmpty) return;
     _sending = true;
     try {
-      while (_waiting.isNotEmpty && _api.token != null) {
+      while (_waiting.isNotEmpty) {
         final session = _waiting.first['session'] as String;
         final group = _waiting.takeWhile((e) => e['session'] == session).take(50).toList();
         try {
-          await _api.post('events', {'session': session, 'events': [for (final e in group) {...e}..remove('session')]});
+          await _api.post(_api.token == null ? 'guest/events' : 'events', {'session': session, 'events': [for (final e in group) {...e}..remove('session')]});
         } on ApiException catch (e) {
           if (e.status != 422) rethrow; // a refused group would block all later ones
         }
@@ -106,11 +107,10 @@ class Tracker extends NavigatorObserver with WidgetsBindingObserver {
     final name = route?.settings.name; // sheets and dialogs have none
     if (name == '/home') {
       screen(_tab);
+    } else if (name == '/sign-in') {
+      screen(route?.settings.arguments == null ? 'welcome' : 'sign_in');
     } else if (_screens[name] case final known?) {
       screen(known);
-    } else if (name == '/sign-in') {
-      _tab = 'discover';
-      _current = '';
     }
   }
 
@@ -124,6 +124,21 @@ class Tracker extends NavigatorObserver with WidgetsBindingObserver {
 
   @override
   void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) => _see(newRoute);
+
+  /// After signing out the phone counts as somebody new, so two people who share it are not mixed up.
+  void startOver() {
+    _waiting.clear();
+    _store.remove(_key).ignore();
+    _session = _newId();
+    _current = '';
+    _api.guest = _newGuest();
+  }
+
+  String _newGuest() {
+    final id = _newId();
+    _store.setString(_guestKey, id).ignore();
+    return id;
+  }
 
   static String _newId() {
     final random = Random.secure();

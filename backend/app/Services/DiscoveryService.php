@@ -51,6 +51,30 @@ class DiscoveryService
         return $people;
     }
 
+    /**
+     * Without an account there is nothing to match on: everyone who allows it, latest first.
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    public function forGuests(array $filters, int $perPage = 12): Paginator
+    {
+        return $this->visibleToGuests()
+            ->when($filters['purpose'] ?? null, fn (Builder $q, $purpose) => $q
+                ->whereHas('purposeRows', fn ($p) => $p->where('purpose', $purpose)))
+            ->when($filters['interests'] ?? null, fn (Builder $q, $ids) => $q
+                ->whereHas('interests', fn ($i) => $i->whereIn('interests.id', $ids)))
+            ->select('users.*')
+            ->with(self::RELATIONS)
+            ->orderByDesc('users.last_active_at')
+            ->orderByDesc('users.id')
+            ->simplePaginate($perPage);
+    }
+
+    public function guestsCanView(User $person): bool
+    {
+        return $this->visibleToGuests()->where('users.id', $person->id)->exists();
+    }
+
     public function canMeet(User $viewer, User $other): bool
     {
         return $this->compatible($viewer)->where('users.id', $other->id)->exists();
@@ -120,17 +144,28 @@ class DiscoveryService
                 ->select('theirs.user_id'));
     }
 
+    /** Everyone with a finished profile who wants to be found. */
+    private function discoverable(): Builder
+    {
+        return User::query()
+            ->join('profiles', 'profiles.user_id', '=', 'users.id')
+            ->where('users.status', UserStatus::Active)
+            ->whereNotNull('profiles.completed_at')
+            ->where('profiles.is_discoverable', true);
+    }
+
+    private function visibleToGuests(): Builder
+    {
+        return $this->discoverable()->where('profiles.show_to_guests', true);
+    }
+
     private function compatible(User $viewer, ?string $purpose = null): Builder
     {
         $me = $viewer->profile;
         $purposes = $purpose ? [$purpose] : $viewer->purposes()->map->value->all();
 
-        return User::query()
-            ->join('profiles', 'profiles.user_id', '=', 'users.id')
+        return $this->discoverable()
             ->where('users.id', '!=', $viewer->id)
-            ->where('users.status', UserStatus::Active)
-            ->whereNotNull('profiles.completed_at')
-            ->where('profiles.is_discoverable', true)
             // I am open to them...
             ->whereIn('profiles.gender', $me->acceptedGenders())
             ->where('profiles.birth_date', '<=', $this->bornBefore($me->min_age))

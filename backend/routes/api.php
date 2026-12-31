@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ContentController;
 use App\Http\Controllers\Api\V1\EventController;
+use App\Http\Controllers\Api\V1\GuestController;
 use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MeetupController;
@@ -12,6 +13,14 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function () {
     Route::post('auth/google', [AuthController::class, 'google'])->middleware('throttle:sign-in')->name('auth.google');
     Route::get('catalogue', [ContentController::class, 'catalogue'])->middleware('throttle:api')->name('catalogue');
+
+    // Looking around without an account
+    Route::prefix('guest')->name('guest.')->middleware('throttle:api')->group(function () {
+        Route::get('people', [GuestController::class, 'people'])->name('people');
+        Route::get('people/{person}', [GuestController::class, 'person'])->name('person');
+        Route::get('spots', [ContentController::class, 'spots'])->name('spots');
+        Route::post('events', [EventController::class, 'store'])->name('events');
+    });
 
     Route::middleware(['auth:sanctum', 'throttle:api', 'ready:account'])->group(function () {
         Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');

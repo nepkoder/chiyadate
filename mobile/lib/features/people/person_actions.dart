@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/di.dart';
+import '../../app/member_gate.dart';
 import '../../core/services/pulse.dart';
 import '../../core/theme/colors.dart';
 import '../../core/widgets/common.dart';
@@ -26,7 +27,7 @@ class PersonMenu extends StatelessWidget {
             for (final (key, icon) in const [('report', LucideIcons.flag), ('block', LucideIcons.ban)])
               ListTile(contentPadding: EdgeInsets.zero, leading: Icon(icon, color: context.colors.bad), title: Text(key.tr), onTap: () => Navigator.pop(context, key)),
           ]);
-          if (!context.mounted) return;
+          if (choice == null || !await ensureMember(AskFor.report) || !context.mounted) return;
           if (choice == 'report') await reportPerson(context, person, meetupId: meetupId);
           if (choice == 'block' && context.mounted && await blockPerson(context, person)) onBlocked?.call();
         },

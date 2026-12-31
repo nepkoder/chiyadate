@@ -5,9 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/di.dart';
 import '../../app/routes.dart';
 import '../../core/services/pulse.dart';
+import '../../core/services/session.dart';
 import '../../core/theme/colors.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/guest_view.dart';
 import '../../core/widgets/page_parts.dart';
 import '../../core/widgets/paged_list.dart';
 import '../../data/models/models.dart';
@@ -29,7 +31,11 @@ class _MeetupsPageState extends State<MeetupsPage> {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Obx(() => sl<Session>().isMember
+      ? _list(context)
+      : Column(children: [TabHeader('tab_meetups'.tr), Expanded(child: GuestView(title: 'guest_meetups'.tr, body: 'guest_meetups_body'.tr))]));
+
+  Widget _list(BuildContext context) {
     final status = _status;
     return Column(children: [
       TabHeader('tab_meetups'.tr),
@@ -40,7 +46,7 @@ class _MeetupsPageState extends State<MeetupsPage> {
       Expanded(
         child: PagedList<Meetup>(
           key: ValueKey(status),
-          controller: Get.put(PagedController<Meetup>((page) => sl<MeetupRepository>().list(status, page), refreshOn: [sl<Pulse>().meetups]), tag: status.name),
+          controller: Get.put(PagedController<Meetup>((page) => sl<MeetupRepository>().list(status, page), refreshOn: [sl<Pulse>().meetups]), tag: status.name, permanent: true),
           wideColumns: 2, builder: _MeetupCard.new, sample: _MeetupCard(_sample),
           empty: StateView(
             anim: Anim.empty, title: 'empty_${status.name}'.tr, body: 'empty_${status.name}_body'.tr,

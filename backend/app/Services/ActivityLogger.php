@@ -16,8 +16,12 @@ use SplFileObject;
  */
 class ActivityLogger
 {
-    /** @param array<string, mixed> $details */
-    public function write(string $action, string $label, User|Admin|null $actor, array $details = [], ?CarbonImmutable $at = null): void
+    /**
+     * The actor is an account, the ID of a guest's phone, or null when nobody is known.
+     *
+     * @param  array<string, mixed>  $details
+     */
+    public function write(string $action, string $label, User|Admin|string|null $actor, array $details = [], ?CarbonImmutable $at = null): void
     {
         // An event from the app keeps its own time, as long as it belongs in today's file.
         $now = $this->now();
@@ -25,9 +29,9 @@ class ActivityLogger
         $now = $at?->isSameDay($now) ? $at : $now;
         $line = json_encode([
             'time' => $now->format('Y-m-d H:i:s'),
-            'actor' => $actor instanceof Admin ? 'admin' : ($actor ? 'user' : 'guest'),
-            'id' => $actor instanceof User ? $actor->public_id : $actor?->id,
-            'name' => $actor?->name,
+            'actor' => $actor instanceof Admin ? 'admin' : ($actor instanceof User ? 'user' : 'guest'),
+            'id' => $actor instanceof User ? $actor->public_id : ($actor instanceof Admin ? $actor->id : $actor),
+            'name' => is_string($actor) ? AppTracker::guestName($actor) : $actor?->name,
             'action' => $action,
             'label' => $label,
         ] + $details, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);

@@ -235,16 +235,17 @@ class Preferences {
 }
 
 class Privacy {
-  const Privacy({required this.discoverable, required this.invitations, required this.showAge});
+  const Privacy({required this.discoverable, required this.guests, required this.invitations, required this.showAge});
 
   Privacy.fromJson(Json j)
       : discoverable = j['is_discoverable'] as bool,
+        guests = j['show_to_guests'] as bool? ?? true,
         invitations = j['allow_invitations'] as bool,
         showAge = j['show_age'] as bool;
 
-  final bool discoverable, invitations, showAge;
+  final bool discoverable, guests, invitations, showAge;
 
-  Json toJson() => {'is_discoverable': discoverable, 'allow_invitations': invitations, 'show_age': showAge};
+  Json toJson() => {'is_discoverable': discoverable, 'show_to_guests': guests, 'allow_invitations': invitations, 'show_age': showAge};
 }
 
 class TeaChoices {

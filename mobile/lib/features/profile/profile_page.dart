@@ -3,12 +3,14 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/di.dart';
+import '../../app/member_gate.dart';
 import '../../app/routes.dart';
 import '../../core/services/catalogue_store.dart';
 import '../../core/services/session.dart';
 import '../../core/theme/colors.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/guest_view.dart';
 import '../../core/widgets/page_parts.dart';
 import '../../core/widgets/sheets.dart';
 import '../legal/legal_page.dart';
@@ -20,7 +22,7 @@ class ProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Obx(() {
         final me = sl<Session>().me.value;
-        if (me == null) return const SizedBox(); // signing out
+        final member = me != null && me.isComplete;
         final lists = sl<CatalogueStore>();
         Widget row(IconData icon, String title, String route, {String? hint}) => MenuRow(icon, title.tr, hint: hint, onTap: () => Get.toNamed<void>(route));
         return SingleChildScrollView(
@@ -28,7 +30,7 @@ class ProfilePage extends StatelessWidget {
           child: PageWidth(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: [
               const SizedBox(height: 4),
-              Panel(
+              if (!member) const _GuestPanel() else Panel(
                 padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
                 child: Column(children: [
                   const PhotoPicker(),
@@ -44,12 +46,12 @@ class ProfilePage extends StatelessWidget {
                   SizedBox(width: double.infinity, child: OutlinedButton.icon(onPressed: () => Get.toNamed<void>(Routes.editProfile), icon: const Icon(LucideIcons.pencil, size: 17), label: Text('edit_profile'.tr))),
                 ]),
               ),
-              RowGroup(children: [
+              if (member) RowGroup(children: [
                 row(LucideIcons.slidersHorizontal, 'preferences', Routes.preferences, hint: me.preferences.purposes.map((p) => p.label).join(', ')),
                 row(LucideIcons.coffee, 'chiya_personality', Routes.personality, hint: lists.teaName(me.teas.favourite)),
               ]),
               RowGroup(children: [
-                row(LucideIcons.eye, 'privacy', Routes.privacy),
+                if (member) row(LucideIcons.eye, 'privacy', Routes.privacy),
                 row(LucideIcons.shieldCheck, 'safety', Routes.safety),
                 row(LucideIcons.settings, 'settings', Routes.settings),
                 row(LucideIcons.circleQuestionMark, 'help', Routes.help),
@@ -58,7 +60,7 @@ class ProfilePage extends StatelessWidget {
                 MenuRow(LucideIcons.fileText, 'terms'.tr, onTap: Legal.terms.open),
                 MenuRow(LucideIcons.lock, 'privacy_policy'.tr, onTap: Legal.privacy.open),
               ]),
-              RowGroup(children: [
+              if (me != null) RowGroup(children: [
                 MenuRow(LucideIcons.logOut, 'sign_out'.tr, trailing: const SizedBox(), onTap: () async {
                   if (await ask(context, title: 'sign_out_ask'.tr, yes: 'sign_out'.tr)) await sl<Session>().signOut();
                 }),
@@ -67,4 +69,22 @@ class ProfilePage extends StatelessWidget {
           ),
         );
       });
+}
+
+/// Where your own card will be, and how to get one.
+class _GuestPanel extends StatelessWidget {
+  const _GuestPanel();
+
+  @override
+  Widget build(BuildContext context) => Panel(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+        child: Column(children: [
+          const ChiyaAnimation(Anim.steam, size: 96),
+          Text('guest_profile'.tr, textAlign: TextAlign.center, style: context.text.headlineSmall),
+          const SizedBox(height: 4),
+          Text('guest_profile_body'.tr, textAlign: TextAlign.center, style: context.text.bodyMedium?.copyWith(color: context.colors.soft)),
+          const SizedBox(height: 14),
+          SizedBox(width: double.infinity, child: FilledButton(onPressed: ensureMember, child: Text(joinLabel))),
+        ]),
+      );
 }

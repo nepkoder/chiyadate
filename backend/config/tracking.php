@@ -5,6 +5,7 @@ return [
     'keep_days' => (int) env('TRACKING_DAYS', 180),
 
     'screens' => [
+        'welcome' => 'Welcome', 'sign_in' => 'Sign in',
         'setup' => 'Profile setup',
         'discover' => 'Discover', 'invitations' => 'Invitations', 'my_chiya' => 'My Chiya', 'explore' => 'Explore', 'profile' => 'Profile',
         'person' => 'A person', 'create' => 'Create meetup', 'invitation' => 'An invitation', 'meetup' => 'A meetup', 'notifications' => 'Notifications',
@@ -17,6 +18,7 @@ return [
         'screen' => 'Opened',
         'app_open' => 'Opened the app',
         'app_close' => 'Left the app',
+        'signin_asked' => 'Was asked to sign in',
         'setup_step' => 'Reached a profile setup step',
         'create_step' => 'Reached an invitation step',
         'filter' => 'Filtered people',

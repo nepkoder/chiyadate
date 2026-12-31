@@ -59,6 +59,10 @@ class Settings with WidgetsBindingObserver {
     redraw();
   }
 
+  /// The welcome page is shown once; after that the app opens on Discover.
+  bool get welcomed => _store.getBool('welcomed') ?? false;
+  void setWelcomed() => _store.setBool('welcomed', true);
+
   void setTheme(ThemeMode mode) {
     themeMode.value = mode;
     _store.setString('theme', mode.name);

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/di.dart';
 import '../../core/services/catalogue_store.dart';
+import '../../core/services/session.dart';
 import '../../core/theme/colors.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/common.dart';
@@ -12,7 +13,7 @@ import '../../data/repositories/repositories.dart';
 
 /// Null when closed without choosing.
 Future<PeopleFilter?> showFilters(BuildContext context, PeopleFilter now) {
-  final lists = sl<CatalogueStore>();
+  final lists = sl<CatalogueStore>(), member = sl<Session>().isMember;
   var purpose = now.purpose;
   var gender = now.gender;
   var interests = {...now.interests};
@@ -34,12 +35,12 @@ Future<PeopleFilter?> showFilters(BuildContext context, PeopleFilter now) {
           group('purpose'.tr, [
             for (final p in Purpose.values) Choice(label: p.label, icon: p.icon, selected: purpose == p, onTap: () => redraw(() => purpose = purpose == p ? null : p)),
           ]),
-          group('who_to_meet'.tr, [
+          if (member) group('who_to_meet'.tr, [
             Choice(label: 'everyone'.tr, selected: gender == null, onTap: () => redraw(() => gender = null)),
             for (final (g, key) in const [(Gender.man, 'men'), (Gender.woman, 'women'), (Gender.other, 'others')])
               Choice(label: key.tr, selected: gender == g, onTap: () => redraw(() => gender = g)),
           ]),
-          group(
+          if (member) group(
             'age_range'.tr,
             [RangeSlider(min: 18, max: 70, divisions: 52, values: ages, onChanged: (v) => redraw(() => ages = v))],
             hint: 'age_between'.trParams({'min': Format.number(ages.start.round()), 'max': '${Format.number(ages.end.round())}${ages.end >= 70 ? '+' : ''}'}),
@@ -48,6 +49,7 @@ Future<PeopleFilter?> showFilters(BuildContext context, PeopleFilter now) {
             for (final i in lists.data.interests)
               Choice(label: lists.label(i), selected: interests.contains(i.id), onTap: () => redraw(() => interests.contains(i.id) ? interests.remove(i.id) : interests.add(i.id))),
           ]),
+          if (!member) Text('filters_guest'.tr, style: context.text.bodySmall),
         ]);
       }),
     ],

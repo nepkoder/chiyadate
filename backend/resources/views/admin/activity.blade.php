@@ -11,7 +11,7 @@
         </select>
         <select name="actor" aria-label="Who" data-submit>
             <option value="">Everyone</option>
-            @foreach (['user' => 'App users', 'admin' => 'Admins', 'guest' => 'Not signed in'] as $key => $label) <option value="{{ $key }}" @selected($filters['actor'] === $key)>{{ $label }}</option> @endforeach
+            @foreach (['user' => 'App users', 'admin' => 'Admins', 'guest' => 'Guests'] as $key => $label) <option value="{{ $key }}" @selected($filters['actor'] === $key)>{{ $label }}</option> @endforeach
         </select>
         <label class="check"><input type="checkbox" name="failed" value="1" @checked($filters['failed']) data-submit> Failed only</label>
         <button class="btn">Search</button>

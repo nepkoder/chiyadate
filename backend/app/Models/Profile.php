@@ -15,7 +15,7 @@ class Profile extends Model
     protected $fillable = [
         'birth_date', 'gender', 'bio',
         'meet_men', 'meet_women', 'meet_others', 'min_age', 'max_age',
-        'is_discoverable', 'allow_invitations', 'show_age',
+        'is_discoverable', 'show_to_guests', 'allow_invitations', 'show_age',
         'favourite_tea_id', 'second_tea_id', 'completed_at',
     ];
 
@@ -28,6 +28,7 @@ class Profile extends Model
             'meet_women' => 'boolean',
             'meet_others' => 'boolean',
             'is_discoverable' => 'boolean',
+            'show_to_guests' => 'boolean',
             'allow_invitations' => 'boolean',
             'show_age' => 'boolean',
             'completed_at' => 'datetime',

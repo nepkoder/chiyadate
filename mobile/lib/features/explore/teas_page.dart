@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/di.dart';
+import '../../app/member_gate.dart';
 import '../../app/routes.dart';
 import '../../core/services/catalogue_store.dart';
 import '../../core/services/session.dart';
@@ -26,7 +27,7 @@ class TeasPage extends StatelessWidget {
           children: [
             for (final tea in lists.data.teas)
               Panel(
-                padding: EdgeInsets.zero, onTap: () => Get.toNamed<void>(Routes.personality),
+                padding: EdgeInsets.zero, onTap: () => openAsMember(Routes.personality, reason: AskFor.tea),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Expanded(
                     child: Stack(fit: StackFit.expand, children: [

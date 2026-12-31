@@ -34,6 +34,9 @@ class ApiClient {
   String? token;
   String language = 'en';
 
+  /// A random ID for this phone, so the path of a guest can be followed without an account.
+  String? guest;
+
   /// Called when the server no longer accepts our sign-in.
   void Function(ApiException error)? onSignedOut;
 
@@ -61,6 +64,7 @@ class ApiClient {
         queryParameters: query,
         options: Options(method: method, headers: {
           'Accept-Language': language,
+          'X-Guest': ?guest,
           if (token != null) 'Authorization': 'Bearer $token',
         }),
       );

@@ -5,9 +5,11 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/di.dart';
+import '../../app/member_gate.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/services/pulse.dart';
 import '../../core/services/push.dart';
+import '../../core/services/session.dart';
 import '../../core/services/settings.dart';
 import '../../core/services/tracker.dart';
 import '../../core/theme/colors.dart';
@@ -34,8 +36,18 @@ class ShellController extends GetxController with WidgetsBindingObserver {
     refreshBadges();
     _timer = Timer.periodic(const Duration(minutes: 1), (_) => refreshBadges());
     ever(sl<Pulse>().invitations, (_) => refreshBadges());
-    sl<Push>().start();
-    sl<AccountRepository>().saveLanguage(sl<Settings>().languageCode).ignore();
+    ever(sl<Pulse>().account, (_) => _onAccount());
+    if (sl<Session>().isMember) sl<Push>().start();
+    _saveLanguage();
+  }
+
+  void _onAccount() {
+    refreshBadges();
+    _saveLanguage();
+  }
+
+  void _saveLanguage() {
+    if (sl<Session>().isMember) sl<AccountRepository>().saveLanguage(sl<Settings>().languageCode).ignore();
   }
 
   static const _names = ['discover', 'invitations', 'my_chiya', 'explore', 'profile'];
@@ -46,6 +58,10 @@ class ShellController extends GetxController with WidgetsBindingObserver {
   }
 
   Future<void> refreshBadges() async {
+    if (!sl<Session>().isMember) {
+      notices.value = invitations.value = 0;
+      return;
+    }
     try {
       final counts = await sl<ContentRepository>().badges();
       notices.value = counts.notices;
@@ -76,8 +92,20 @@ class ShellPage extends StatefulWidget {
 }
 
 class _ShellPageState extends State<ShellPage> {
-  final _shell = Get.put(ShellController());
+  // Permanent: the tabs live as long as the app. GetX would otherwise tie what they create to
+  // whichever page is on top, and drop it when that page (sign-in, setup) closes.
+  final _shell = Get.put(ShellController(), permanent: true);
   final _opened = <int>{0}; // a tab is built the first time it is visited
+
+  @override
+  void initState() {
+    super.initState();
+    sl<Settings>().setWelcomed();
+    // Signed in, but the profile was never finished.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (sl<Session>().me.value != null && !sl<Session>().isMember) ensureMember();
+    });
+  }
 
   static const _tabs = [
     ('tab_discover', LucideIcons.compass), ('tab_invitations', LucideIcons.mail), ('tab_meetups', LucideIcons.coffee),

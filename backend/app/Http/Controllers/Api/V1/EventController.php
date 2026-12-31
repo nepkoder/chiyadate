@@ -20,7 +20,9 @@ class EventController extends ApiController
             'events.*.detail' => ['nullable', 'string', 'max:80'],
             'events.*.at' => ['required', 'date'],
         ]);
-        $tracker->events($request->user(), $data['session'], $data['events'], [
+        $actor = $request->user('sanctum') ?? AppTracker::guest($request);
+        abort_if($actor === null, 422);
+        $tracker->events($actor, $data['session'], $data['events'], [
             'platform' => mb_substr((string) $request->header('X-Platform'), 0, 20),
             'app' => mb_substr((string) $request->header('X-App-Version'), 0, 20),
             'ip' => $request->ip(),

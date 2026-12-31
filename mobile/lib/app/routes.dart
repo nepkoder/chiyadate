@@ -1,6 +1,7 @@
 import 'package:get/get.dart' hide ContextExtensionss;
 import 'package:material_ui/material_ui.dart';
 
+import '../core/services/session.dart';
 import '../data/models/models.dart';
 import '../features/auth/sign_in_page.dart';
 import '../features/auth/splash_page.dart';
@@ -22,6 +23,8 @@ import '../features/profile/safety_page.dart';
 import '../features/profile/settings_page.dart';
 import '../features/setup/setup_page.dart';
 import '../features/shell/shell_page.dart';
+import 'di.dart';
+import 'member_gate.dart';
 
 abstract final class Routes {
   static const splash = '/', signIn = '/sign-in', setup = '/setup', shell = '/home';
@@ -34,7 +37,7 @@ abstract final class Routes {
   static Route<dynamic> build(RouteSettings route) {
     final args = route.arguments;
     final page = switch (route.name) {
-      signIn => () => const SignInPage(),
+      signIn => () => SignInPage(reason: args is AskFor ? args : null),
       setup => () => const SetupPage(),
       shell => () => const ShellPage(),
       person => () => PersonPage(person: args! as Person),
@@ -66,7 +69,7 @@ abstract final class Routes {
 
 /// Opens what a notification is about.
 void openTarget(String? target, int? id) {
-  if (id == null) return;
+  if (id == null || !sl<Session>().isMember) return; // an old message, opened after signing out
   if (target == 'invitation') Get.toNamed<void>(Routes.invitation, arguments: id);
   if (target == 'meetup') Get.toNamed<void>(Routes.meetup, arguments: id);
 }

@@ -45,11 +45,13 @@ Future<bool> ask(BuildContext context, {required String title, String? body, req
     false;
 
 /// Runs an action, shows any failure as a toast. Null when it failed.
-Future<T?> attempt<T>(Future<T> Function() action) async {
+/// [otherwise] has better words for some HTTP statuses.
+Future<T?> attempt<T>(Future<T> Function() action, {Map<int, String> otherwise = const {}}) async {
   try {
     return await action();
   } on ApiException catch (e) {
-    Toast.error(e);
+    final words = otherwise[e.status];
+    words == null ? Toast.error(e) : Toast.info(words);
     return null;
   }
 }

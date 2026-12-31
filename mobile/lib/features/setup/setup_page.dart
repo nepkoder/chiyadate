@@ -2,7 +2,6 @@ import 'package:get/get.dart' hide ContextExtensionss;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/di.dart';
-import '../../app/routes.dart';
 import '../../core/services/session.dart';
 import '../../core/services/tracker.dart';
 import '../../core/theme/colors.dart';
@@ -10,7 +9,7 @@ import '../../core/widgets/common.dart';
 import '../../core/widgets/glass.dart';
 import 'profile_form.dart';
 
-/// First-time setup. The glass fills up as you go.
+/// First-time setup, opened on top of the app: people can leave and finish it later. The glass fills up as you go.
 class SetupPage extends StatefulWidget {
   const SetupPage({super.key});
 
@@ -45,7 +44,7 @@ class _SetupPageState extends State<SetupPage> {
     FocusScope.of(context).unfocus();
     if (_step == 3) {
       _track('done');
-      await Get.offAllNamed<void>(Routes.shell);
+      if (mounted) Navigator.pop(context);
     } else {
       setState(() => _step++);
       _track(_steps[_step]);
@@ -92,6 +91,7 @@ class _SetupPageState extends State<SetupPage> {
           ),
         ),
         bottomNavigationBar: ActionBar(children: [
+          if (_step == 0) Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(context), child: Text('not_now'.tr))),
           if (_step > 0 && _step < 3) Expanded(child: OutlinedButton(onPressed: () => setState(() => _step--), child: Text('back'.tr))),
           Expanded(
             flex: 2,

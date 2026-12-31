@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\User;
 use App\Services\ActivityLogger;
+use App\Services\AppTracker;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -31,10 +32,13 @@ class LogActivity
 
         // The "about" name was noted before the action ran, so it survives an account deletion.
         $about = $request->route('person') ?? $request->route('user');
+        // Open pages have no sign-in check, so the token, or the guest's phone, says who it is.
+        $actor = $request->attributes->get('actor') ?? $request->user()
+            ?? ($request->is('api/*') ? $request->user('sanctum') ?? AppTracker::guest($request) : null);
         $failed = $response->getStatusCode() >= 400 && $response instanceof JsonResponse;
 
-        $this->activity->write($action, $label, $request->attributes->get('actor') ?? $request->user(), array_filter([
-            'about' => $about instanceof User ? $about->name.' ('.$about->public_id.')' : null,
+        $this->activity->write($action, $label, $actor, array_filter([
+            'about' => $about instanceof User ? $about->name.' ('.$about->public_id.')' : $request->attributes->get('about'),
             'record' => $request->route('invitation')?->id ?? $request->route('meetup')?->id,
             'method' => $request->method(),
             'path' => '/'.$request->path(),

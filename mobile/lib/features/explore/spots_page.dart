@@ -2,6 +2,7 @@ import 'package:get/get.dart' hide ContextExtensionss;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/member_gate.dart';
 import '../../app/routes.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/page_parts.dart';
@@ -20,7 +21,7 @@ class SpotsPage extends StatelessWidget {
               venue,
               footer: Row(spacing: 8, children: [
                 Expanded(child: OutlinedButton.icon(onPressed: () => openMap(venue.name, venue), icon: const Icon(LucideIcons.map, size: 17), label: OneLine('open_map'.tr))),
-                Expanded(child: FilledButton.icon(onPressed: () => Get.toNamed<void>(Routes.create, arguments: venue), icon: const Icon(LucideIcons.coffee, size: 17), label: OneLine('invite'.tr))),
+                Expanded(child: FilledButton.icon(onPressed: () => openAsMember(Routes.create, arguments: venue, reason: AskFor.invite), icon: const Icon(LucideIcons.coffee, size: 17), label: OneLine('invite'.tr))),
               ]),
             ),
           ),

@@ -31,7 +31,7 @@ class ProfileForm extends GetxController {
   late final interests = <int>{..._me.interestIds}.obs;
   late final preferences = _me.preferences.obs;
 
-  bool get birthDateLocked => _me.birthDate != null;
+  bool get birthDateLocked => _session.me.value?.birthDate != null;
 
   /// Names what is missing, in the words used on the screen.
   bool checkAbout() => _need({

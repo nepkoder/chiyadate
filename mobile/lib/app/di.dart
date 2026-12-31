@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart' show Dio;
 import 'package:get/get.dart' show ever;
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,7 +18,7 @@ import '../data/repositories/repositories.dart';
 /// GetX controllers belong to one screen and are created by its route.
 final sl = GetIt.instance;
 
-Future<void> setUpServices({GoogleAuth? googleAuth}) async {
+Future<void> setUpServices({GoogleAuth? googleAuth, Dio? dio}) async {
   final store = await SharedPreferences.getInstance();
   final settings = Settings(store);
   await settings.load();
@@ -26,7 +27,7 @@ Future<void> setUpServices({GoogleAuth? googleAuth}) async {
     ..registerSingleton(settings)
     ..registerSingleton(Pulse())
     ..registerSingleton(Telemetry())
-    ..registerSingleton(ApiClient()..language = settings.languageCode)
+    ..registerSingleton(ApiClient(dio: dio)..language = settings.languageCode)
     ..registerSingleton(Tracker(sl(), sl(), store))
     ..registerSingleton(googleAuth ?? GoogleAuth())
     ..registerLazySingleton(() => AccountRepository(sl()))
@@ -36,7 +37,7 @@ Future<void> setUpServices({GoogleAuth? googleAuth}) async {
     ..registerLazySingleton(() => ContentRepository(sl()))
     ..registerLazySingleton(() => CatalogueStore(sl(), store, sl()))
     ..registerLazySingleton(() => Push(sl(), sl(), sl()))
-    ..registerLazySingleton(() => Session(sl(), sl(), sl(), sl(), sl()));
+    ..registerLazySingleton(() => Session(sl(), sl(), sl(), sl(), sl(), sl(), sl()));
 
   // The language changed: server texts and notifications change with it.
   ever(settings.locale, (_) {

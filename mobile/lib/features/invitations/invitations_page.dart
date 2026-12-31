@@ -3,11 +3,14 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/di.dart';
+import '../../app/member_gate.dart';
 import '../../app/routes.dart';
 import '../../core/services/pulse.dart';
+import '../../core/services/session.dart';
 import '../../core/theme/colors.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/guest_view.dart';
 import '../../core/widgets/page_parts.dart';
 import '../../core/widgets/paged_list.dart';
 import '../../data/models/models.dart';
@@ -31,7 +34,11 @@ class _InvitationsPageState extends State<InvitationsPage> {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Obx(() => sl<Session>().isMember
+      ? _list(context)
+      : Column(children: [TabHeader('tab_invitations'.tr), Expanded(child: GuestView(title: 'guest_invitations'.tr, body: 'guest_invitations_body'.tr, reason: AskFor.answer))]));
+
+  Widget _list(BuildContext context) {
     final sent = _box == 1, key = sent ? 'sent' : 'received';
     return Column(children: [
       TabHeader('tab_invitations'.tr),
@@ -39,7 +46,7 @@ class _InvitationsPageState extends State<InvitationsPage> {
       Expanded(
         child: PagedList<Invitation>(
           key: ValueKey(key),
-          controller: Get.put(PagedController<Invitation>((page) => sl<InvitationRepository>().list(sent: sent, page: page), refreshOn: [sl<Pulse>().invitations]), tag: key),
+          controller: Get.put(PagedController<Invitation>((page) => sl<InvitationRepository>().list(sent: sent, page: page), refreshOn: [sl<Pulse>().invitations]), tag: key, permanent: true),
           wideColumns: 2, builder: InvitationCard.new, sample: InvitationCard(_sample),
           empty: StateView(anim: Anim.empty, title: 'empty_$key'.tr, body: 'empty_${key}_body'.tr, action: 'go_discover'.tr, onAction: () => ShellController.to.open(0)),
         ),

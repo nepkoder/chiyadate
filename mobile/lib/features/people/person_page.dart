@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/di.dart';
+import '../../app/member_gate.dart';
 import '../../app/routes.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/services/pulse.dart';
@@ -24,24 +25,27 @@ class PersonPage extends StatefulWidget {
 
 class _PersonPageState extends State<PersonPage> {
   late Person _person = widget.person; // shown at once, then completed
-  late final Worker _changes;
+  late final Worker _changes, _account;
 
   @override
   void initState() {
     super.initState();
     _load();
     _changes = ever(sl<Pulse>().people, (_) => _load());
+    _account = ever(sl<Pulse>().account, (_) => _load());
   }
 
   @override
   void dispose() {
     _changes.dispose();
+    _account.dispose();
     super.dispose();
   }
 
   Future<void> _load() async {
+    final people = sl<PeopleRepository>(), id = widget.person.id;
     try {
-      final fresh = await sl<PeopleRepository>().person(widget.person.id);
+      final fresh = sl<Session>().isMember ? await people.person(id) : await people.guestPerson(id);
       if (mounted) setState(() => _person = fresh);
     } on ApiException catch (e) {
       if (e.status == 404 && mounted && (ModalRoute.of(context)?.isCurrent ?? false)) Get.back<void>();
@@ -51,7 +55,7 @@ class _PersonPageState extends State<PersonPage> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors, p = _person;
-    final mine = {...sl<Session>().user.interestIds};
+    final mine = {...?sl<Session>().me.value?.interestIds};
     final shared = p.interests.where((i) => mine.contains(i.id)).toList();
     final others = p.interests.where((i) => !mine.contains(i.id)).toList();
     final photoHeight = (MediaQuery.sizeOf(context).height * .42).clamp(240.0, 420.0);
@@ -109,7 +113,7 @@ class ConnectButton extends StatelessWidget {
         Connection.sent => FilledButton(onPressed: null, child: Text('invited'.tr)),
         Connection.none when !person.acceptsInvitations => FilledButton(onPressed: null, child: OneLine('not_accepting'.tr)),
         Connection.none => FilledButton.icon(
-            onPressed: () => Get.toNamed<void>(Routes.create, arguments: person), icon: const Icon(LucideIcons.coffee, size: 18),
+            onPressed: () => invitePerson(person), icon: const Icon(LucideIcons.coffee, size: 18),
             label: OneLine(short ? 'invite'.tr : 'invite_name'.trParams({'name': person.firstName})),
           ),
       };

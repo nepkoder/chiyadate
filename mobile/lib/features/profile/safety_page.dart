@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/di.dart';
 import '../../core/services/pulse.dart';
+import '../../core/services/session.dart';
 import '../../core/theme/colors.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/detail_view.dart';
 import '../../core/widgets/page_parts.dart';
 import '../../core/widgets/paged_list.dart';
 import '../../core/widgets/sheets.dart';
@@ -23,7 +25,7 @@ class SafetyPage extends StatelessWidget {
         appBar: AppBar(title: Text('safety'.tr)),
         body: SafeArea(
           top: false,
-          child: PagedList<Person>(
+          child: !sl<Session>().isMember ? const PageBody(children: [SafetyTips()]) : PagedList<Person>(
             controller: Get.put(PagedController<Person>((_) => sl<PeopleRepository>().blocked(), refreshOn: [sl<Pulse>().people]), tag: 'blocked'),
             header: Padding(
               padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
