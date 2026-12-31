@@ -24,11 +24,13 @@ import '../features/profile/safety_page.dart';
 import '../features/profile/settings_page.dart';
 import '../features/setup/setup_page.dart';
 import '../features/shell/shell_page.dart';
+import '../features/verify/face_scan_page.dart';
+import '../features/verify/verify_page.dart';
 import 'di.dart';
 import 'member_gate.dart';
 
 abstract final class Routes {
-  static const splash = '/', signIn = '/sign-in', setup = '/setup', shell = '/home';
+  static const splash = '/', signIn = '/sign-in', setup = '/setup', verify = '/verify', faceScan = '/face-scan', shell = '/home';
   static const person = '/person', create = '/invite', invitation = '/invitation', meetup = '/meetup', notifications = '/notifications';
   static const spots = '/spots', teas = '/teas', topics = '/topics';
   static const editProfile = '/profile/edit', preferences = '/profile/preferences', personality = '/profile/personality';
@@ -41,6 +43,8 @@ abstract final class Routes {
     final page = switch (route.name) {
       signIn => () => SignInPage(reason: args is AskFor ? args : AskFor.general),
       setup => () => const SetupPage(),
+      verify => () => const VerifyPage(),
+      faceScan => () => const FaceScanPage(),
       shell => () => const ShellPage(),
       person => () => PersonPage(person: args! as Person),
       create => () => CreatePage(person: args is Person ? args : null, venue: args is Venue ? args : null),
@@ -62,7 +66,7 @@ abstract final class Routes {
       legal => () => LegalPage(args! as Legal),
       _ => () => const SplashPage(),
     };
-    final isRoot = const {splash, signIn, setup, shell}.contains(route.name);
+    final isRoot = const {splash, signIn, setup, shell, faceScan}.contains(route.name);
     return GetPageRoute<dynamic>(
       settings: route, page: page,
       transition: isRoot ? Transition.fadeIn : Transition.cupertino,

@@ -27,6 +27,8 @@ class _Server implements HttpClientAdapter {
   final calls = <String>[];
   final sent = <Object?>[];
   bool complete = true, fits = true, online = true;
+  String verification = 'approved';
+  String? next;
 
   Map<String, dynamic> person(String name) => {
         'id': 'asha', 'name': name, 'age': 26, 'bio': 'Tea and hills', 'accepts_invitations': true, 'connection': 'none',
@@ -34,7 +36,7 @@ class _Server implements HttpClientAdapter {
       };
 
   Map<String, dynamic> get me => {
-        'id': 'me', 'name': 'Bibek', 'email': 'b@x.test', 'profile_complete': complete, 'interest_ids': [1],
+        'id': 'me', 'name': 'Bibek', 'email': 'b@x.test', 'profile_complete': complete, 'verification': {'status': verification, 'next': next}, 'interest_ids': [1],
         'preferences': {'purposes': ['friendship'], 'meet_men': true, 'meet_women': true, 'meet_others': true, 'min_age': 18, 'max_age': 99},
         'privacy': {'is_discoverable': true, 'allow_invitations': true, 'show_age': true},
         'teas': {'favourite_id': null, 'second_id': null, 'to_try_ids': <int>[]},
@@ -55,10 +57,13 @@ class _Server implements HttpClientAdapter {
         'auth/google' => {'token': 'abc', 'is_new': !complete, 'user': me},
         'guest/people' => [person('Asha')],
         'guest/people/asha' => person('Asha'),
+        'me' => me,
         'discover' => [person('Asha Rai')],
         'people/asha' => person('Asha Rai'),
         'badges' => {'notifications': 0, 'invitations': 0},
         'invitations' || 'meetups' || 'guest/spots' => <Object>[],
+        'me/profile' => me,
+        'me/preferences' => me..['profile_complete'] = complete = true,
         _ => <String, Object>{},
       },
     }, 200);
@@ -233,6 +238,75 @@ void main() {
     await tap(tester, find.text('Invitations'));
     expect(find.text('Your invitations will be here').hitTestable(), findsOneWidget);
     expect(server.calls.where((c) => !c.contains(' guest/')), isEmpty);
+    await close(tester);
+  });
+
+  testWidgets('setup is two short screens, then the photo and face check', (tester) async {
+    await open(tester);
+    server
+      ..complete = false
+      ..verification = 'none'
+      ..next = 'photo';
+    await tap(tester, find.text('Invite'));
+    await tap(tester, find.text('Continue with Google'));
+    expect(find.text('About me'), findsNothing); // can be written later
+    await tap(tester, find.text('Choose your birthday'));
+    await tap(tester, find.text('2000'));
+    await tap(tester, find.text('OK'));
+    await tap(tester, find.text('Man'));
+    await tap(tester, find.text('Next'));
+    await tap(tester, find.text('Networking'));
+    await tester.ensureVisible(find.textContaining('Share my area'));
+    await tap(tester, find.text('Next'));
+    expect(server.calls, containsAllInOrder(['PUT me/profile', 'PUT me/preferences']));
+    expect(server.calls, isNot(contains('PUT me/location')));
+    expect(find.text('Show that it is you'), findsOneWidget);
+    expect(find.text('Add your photo'), findsOneWidget);
+
+    await tap(tester, find.text('Later'));
+    expect(find.byType(CreatePage), findsNothing);
+    await close(tester);
+  });
+
+  testWidgets('before the photo check people can look around, but not invite', (tester) async {
+    await open(tester);
+    server
+      ..verification = 'none'
+      ..next = 'face';
+    await tap(tester, find.text('Sign in'));
+    await tap(tester, find.text('Continue with Google'));
+    expect(find.text('Asha, 26').hitTestable(), findsOneWidget); // still the guest's view, without family names
+    expect(find.text('One step left before you can meet people.'), findsOneWidget);
+    expect(server.calls, isNot(contains('GET discover')));
+
+    await tap(tester, find.text('Invite'));
+    expect(find.byType(CreatePage), findsNothing);
+    expect(find.text('Scan my face'), findsOneWidget);
+
+    // An admin approves while the page is open.
+    server
+      ..verification = 'approved'
+      ..next = null;
+    sl<Session>().refresh().ignore();
+    await settle(tester);
+    expect(find.text('You are verified!'), findsOneWidget);
+    await tap(tester, find.text('Start meeting people'));
+    await tap(tester, find.byIcon(LucideIcons.x));
+    expect(server.calls, contains('GET discover'));
+    await close(tester);
+  });
+
+  testWidgets('a photo that an admin looks at is explained, not asked for again', (tester) async {
+    await open(tester);
+    server.verification = 'review';
+    await tap(tester, find.text('Sign in'));
+    await tap(tester, find.text('Continue with Google'));
+    expect(find.textContaining('We are checking your photo'), findsOneWidget);
+    await tap(tester, find.text('Asha, 26'));
+    await tap(tester, find.text('Invite Asha'));
+    expect(find.text('We are taking a look'), findsOneWidget);
+    await tap(tester, find.text('Got it'));
+    expect(find.byType(PersonPage), findsOneWidget);
     await close(tester);
   });
 

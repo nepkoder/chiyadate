@@ -6,7 +6,7 @@ return [
 
     'screens' => [
         'sign_in' => 'Sign in',
-        'setup' => 'Profile setup',
+        'setup' => 'Profile setup', 'verify' => 'Verify yourself', 'face_scan' => 'Face scan',
         'discover' => 'Discover', 'invitations' => 'Invitations', 'my_chiya' => 'My Chiya', 'explore' => 'Explore', 'profile' => 'Profile',
         'person' => 'A person', 'create' => 'Create meetup', 'invitation' => 'An invitation', 'meetup' => 'A meetup', 'notifications' => 'Notifications',
         'spots' => 'Chiya Spots', 'teas' => 'Chiya Menu', 'topics' => 'Guff Topics',
@@ -25,6 +25,7 @@ return [
         'filter' => 'Filtered people',
         'search' => 'Searched',
         'photo' => 'Chose a photo',
+        'face_scan' => 'Started a face scan',
         'map' => 'Opened a map',
         'topic' => 'Picked a guff topic',
         'notification' => 'Opened a notification',
@@ -35,6 +36,6 @@ return [
     ],
 
     // Steps in order, for the funnels.
-    'setup_steps' => ['about' => 'About you', 'likes' => 'Likes', 'preferences' => 'Who to meet', 'photo' => 'Photo', 'done' => 'Finished'],
+    'setup_steps' => ['about' => 'About you', 'looking' => 'Looking for', 'verify' => 'Photo and face', 'done' => 'Finished'],
     'create_steps' => ['purpose' => 'Purpose', 'person' => 'Person', 'time' => 'Date and time', 'place' => 'Place', 'note' => 'Note', 'review' => 'Review', 'sent' => 'Sent'],
 ];

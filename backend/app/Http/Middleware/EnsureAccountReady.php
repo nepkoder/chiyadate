@@ -19,8 +19,11 @@ class EnsureAccountReady
         if (! $user->isActive()) {
             throw new ApiException(__('Your account is paused. Please contact support.'), 403, 'account_suspended');
         }
-        if ($needs === 'profile' && ! $user->hasCompletedProfile()) {
+        if ($needs !== 'account' && ! $user->hasCompletedProfile()) {
             throw new ApiException(__('Please finish your profile first.'), 403, 'profile_incomplete');
+        }
+        if ($needs === 'verified' && ! $user->isVerified()) {
+            throw new ApiException(__('Please verify your photo first.'), 403, 'not_verified');
         }
         $seen = $user->last_active_at;
         if ($seen === null || $seen->lt(now()->subMinutes(5)) || ! $seen->isSameHour(now())) {

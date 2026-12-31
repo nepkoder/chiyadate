@@ -1,24 +1,44 @@
+@use('App\Services\PhotoCheck')
 <x-admin.layout title="Photo review">
+    <x-slot:actions><nav class="tabs mb-0!" aria-label="Photos">
+        <a href="{{ route('admin.photos.index') }}" @if (! $unfinished) aria-current="page" @endif>To review ({{ $counts['review'] }})</a>
+        <a href="{{ route('admin.photos.index', ['show' => 'unfinished']) }}" @if ($unfinished) aria-current="page" @endif>No face scan yet ({{ $counts['unfinished'] }})</a>
+    </nav></x-slot:actions>
     @if ($photos->isEmpty())
-        <section class="card"><x-admin.empty title="All caught up" icon="image">New profile photos wait here until you approve them.</x-admin.empty></section>
+        <section class="card"><x-admin.empty title="All caught up" icon="image">{{ $unfinished ? 'Everybody with a photo has scanned their face.' : 'Clear photos are approved by the photo check. Those it is not sure about wait here for you.' }}</x-admin.empty></section>
     @else
-        <p class="mb-3 text-soft">Approve clear photos of one adult. Reject other people's photos, contact details, and anything unsuitable.</p>
-        <div class="grid content-start grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3">
+        <p class="mb-3 text-soft">{{ $unfinished ? 'These people added a photo but did not scan their face. You can wait for them, or decide yourself.' : 'Is it a clear photo of one adult, and the same person as on the live picture? Then approve.' }}</p>
+        <div class="grid content-start grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3">
             @foreach ($photos as $photo)
-                <article class="card overflow-hidden">
-                    <img src="{{ $photo->url() }}" alt="Photo uploaded by {{ $photo->user->name }}" loading="lazy" class="aspect-square w-full bg-sunk object-cover">
-                    <div class="grid gap-2 p-2.5">
-                        <div><a href="{{ route('admin.users.show', $photo->user) }}"><b>{{ $photo->user->name }}</b></a><span class="text-soft">{{ $photo->user->profile ? ', '.$photo->user->profile->age() : '' }}</span></div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <form method="post" action="{{ route('admin.photos.approve', $photo) }}">@csrf <button class="btn btn-sm btn-main">Approve</button></form>
-                            <button class="btn btn-sm btn-bad" type="button" data-dialog="reject-{{ $photo->id }}">Reject</button>
+                @php
+                    [$check, $face] = [PhotoCheck::from($photo->photo_check ?? ['verdict' => 'unchecked']), $photo->face_check ? PhotoCheck::from($photo->face_check) : null];
+                    $hide = $check->verdict === 'unchecked' || in_array(\App\Enums\PhotoProblem::Nudity, $check->problems, true);
+                    $match = $face?->scores['same'] ?? null;
+                @endphp
+                <article class="card flex flex-col overflow-hidden">
+                    <div class="grid grid-cols-2 gap-px bg-line">
+                        @foreach (array_filter(['Profile photo' => $photo->url(), 'Live picture' => $photo->selfie_path ? route('admin.photos.selfie', $photo) : null]) as $name => $src)
+                            <figure @class(['relative overflow-hidden bg-sunk', 'col-span-2' => ! $photo->selfie_path])>
+                                <img src="{{ $src }}" alt="{{ $name }} of {{ $photo->user->name }}" loading="lazy" @class(['w-full object-cover', 'aspect-square' => $photo->selfie_path, 'aspect-2/1' => ! $photo->selfie_path, 'blur-xl' => $hide && $loop->first])>
+                                @if ($hide && $loop->first)<button type="button" class="absolute inset-0 grid place-content-center justify-items-center gap-1 bg-black/35 font-semibold text-white" onclick="this.previousElementSibling.classList.remove('blur-xl'); this.remove()"><x-lucide-eye class="size-5" /> Show</button>@endif
+                                <figcaption class="absolute bottom-1.5 left-1.5 rounded-full bg-black/60 px-2 text-xs/5 text-white">{{ $name }}</figcaption>
+                            </figure>
+                        @endforeach
+                    </div>
+                    <div class="flex flex-1 flex-col gap-2 p-3">
+                        <div class="flex items-center gap-2"><a class="truncate" data-drawer href="{{ route('admin.users.show', $photo->user) }}"><b>{{ $photo->user->name }}</b></a><span class="text-soft">{{ $photo->user->profile?->age() }}</span>
+                            @if ($photo->user->isVerified())<span class="pill ml-auto">New photo</span>@endif</div>
+                        <ul class="grid gap-1 text-[13px]">
+                            <li class="flex items-center justify-between gap-2"><span class="text-soft">Photo check</span><x-admin.check :check="$check" /></li>
+                            <li class="flex items-center justify-between gap-2"><span class="text-soft">Face scan</span>@if ($face)<x-admin.check :check="$face" />@else<span class="pill">Not done</span>@endif</li>
+                            @if ($match !== null)<li class="flex items-center justify-between gap-2"><span class="text-soft">Likeness of the faces</span><b class="tabular-nums" title="Below 0.30 it is somebody else, from 0.42 it is the same person">{{ number_format($match, 2) }}</b></li>@endif
+                        </ul>
+                        <div class="mt-auto flex gap-2 pt-1">
+                            <form class="flex-1" method="post" action="{{ route('admin.photos.approve', $photo) }}">@csrf <button class="btn btn-sm btn-main w-full justify-center"><x-lucide-check class="i" /> Approve</button></form>
+                            <button class="btn btn-sm btn-bad flex-1 justify-center" type="button" data-dialog="reject-{{ $photo->id }}">Reject</button>
                         </div>
                     </div>
-                    <dialog id="reject-{{ $photo->id }}"><form method="post" action="{{ route('admin.photos.reject', $photo) }}">@csrf
-                        <h2 class="mb-3">Why reject this photo?</h2>
-                        <select name="reason" aria-label="Reason">@foreach (['Face is not clear', 'Not a photo of this person', 'More than one person', 'Contains contact details', 'Unsuitable content'] as $reason)<option>{{ $reason }}</option>@endforeach</select>
-                        <div class="mt-4 flex justify-end gap-2"><button class="btn" type="button" data-close>Back</button><button class="btn btn-main" type="submit">Reject photo</button></div>
-                    </form></dialog>
+                    <dialog id="reject-{{ $photo->id }}"><x-admin.reject-photo :photo="$photo" /></dialog>
                 </article>
             @endforeach
         </div>

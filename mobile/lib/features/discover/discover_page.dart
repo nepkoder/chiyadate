@@ -21,7 +21,7 @@ import 'filter_sheet.dart';
 
 class DiscoverController extends PagedController<Person> {
   DiscoverController._(this.filter)
-      : super((page) => sl<Session>().isMember ? sl<PeopleRepository>().discover(filter.value, page) : sl<PeopleRepository>().guestPeople(filter.value, page),
+      : super((page) => sl<Session>().isVerified ? sl<PeopleRepository>().discover(filter.value, page) : sl<PeopleRepository>().guestPeople(filter.value, page),
             refreshOn: [sl<Pulse>().people, sl<Pulse>().language], membersOnly: false);
   factory DiscoverController() => DiscoverController._(const PeopleFilter().obs);
 
@@ -29,7 +29,7 @@ class DiscoverController extends PagedController<Person> {
 
   @override
   void startOver() {
-    if (!sl<Session>().isMember) filter.value = filter.value.forGuests;
+    if (!sl<Session>().isVerified) filter.value = filter.value.forGuests;
     super.startOver();
   }
 
@@ -60,11 +60,11 @@ class DiscoverPage extends StatelessWidget {
         const _TopBar(),
         Padding(padding: const EdgeInsets.fromLTRB(14, 4, 14, 0), child: _Hero(onFind: openFilters)),
         const _Waiting(),
-        Obx(() => sl<Session>().isMember ? const SizedBox() : const Padding(padding: EdgeInsets.fromLTRB(14, 10, 14, 0), child: GuestNote())),
+        Obx(() => sl<Session>().isVerified ? const SizedBox() : const Padding(padding: EdgeInsets.fromLTRB(14, 10, 14, 0), child: GuestNote())),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 8, 2),
           child: Row(children: [
-            Expanded(child: Obx(() => Text((sl<Session>().isMember ? 'people_you_may_like' : 'people_here').tr, style: context.text.titleMedium))),
+            Expanded(child: Obx(() => Text((sl<Session>().isVerified ? 'people_you_may_like' : 'people_here').tr, style: context.text.titleMedium))),
             Obx(() {
               final count = people.filter.value.count;
               return TextButton.icon(onPressed: openFilters, icon: const Icon(LucideIcons.slidersHorizontal, size: 17), label: Text(count == 0 ? 'filters'.tr : '${'filters'.tr} (${Format.number(count)})'));
@@ -73,11 +73,11 @@ class DiscoverPage extends StatelessWidget {
         ),
       ]),
       empty: Obx(() {
-        final filtered = people.filter.value.count > 0, guest = !sl<Session>().isMember;
+        final filtered = people.filter.value.count > 0, guest = !sl<Session>().isVerified;
         return StateView(
           anim: Anim.empty, title: 'empty_people'.tr, body: (guest ? 'empty_people_guest' : 'empty_people_body').tr,
           action: filtered ? 'clear_filters'.tr : (guest ? joinLabel : 'preferences'.tr),
-          onAction: () => filtered ? people.apply(const PeopleFilter()) : (guest ? ensureMember() : Get.toNamed<void>(Routes.preferences)),
+          onAction: () => filtered ? people.apply(const PeopleFilter()) : (guest ? join() : Get.toNamed<void>(Routes.preferences)),
         );
       }),
     );

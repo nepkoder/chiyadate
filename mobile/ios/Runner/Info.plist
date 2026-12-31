@@ -25,7 +25,13 @@
 		<key>CFBundleVersion</key>
 		<string>$(FLUTTER_BUILD_NUMBER)</string>
 		<key>NSCameraUsageDescription</key>
-		<string>To take your profile photo.</string>
+		<string>To take your profile photo and to check that it is really you.</string>
+		<key>NSLocationWhenInUseUsageDescription</key>
+		<string>To save roughly which area you are in. This is optional.</string>
+		<key>NSLocationDefaultAccuracyReduced</key>
+		<true/>
+		<key>NSMicrophoneUsageDescription</key>
+		<string>Chiya Date does not record sound.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
 		<string>To choose your profile photo.</string>
 		<key>CFBundleLocalizations</key>

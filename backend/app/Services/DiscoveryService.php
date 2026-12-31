@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\Gender;
 use App\Enums\MeetupStatus;
 use App\Enums\UserStatus;
+use App\Enums\Verification;
 use App\Models\Invitation;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\Paginator;
@@ -90,7 +91,7 @@ class DiscoveryService
             return false;
         }
 
-        return Invitation::query()->between($viewer->id, $other->id)->exists() || $this->canMeet($viewer, $other);
+        return Invitation::query()->between($viewer->id, $other->id)->exists() || ($viewer->isVerified() && $this->canMeet($viewer, $other));
     }
 
     /**
@@ -144,12 +145,13 @@ class DiscoveryService
                 ->select('theirs.user_id'));
     }
 
-    /** Everyone with a finished profile who wants to be found. */
+    /** Everyone with a finished profile and a checked photo who wants to be found. */
     private function discoverable(): Builder
     {
         return User::query()
             ->join('profiles', 'profiles.user_id', '=', 'users.id')
             ->where('users.status', UserStatus::Active)
+            ->where('users.verification', Verification::Approved)
             ->whereNotNull('profiles.completed_at')
             ->where('profiles.is_discoverable', true);
     }

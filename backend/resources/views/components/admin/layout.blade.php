@@ -1,6 +1,6 @@
 @props(['title'])
 @php
-    $waiting = \App\Models\ProfilePhoto::where('status', 'pending')->has('user')->count();
+    $waiting = \App\Models\ProfilePhoto::query()->toReview()->count();
     $reports = \App\Models\Report::where('status', 'open')->count();
     $unsafe = \App\Models\MeetupFeedback::query()->needsCheck()->count();
     $messages = \App\Models\SupportMessage::whereNull('handled_at')->count();
@@ -16,6 +16,7 @@
         ['admin.messages.index', [], 'Messages', 'inbox', $messages],
         'Safety',
         ['admin.photos.index', [], 'Photo review', 'image', $waiting],
+        ['admin.photos.safety', [], 'Photo check', 'scan-face', null],
         ['admin.reports.index', [], 'Reports', 'flag', $reports],
         ['admin.feedback.index', [], 'Meetup feedback', 'star', $unsafe],
         ['admin.watch', [], 'Watch list', 'eye', null],
@@ -57,7 +58,7 @@
                 @php
                     [$route, $params, $label, $icon, $count] = $item;
                     $section = preg_replace('/\.(index|create)$/', '', $route);
-                    $current = $params ? ($route === 'admin.legal.edit' ? request()->routeIs($route) : request()->is('admin/lists/'.$params[0])) : request()->routeIs($route, $section.'.*');
+                    $current = $params ? ($route === 'admin.legal.edit' ? request()->routeIs($route) : request()->is('admin/lists/'.$params[0])) : request()->routeIs($route) || (request()->routeIs($section.'.*') && ! in_array(request()->route()->getName(), array_column(array_filter($nav, 'is_array'), 0), true));
                 @endphp
                 <a class="nav" data-title="{{ $label }}" href="{{ route($route, $params) }}" @if ($current) aria-current="page" @endif>
                     <x-dynamic-component :component="'lucide-'.$icon" class="i" /> {{ $label }}

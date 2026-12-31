@@ -21,7 +21,7 @@ class PersonResource extends JsonResource
         return [
             'id' => $this->public_id,
             'name' => $this->trashed() ? __('Deleted user') : $this->name,
-            'is_available' => $this->isActive() && ! $this->trashed(),
+            'is_available' => $this->isActive() && $this->isVerified() && ! $this->trashed(),
             'photo_url' => $this->approvedPhoto?->url(),
             'age' => $profile?->show_age ? $profile->age() : null,
             'bio' => $profile?->bio,

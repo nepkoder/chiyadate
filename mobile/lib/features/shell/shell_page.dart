@@ -73,7 +73,10 @@ class ShellController extends GetxController with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) sl<Pulse>().everything();
+    if (state == AppLifecycleState.resumed) {
+      sl<Pulse>().everything();
+      if (sl<Session>().isMember && !sl<Session>().isVerified) sl<Session>().refresh();
+    }
   }
 
   @override

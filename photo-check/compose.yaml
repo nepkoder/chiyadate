@@ -1,0 +1,12 @@
+services:
+  photo-check:
+    build: .
+    env_file: .env
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8100:8100" # only this machine: Laravel is the one that asks
+    volumes:
+      - logs:/srv/logs
+
+volumes:
+  logs:

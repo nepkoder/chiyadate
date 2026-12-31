@@ -37,6 +37,9 @@ class Session {
   /// Signed in with a finished profile. Everybody else looks around as a guest.
   bool get isMember => me.value?.isComplete ?? false;
 
+  /// Photo and face were checked: this person is shown to others and can invite them.
+  bool get isVerified => isMember && user.isVerified;
+
   /// Restores the last sign-in. Throws an [ApiException] when offline.
   Future<void> restore() async {
     try {
@@ -71,9 +74,19 @@ class Session {
   }
 
   void update(Me? user) {
-    final before = isMember;
+    final before = (isMember, isVerified);
     me.value = user;
-    if (isMember != before) _pulse.account.value++;
+    if ((isMember, isVerified) != before) _pulse.account.value++;
+  }
+
+  /// Asks again who we are, quietly. An admin may have approved the photo.
+  Future<void> refresh() async {
+    if (me.value == null) return;
+    try {
+      update(await _accounts.me());
+    } on ApiException {
+      // Next time.
+    }
   }
 
   Future<void> signOut() async {

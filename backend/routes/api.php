@@ -36,16 +36,19 @@ Route::prefix('v1')->group(function () {
         Route::put('me/profile', [MeController::class, 'updateProfile'])->name('me.profile');
         Route::put('me/preferences', [MeController::class, 'updatePreferences'])->name('me.preferences');
         Route::post('me/photo', [MeController::class, 'uploadPhoto'])->middleware('throttle:uploads')->name('me.photo');
+        Route::post('me/face', [MeController::class, 'scanFace'])->middleware('throttle:faces')->name('me.face');
         Route::put('me/locale', [MeController::class, 'updateLocale'])->name('me.locale');
         Route::post('me/devices', [MeController::class, 'registerDevice'])->name('me.devices');
         Route::delete('me', [MeController::class, 'destroy'])->name('me.destroy');
 
         Route::middleware('ready:profile')->group(function () {
             Route::put('me/privacy', [MeController::class, 'updatePrivacy'])->name('me.privacy');
+            Route::put('me/location', [MeController::class, 'saveLocation'])->name('me.location');
+            Route::delete('me/location', [MeController::class, 'forgetLocation'])->name('me.location.forget');
             Route::put('me/teas', [MeController::class, 'updateTeas'])->name('me.teas');
 
             // People and safety
-            Route::get('discover', [PeopleController::class, 'discover'])->name('discover');
+            Route::get('discover', [PeopleController::class, 'discover'])->middleware('ready:verified')->name('discover');
             Route::get('blocks', [PeopleController::class, 'blocked'])->name('people.blocked');
             Route::get('people/{person}', [PeopleController::class, 'show'])->name('people.show');
             Route::post('people/{person}/block', [PeopleController::class, 'block'])->name('people.block');
@@ -54,11 +57,11 @@ Route::prefix('v1')->group(function () {
 
             // Invitations
             Route::get('invitations', [InvitationController::class, 'index'])->name('invitations.index');
-            Route::post('invitations', [InvitationController::class, 'store'])->name('invitations.store');
+            Route::post('invitations', [InvitationController::class, 'store'])->middleware('ready:verified')->name('invitations.store');
             Route::get('invitations/{invitation}', [InvitationController::class, 'show'])->name('invitations.show');
-            Route::post('invitations/{invitation}/accept', [InvitationController::class, 'accept'])->name('invitations.accept');
+            Route::post('invitations/{invitation}/accept', [InvitationController::class, 'accept'])->middleware('ready:verified')->name('invitations.accept');
             Route::post('invitations/{invitation}/decline', [InvitationController::class, 'decline'])->name('invitations.decline');
-            Route::post('invitations/{invitation}/suggest', [InvitationController::class, 'suggest'])->name('invitations.suggest');
+            Route::post('invitations/{invitation}/suggest', [InvitationController::class, 'suggest'])->middleware('ready:verified')->name('invitations.suggest');
             Route::post('invitations/{invitation}/withdraw', [InvitationController::class, 'withdraw'])->name('invitations.withdraw');
 
             // Meetups

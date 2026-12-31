@@ -19,6 +19,7 @@
             ['mail', 'Email', $user->trashed() ? 'Removed' : $user->email],
             ['smartphone', 'App language', $user->locale === 'ne' ? 'Nepali' : 'English'],
             ['calendar-plus', 'Joined', $user->created_at?->timezone(config('chiya.timezone'))->format('j M Y, g:i a')],
+            ['map-pin', 'Area (shared by them)', $p?->located_at ? $p->latitude.', '.$p->longitude.' on '.$p->located_at->timezone(config('chiya.timezone'))->format('j M Y') : null, $p?->located_at ? 'https://www.google.com/maps?z=13&q='.$p->latitude.','.$p->longitude : null],
             ['clock', 'Last seen', $user->last_active_at?->timezone(config('chiya.timezone'))->format('j M Y, g:i a')],
             ['fingerprint', 'User ID', $user->public_id],
         ],
@@ -41,7 +42,7 @@
         </div>
         <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
             <h2 class="text-[22px]/7">{{ $user->name }}</h2><x-admin.status :value="$user->status" />
-            @if ($user->latestPhoto?->status === \App\Enums\PhotoStatus::Pending)<a class="pill warn" href="{{ route('admin.photos.index') }}">Photo to review</a>@endif
+            @if ($user->isVerified())<span class="pill good"><x-lucide-badge-check class="size-3.5" /> Verified</span>@elseif (! $user->trashed())<a href="{{ route('admin.photos.index', $user->verification->value === 'none' ? ['show' => 'unfinished'] : []) }}"><x-admin.status :value="$user->verification" /></a>@endif
         </div>
         <p class="text-soft">{{ collect([$p?->age(), $p?->gender->label()])->filter()->join(', ') ?: 'Profile not finished' }}@if ($user->last_active_at), seen {{ $user->last_active_at->diffForHumans() }}@endif</p>
         @if ($user->suspended_reason)<p class="mt-2 flex items-center gap-2 rounded-lg bg-bad-bg px-3 py-2 text-bad"><x-lucide-circle-alert class="i" /> Suspended: {{ $user->suspended_reason }}</p>@endif
@@ -69,14 +70,19 @@
             @foreach (array_filter($facts) as $title => $rows)
                 <h3 class="mt-3">{{ $title }}</h3>
                 <dl class="grid grid-cols-2 gap-x-3 gap-y-2.5 rounded-xl border border-line p-3">
-                    @foreach ($rows as [$icon, $name, $value])
+                    @foreach ($rows as $row)
+                        @php [$icon, $name, $value] = $row; @endphp
                         <div @class(['flex min-w-0 items-start gap-2.5', 'col-span-2' => $name === 'User ID'])>
                             <span class="grid size-8 flex-none place-items-center rounded-lg bg-sunk text-tea"><x-dynamic-component :component="'lucide-'.$icon" class="i" /></span>
-                            <div class="min-w-0 leading-tight"><dt class="text-xs text-soft">{{ $name }}</dt><dd class="font-semibold wrap-anywhere">{{ $value ?: 'Not given' }}</dd></div>
+                            <div class="min-w-0 leading-tight"><dt class="text-xs text-soft">{{ $name }}</dt><dd class="font-semibold wrap-anywhere">@if ($row[3] ?? null)<a href="{{ $row[3] }}" target="_blank" rel="noopener noreferrer">{{ $value }}</a>@else{{ $value ?: 'Not given' }}@endif</dd></div>
                         </div>
                     @endforeach
                 </dl>
             @endforeach
+            @if ($user->isActive() && $user->isVerified() && $user->approvedPhoto)
+                <button type="button" class="btn mt-3" data-dialog="take-back"><x-lucide-shield-x class="i" /> Take back the photo approval</button>
+                <dialog id="take-back"><x-admin.reject-photo :photo="$user->approvedPhoto" /></dialog>
+            @endif
             @if ($user->isActive())
                 <details class="mt-3 rounded-xl border border-bad/35"><summary class="flex cursor-pointer items-center gap-2 px-3 py-2 font-semibold text-bad"><x-lucide-ban class="i" /> Suspend this account</summary>
                     <form class="grid gap-2 px-3 pt-1 pb-3" method="post" action="{{ route('admin.users.suspend', $user) }}">@csrf

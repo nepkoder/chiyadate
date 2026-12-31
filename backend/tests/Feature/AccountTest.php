@@ -55,6 +55,8 @@ class AccountTest extends TestCase
         $this->as($user)->putJson('/api/v1/me/preferences', [
             'purposes' => ['friendship'], 'meet_men' => true, 'meet_women' => false, 'meet_others' => false, 'min_age' => 20, 'max_age' => 35,
         ])->assertOk()->assertJsonPath('data.profile_complete', true);
+        $this->as($user)->getJson('/api/v1/discover')->assertForbidden()->assertJsonPath('code', 'not_verified');
+        $user->forceFill(['verification' => 'approved'])->save();
         $this->as($user)->getJson('/api/v1/discover')->assertOk();
 
         // Age cannot be changed afterwards.
@@ -102,5 +104,17 @@ class AccountTest extends TestCase
     {
         $this->withHeader('Accept-Language', 'ne')->getJson('/api/v1/me')->assertUnauthorized()
             ->assertJsonPath('message', 'कृपया फेरि साइन इन गर्नुहोस्।');
+    }
+
+    public function test_the_area_is_optional_rounded_and_can_be_removed(): void
+    {
+        [$asha, $bibek] = [$this->person('Asha'), $this->person('Bibek')];
+        $this->as($asha)->getJson('/api/v1/me')->assertJsonPath('data.has_location', false);
+        $this->as($asha)->putJson('/api/v1/me/location', ['latitude' => 27.717245, 'longitude' => 85.323959])->assertOk()->assertJsonPath('data.has_location', true);
+        $this->assertSame([27.72, 85.32], [$asha->profile()->sole()->latitude, $asha->profile()->sole()->longitude]);
+        $this->assertStringNotContainsString('27.7', $this->as($bibek)->getJson("/api/v1/people/{$asha->public_id}")->assertOk()->content());
+
+        $this->as($asha)->putJson('/api/v1/me/location', ['latitude' => 127, 'longitude' => 85])->assertJsonValidationErrors('latitude');
+        $this->as($asha)->deleteJson('/api/v1/me/location')->assertOk()->assertJsonPath('data.has_location', false);
     }
 }

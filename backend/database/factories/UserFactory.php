@@ -27,7 +27,7 @@ class UserFactory extends Factory
      */
     public function ready(Gender $gender = Gender::Woman, array $profile = [], array $purposes = []): static
     {
-        return $this->afterCreating(function (User $user) use ($gender, $profile, $purposes) {
+        return $this->state(['verification' => 'approved', 'verified_at' => now()])->afterCreating(function (User $user) use ($gender, $profile, $purposes) {
             $user->profile()->create($profile + [
                 'birth_date' => now()->subYears(26)->toDateString(),
                 'gender' => $gender,

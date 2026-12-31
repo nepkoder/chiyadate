@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\ApiException;
+use App\Jobs\KeepGooglePhoto;
 use App\Models\User;
 
 /**
@@ -14,7 +15,7 @@ use App\Models\User;
  */
 class GoogleSignInService
 {
-    public function __construct(private readonly AppTracker $tracker) {}
+    public function __construct(private readonly AppTracker $tracker, private readonly PhotoService $photos) {}
 
     /**
      * @param  array{email: string, name: string, google_id?: ?string, photo_url?: ?string}  $google
@@ -31,14 +32,22 @@ class GoogleSignInService
             throw new ApiException(__('Your account is paused. Please contact support.'), 403, 'account_suspended');
         }
 
+        $picture = $this->googleImage($google['photo_url'] ?? null) ?? $user->avatar_url;
+        if ($picture !== $user->avatar_url) {
+            $this->photos->forgetGooglePhoto($user); // they changed it at Google
+        }
+
         // The name is only taken from Google once; people can edit it afterwards.
         $user->fill([
             'google_id' => $google['google_id'] ?? $user->google_id,
-            'avatar_url' => $this->googleImage($google['photo_url'] ?? null) ?? $user->avatar_url,
+            'avatar_url' => $picture,
             'locale' => $locale,
             'last_active_at' => now(),
         ])->save();
         $this->tracker->visit($user);
+        if ($picture !== null && $user->google_photo_path === null) {
+            KeepGooglePhoto::dispatchAfterResponse($user);
+        }
 
         return [
             'user' => $user,
@@ -50,8 +59,8 @@ class GoogleSignInService
     /** Only keep links that point to Google's own image host. */
     private function googleImage(?string $url): ?string
     {
-        $host = $url ? parse_url($url, PHP_URL_HOST) : null;
+        $parts = $url ? parse_url($url) : null;
 
-        return is_string($host) && str_ends_with($host, '.googleusercontent.com') ? $url : null;
+        return ($parts['scheme'] ?? null) === 'https' && str_ends_with($parts['host'] ?? '', '.googleusercontent.com') ? $url : null;
     }
 }

@@ -42,6 +42,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   static IconData _icon(String type) => switch (type) {
         'announcement' => LucideIcons.megaphone,
+        'verified' => LucideIcons.badgeCheck,
         final t when t.contains('photo') => LucideIcons.image,
         final t when t.contains('cancel') || t.contains('declin') => LucideIcons.calendarX,
         final t when t.contains('remind') || t.contains('time') => LucideIcons.clock3,

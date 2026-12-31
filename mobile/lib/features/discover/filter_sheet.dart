@@ -13,7 +13,7 @@ import '../../data/repositories/repositories.dart';
 
 /// Null when closed without choosing.
 Future<PeopleFilter?> showFilters(BuildContext context, PeopleFilter now) {
-  final lists = sl<CatalogueStore>(), member = sl<Session>().isMember;
+  final lists = sl<CatalogueStore>(), member = sl<Session>().isVerified;
   var purpose = now.purpose;
   var gender = now.gender;
   var interests = {...now.interests};

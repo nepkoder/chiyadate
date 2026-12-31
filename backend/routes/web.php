@@ -41,6 +41,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('users/{user}/reactivate', [UserController::class, 'reactivate'])->name('users.reactivate');
 
         Route::get('photos', [PhotoController::class, 'index'])->name('photos.index');
+        Route::get('photos/check', [PhotoController::class, 'safety'])->name('photos.safety');
+        Route::get('photos/{photo}/selfie', [PhotoController::class, 'selfie'])->name('photos.selfie');
         Route::post('photos/{photo}/approve', [PhotoController::class, 'approve'])->name('photos.approve');
         Route::post('photos/{photo}/reject', [PhotoController::class, 'reject'])->name('photos.reject');
 

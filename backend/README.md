@@ -27,6 +27,10 @@ php artisan db:seed --class=DemoSeeder   # refused in production
 php artisan chiya:clear-demo             # removes everything it added; admins and lists stay
 ```
 
+## Photo and face check
+
+Only approved people are shown in the app and can invite others. The service in [`../photo-check`](../photo-check/README.md) decides that when it is sure, and an admin when it is not. Set `PHOTO_CHECK_URL` and `PHOTO_CHECK_KEY`; without them every photo waits for an admin. Its health, numbers and log are in the admin panel under **Photo check**.
+
 ## Push messages
 
 Put the Firebase service account in `storage/app/private/firebase/service-account.json` and its project ID in `FIREBASE_PROJECT_ID`. The file is not in git; keep it that way.
@@ -44,11 +48,13 @@ Tests use the MySQL database `chiya_date_test`. Create it once, then run `php ar
 | Feedback and questions from the app (`/api/v1/messages`) | `Api/V1/MessageController`, `SupportMessage`; read in the admin panel under Messages |
 | Admin pages | `routes/web.php`, `app/Http/Controllers/Admin`, `resources/views/admin` |
 | Rules for inviting and meeting | `app/Services`, limits in `config/chiya.php` |
+| Photo and face check, Approved / Review / Rejected | `PhotoService`, `PhotoScanner`, `app/Enums/Verification.php`; live pictures wait in `storage/app/private/selfies` until an admin has decided |
 | What the app may report about its use | `config/tracking.php` |
 | Daily activity files | `storage/logs/activity`, shown under Activity log. Guests appear by the random ID of their phone (`X-Guest`) |
 
 ## Before going live
 
 - Google sign-in is **not** checked by the server (a project decision). Anyone who calls the API with somebody's email is signed in as that person. Check the Firebase ID token in `GoogleSignInService` before real people use the app.
+- Run the photo check and try it with your own pictures: `python -m app.check`.
 - Change the admin password (Admins page) and use a MySQL account other than `root`.
 - Set `APP_ENV=production`, `APP_DEBUG=false` and an `https` `APP_URL`.

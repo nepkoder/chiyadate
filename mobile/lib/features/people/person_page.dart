@@ -45,10 +45,20 @@ class _PersonPageState extends State<PersonPage> {
   Future<void> _load() async {
     final people = sl<PeopleRepository>(), id = widget.person.id;
     try {
-      final fresh = sl<Session>().isMember ? await people.person(id) : await people.guestPerson(id);
+      final fresh = sl<Session>().isMember ? await _asMember(people, id) : await people.guestPerson(id);
       if (mounted) setState(() => _person = fresh);
     } on ApiException catch (e) {
       if (e.status == 404 && mounted && (ModalRoute.of(context)?.isCurrent ?? false)) Get.back<void>();
+    }
+  }
+
+  /// Before the photo check, only people they already have an invitation with are open to them.
+  Future<Person> _asMember(PeopleRepository people, String id) async {
+    try {
+      return await people.person(id);
+    } on ApiException catch (e) {
+      if (e.status != 404 || sl<Session>().isVerified) rethrow;
+      return people.guestPerson(id);
     }
   }
 

@@ -2,6 +2,7 @@ import 'package:get/get.dart' hide ContextExtensionss;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/di.dart';
+import '../../app/member_gate.dart';
 import '../../app/routes.dart';
 import '../../core/services/pulse.dart';
 import '../../core/theme/colors.dart';
@@ -18,6 +19,7 @@ final _repo = sl<InvitationRepository>();
 void _changed() => sl<Pulse>().everything();
 
 Future<void> acceptInvitation(BuildContext context, Invitation invitation) async {
+  if (!await ensureMember(AskFor.answer)) return;
   final meetup = await attempt(() => _repo.accept(invitation.id));
   if (meetup == null) return _changed(); // it may have expired meanwhile
   _changed();
@@ -54,6 +56,7 @@ Future<void> withdrawInvitation(BuildContext context, Invitation invitation) asy
 }
 
 Future<void> suggestTime(BuildContext context, Invitation invitation) async {
+  if (!await ensureMember(AskFor.answer) || !context.mounted) return;
   DateTime? chosen;
   await showSheet<void>(
     context, title: 'suggest_title'.tr, hint: Format.when(invitation.startsAt),

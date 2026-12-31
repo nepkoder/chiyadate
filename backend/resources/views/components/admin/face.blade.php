@@ -1,5 +1,5 @@
 @props(['user', 'big' => false])
-@php $url = $user->relationLoaded('approvedPhoto') ? ($user->approvedPhoto?->url() ?? $user->avatar_url) : null; @endphp
+@php $url = $user->relationLoaded('approvedPhoto') ? ($user->approvedPhoto?->url() ?? $user->googlePhotoUrl()) : null; @endphp
 @if ($url)
     <img @class(['face', 'big' => $big]) src="{{ $url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
 @else

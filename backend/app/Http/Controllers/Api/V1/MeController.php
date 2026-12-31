@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Enums\Gender;
 use App\Enums\Purpose;
+use App\Enums\Verification;
 use App\Http\Resources\MeResource;
 use App\Models\DeviceToken;
 use App\Rules\CleanText;
@@ -89,6 +90,24 @@ class MeController extends ApiController
         return $this->me($request, __('Saved.'));
     }
 
+    /** Optional, and only the area: the exact place is never saved. Other people do not see it. */
+    public function saveLocation(Request $request): JsonResponse
+    {
+        $data = $request->validate(['latitude' => ['required', 'numeric', 'between:-90,90'], 'longitude' => ['required', 'numeric', 'between:-180,180']]);
+        $request->user()->profile->update([
+            'latitude' => round($data['latitude'], 2), 'longitude' => round($data['longitude'], 2), 'located_at' => now(),
+        ]);
+
+        return $this->me($request, __('Saved.'));
+    }
+
+    public function forgetLocation(Request $request): JsonResponse
+    {
+        $request->user()->profile->update(['latitude' => null, 'longitude' => null, 'located_at' => null]);
+
+        return $this->me($request, __('Saved.'));
+    }
+
     public function updateTeas(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -114,7 +133,18 @@ class MeController extends ApiController
             Rule::dimensions()->minWidth(90)->minHeight(90)->maxWidth(6000)->maxHeight(6000)]]);
         $photos->submit($request->user(), $request->file('photo'));
 
-        return $this->me($request, __('Photo sent for review.'));
+        return $this->me($request, __('Photo saved.'));
+    }
+
+    /** Two live pictures: looking straight, then with the head turned. */
+    public function scanFace(Request $request, PhotoService $photos): JsonResponse
+    {
+        $picture = ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120', Rule::dimensions()->minWidth(200)->minHeight(200)->maxWidth(6000)->maxHeight(6000)];
+        $request->validate(['selfie' => $picture, 'turned' => $picture]);
+        $result = $photos->scanFace($request->user(), $request->file('selfie'), $request->file('turned'));
+        $request->attributes->set('about', $result->label());
+
+        return $this->me($request, $result === Verification::Approved ? __('You are verified.') : __('Thank you. We will take a look soon.'));
     }
 
     public function updateLocale(Request $request): JsonResponse
@@ -150,6 +180,6 @@ class MeController extends ApiController
 
     private function me(Request $request, ?string $message = null): JsonResponse
     {
-        return $this->ok(new MeResource($request->user()->load(MeResource::RELATIONS)), $message);
+        return $this->ok(new MeResource($request->user()->refresh()->load(MeResource::RELATIONS)), $message);
     }
 }

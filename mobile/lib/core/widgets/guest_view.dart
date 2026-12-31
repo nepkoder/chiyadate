@@ -4,12 +4,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/di.dart';
 import '../../app/member_gate.dart';
+import '../../data/models/models.dart';
 import '../services/session.dart';
 import '../theme/colors.dart';
 import 'common.dart';
 
-/// "Sign in", or "Finish your profile" for someone who stopped half way.
-String get joinLabel => (sl<Session>().me.value == null ? 'sign_in' : 'finish_profile').tr;
+/// The next step for someone who cannot do everything yet.
+String get joinLabel => (sl<Session>().me.value == null ? 'sign_in' : !sl<Session>().isMember ? 'finish_profile' : 'verify_short').tr;
 
 /// Stands in for a tab that is empty without an account, and says what it will hold.
 class GuestView extends StatelessWidget {
@@ -22,7 +23,7 @@ class GuestView extends StatelessWidget {
         builder: (context, box) => SingleChildScrollView(
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: box.maxHeight),
-            child: StateView(anim: Anim.steam, title: title, body: body, action: joinLabel, onAction: () => ensureMember(reason)),
+            child: Obx(() => StateView(anim: Anim.steam, title: title, body: body, action: joinLabel, onAction: () => ensureMember(reason))),
           ),
         ),
       );
@@ -33,22 +34,24 @@ class GuestNote extends StatelessWidget {
   const GuestNote({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
+  Widget build(BuildContext context) => Obx(() {
+    final c = context.colors, session = sl<Session>(), member = session.isMember;
+    final waiting = member && session.user.verification == Verification.review && session.user.nextStep == VerifyStep.none;
+    final note = waiting ? 'verify_waiting_note' : member ? 'verify_note' : 'guest_note';
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Panel(
-      color: c.warnBg, padding: const EdgeInsets.fromLTRB(14, 12, 10, 12), onTap: ensureMember,
+      color: c.warnBg, padding: const EdgeInsets.fromLTRB(14, 12, 10, 12), onTap: join,
       child: Row(children: [
-        Icon(LucideIcons.sparkles, color: c.teaText),
+        Icon(member ? LucideIcons.scanFace : LucideIcons.sparkles, color: c.teaText),
         const SizedBox(width: 11),
-        Expanded(child: Text('guest_note'.tr, style: context.text.titleSmall)),
+        Expanded(child: Text(note.tr, style: context.text.titleSmall)),
         const SizedBox(width: 6),
-        Text(joinLabel, style: context.text.titleSmall?.copyWith(color: c.teaText)),
+        if (!waiting) Text(joinLabel, style: context.text.titleSmall?.copyWith(color: c.teaText)),
         Icon(LucideIcons.chevronRight, size: 19, color: c.teaText),
       ]),
       ),
       const SizedBox(height: 6),
       Text('adults_only'.tr, textAlign: TextAlign.center, style: context.text.bodySmall),
     ]);
-  }
+  });
 }

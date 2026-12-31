@@ -24,6 +24,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)->by($who($request)));
         RateLimiter::for('sign-in', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
         RateLimiter::for('uploads', fn (Request $request) => Limit::perHour(20)->by('uploads:'.$who($request)));
+        RateLimiter::for('faces', fn (Request $request) => Limit::perHour(15)->by('faces:'.$who($request)));
         RateLimiter::for('reports', fn (Request $request) => Limit::perHour(20)->by('reports:'.$who($request)));
         RateLimiter::for('messages', fn (Request $request) => [
             Limit::perHour(10)->by('messages:'.($request->user('sanctum')?->id ?? AppTracker::guest($request) ?? $request->ip())),

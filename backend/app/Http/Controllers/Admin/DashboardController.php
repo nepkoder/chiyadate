@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\MeetupStatus;
-use App\Enums\PhotoStatus;
 use App\Enums\ReportStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Meetup;
@@ -22,7 +21,7 @@ class DashboardController extends Controller
         return view('admin.dashboard', $insights->for($request->integer('days', 30)) + [
             'attention' => [
                 ['open reports', Report::query()->where('status', ReportStatus::Open)->count(), route('admin.reports.index'), 'flag'],
-                ['photos to review', ProfilePhoto::query()->where('status', PhotoStatus::Pending)->has('user')->count(), route('admin.photos.index'), 'image'],
+                ['photos to review', ProfilePhoto::query()->toReview()->count(), route('admin.photos.index'), 'image'],
                 ['felt unsafe', MeetupFeedback::query()->needsCheck()->count(), route('admin.feedback.index', ['show' => 'unsafe']), 'shield-alert'],
             ],
             'nextMeetups' => Meetup::query()->where('status', MeetupStatus::Upcoming)->where('starts_at', '>=', now())->with('participants.approvedPhoto')->orderBy('starts_at')->limit(3)->get(),

@@ -23,8 +23,9 @@ class AppNotification extends Notification implements ShouldQueue
         'meetup_reminder' => ['Chiya tomorrow', 'You are meeting :name at :place.'],
         'meetup_reminder_soon' => ['Chiya in a little while', 'Meeting :name at :place. Let a friend know where you are.'],
         'meetup_cancelled' => ['Meetup cancelled', ':name cancelled the meetup.'],
+        'verified' => ['You are verified', 'Your photo is approved. People can see you now.'],
         'photo_approved' => ['Photo approved', 'Your new photo is now visible.'],
-        'photo_rejected' => ['Photo not approved', 'Please upload a clear photo of yourself.'],
+        'photo_rejected' => ['Photo not approved', 'Please add a clear photo of yourself and scan your face again.'],
         'account_reactivated' => ['Welcome back', 'Your account is active again.'],
     ];
 

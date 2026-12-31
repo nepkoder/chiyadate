@@ -9,6 +9,7 @@ use App\Models\Venue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
 use Laravel\Sanctum\Sanctum;
 
 abstract class TestCase extends BaseTestCase
@@ -18,6 +19,8 @@ abstract class TestCase extends BaseTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        Http::preventStrayRequests();
+        config(['chiya.photo_check' => ['url' => null, 'key' => null]]);
         config(['chiya.activity.path' => storage_path('framework/testing/activity-'.config('database.connections.mysql.database'))]);
         File::deleteDirectory(config('chiya.activity.path'));
     }

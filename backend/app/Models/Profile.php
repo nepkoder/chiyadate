@@ -17,6 +17,7 @@ class Profile extends Model
         'meet_men', 'meet_women', 'meet_others', 'min_age', 'max_age',
         'is_discoverable', 'show_to_guests', 'allow_invitations', 'show_age',
         'favourite_tea_id', 'second_tea_id', 'completed_at',
+        'latitude', 'longitude', 'located_at',
     ];
 
     protected function casts(): array
@@ -32,6 +33,9 @@ class Profile extends Model
             'allow_invitations' => 'boolean',
             'show_age' => 'boolean',
             'completed_at' => 'datetime',
+            'latitude' => 'float',
+            'longitude' => 'float',
+            'located_at' => 'datetime',
         ];
     }
 

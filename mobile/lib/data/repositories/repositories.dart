@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart' show FormData, MultipartFile;
 
 import '../../core/network/api_client.dart';
+import '../../core/services/location.dart' show Place;
 import '../../core/utils/nepal_time.dart';
 import '../models/models.dart';
 
@@ -31,10 +32,19 @@ class AccountRepository {
 
   Future<Me> savePrivacy(Privacy p) async => Me.fromJson(await _api.put('me/privacy', p.toJson()) as Json);
 
+  Future<Me> saveLocation(Place p) async => Me.fromJson(await _api.put('me/location', {'latitude': p.latitude, 'longitude': p.longitude}) as Json);
+
+  Future<Me> forgetLocation() async => Me.fromJson(await _api.delete('me/location') as Json);
+
   Future<Me> saveTeas(TeaChoices t) async => Me.fromJson(await _api.put('me/teas', t.toJson()) as Json);
 
   Future<Me> uploadPhoto(List<int> bytes) async =>
       Me.fromJson(await _api.post('me/photo', FormData.fromMap({'photo': MultipartFile.fromBytes(bytes, filename: 'photo.jpg')})) as Json);
+
+  /// Two live pictures: looking straight, then with the head turned.
+  Future<Me> scanFace(List<int> straight, List<int> turned) async => Me.fromJson(await _api.post('me/face', FormData.fromMap({
+        'selfie': MultipartFile.fromBytes(straight, filename: 'selfie.jpg'), 'turned': MultipartFile.fromBytes(turned, filename: 'turned.jpg'),
+      })) as Json);
 
   Future<void> saveLanguage(String code) => _api.put('me/locale', {'locale': code});
 

@@ -33,6 +33,12 @@ return [
         'keep_days' => (int) env('ACTIVITY_LOG_DAYS', 90),
     ],
 
+    // The service in the photo-check folder. Without it every photo waits for an admin.
+    'photo_check' => [
+        'url' => env('PHOTO_CHECK_URL'),
+        'key' => env('PHOTO_CHECK_KEY'),
+    ],
+
     // Push notifications only. Leave empty to use in-app notifications alone.
     'firebase' => [
         'project_id' => env('FIREBASE_PROJECT_ID'),

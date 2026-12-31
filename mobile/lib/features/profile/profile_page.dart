@@ -17,6 +17,7 @@ import '../../core/widgets/common.dart';
 import '../../core/widgets/guest_view.dart';
 import '../../core/widgets/page_parts.dart';
 import '../../core/widgets/sheets.dart';
+import '../../data/models/models.dart';
 import '../../core/widgets/toast.dart';
 import '../legal/legal_page.dart';
 import '../setup/profile_form.dart';
@@ -55,13 +56,16 @@ class ProfilePage extends StatelessWidget {
                   const PhotoPicker(),
                   const SizedBox(height: 12),
                   Text(me.age == null ? me.name : '${me.name}, ${Format.number(me.age!)}', textAlign: TextAlign.center, style: context.text.headlineSmall),
-                  if (me.photoStatus == 'approved') Padding(padding: const EdgeInsets.only(top: 4), child: StatusPill('photo_approved'.tr, Tone.good)),
                   if (me.bio != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(me.bio!, textAlign: TextAlign.center, style: context.text.bodyMedium)),
                   if (me.interestIds.isNotEmpty) ...[
                     const SizedBox(height: 12),
                     Wrap(alignment: WrapAlignment.center, spacing: 6, runSpacing: 6, children: [for (final name in lists.names(lists.data.interests, me.interestIds)) Tag(name)]),
                   ],
                   const SizedBox(height: 14),
+                  if (!me.isVerified || me.nextStep != VerifyStep.none) Padding(
+                    padding: const EdgeInsets.only(bottom: 9),
+                    child: SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: () => Get.toNamed<void>(Routes.verify), icon: const Icon(LucideIcons.scanFace, size: 18), label: Text((me.nextStep == VerifyStep.none ? 'verify_waiting' : 'verify_short').tr))),
+                  ),
                   SizedBox(width: double.infinity, child: OutlinedButton.icon(onPressed: () => Get.toNamed<void>(Routes.editProfile), icon: const Icon(LucideIcons.pencil, size: 17), label: Text('edit_profile'.tr))),
                 ]),
               ),
@@ -108,7 +112,7 @@ class _GuestPanel extends StatelessWidget {
           const SizedBox(height: 4),
           Text('guest_profile_body'.tr, textAlign: TextAlign.center, style: context.text.bodyMedium?.copyWith(color: context.colors.soft)),
           const SizedBox(height: 14),
-          SizedBox(width: double.infinity, child: FilledButton(onPressed: ensureMember, child: Text(joinLabel))),
+          SizedBox(width: double.infinity, child: Obx(() => FilledButton(onPressed: join, child: Text(joinLabel)))),
         ]),
       );
 }

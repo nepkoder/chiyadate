@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\UserStatus;
+use App\Enums\Verification;
 use App\Http\Controllers\Controller;
 use App\Models\Invitation;
 use App\Models\Report;
@@ -22,22 +23,20 @@ class UserController extends Controller
 
     public function index(Request $request): View
     {
-        $search = trim((string) $request->query('search'));
-        $status = UserStatus::tryFrom((string) $request->query('status'));
-
         return view('admin.users.index', [
-            'users' => $this->people($search, $status)->paginate(25)->withQueryString(),
-            'search' => $search,
-            'status' => $status,
+            'users' => $this->people($request)->paginate(25)->withQueryString(),
+            'search' => trim((string) $request->query('search')),
+            'status' => UserStatus::tryFrom((string) $request->query('status')),
+            'verification' => Verification::tryFrom((string) $request->query('verification')),
         ]);
     }
 
     public function export(Request $request): StreamedResponse
     {
-        $people = $this->people(trim((string) $request->query('search')), UserStatus::tryFrom((string) $request->query('status')));
+        $people = $this->people($request);
 
         return $this->csv('people', $people->with('interests'), fn (User $user) => [
-            'ID' => $user->public_id, 'Name' => $user->name, 'Email' => $user->trashed() ? '' : $user->email, 'Status' => $user->status->value,
+            'ID' => $user->public_id, 'Name' => $user->name, 'Email' => $user->trashed() ? '' : $user->email, 'Status' => $user->status->value, 'Verification' => $user->verification->label(),
             'Age' => $user->profile?->age(), 'Gender' => $user->profile?->gender->label(),
             'Looking for' => $user->purposes()->map->label()->join(', '), 'Interests' => $user->interests->pluck('name')->join(', '),
             'Favourite Chiya' => $user->profile?->favouriteTea?->name,
@@ -46,8 +45,12 @@ class UserController extends Controller
         ]);
     }
 
-    private function people(string $search, ?UserStatus $status): Builder
+    private function people(Request $request): Builder
     {
+        $search = trim((string) $request->query('search'));
+        $status = UserStatus::tryFrom((string) $request->query('status'));
+        $verification = Verification::tryFrom((string) $request->query('verification'));
+
         return User::query()->withTrashed()
             ->with(['profile.favouriteTea', 'approvedPhoto', 'latestPhoto', 'purposeRows'])
             ->withCount(['sentInvitations as sent_count', 'receivedInvitations as received_count', 'meetups', 'reports', 'deviceTokens'])
@@ -56,6 +59,7 @@ class UserController extends Controller
                 $q->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('email', 'like', $like)->orWhere('public_id', $search));
             })
             ->when($status, fn ($q) => $q->where('status', $status), fn ($q) => $q->whereNull('deleted_at'))
+            ->when($verification, fn ($q) => $q->where('verification', $verification))
             ->latest('id');
     }
 

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\PhotoStatus;
 use App\Enums\Purpose;
 use App\Enums\UserStatus;
+use App\Enums\Verification;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Builder;
@@ -26,17 +27,19 @@ class User extends Authenticatable implements HasLocalePreference
     use HasApiTokens, HasFactory, HasUlids, Notifiable, SoftDeletes;
 
     protected $fillable = [
-        'name', 'email', 'google_id', 'avatar_url', 'locale', 'status', 'suspended_reason', 'last_active_at', 'terms_accepted_at',
+        'name', 'email', 'google_id', 'avatar_url', 'google_photo_path', 'locale', 'status', 'suspended_reason', 'last_active_at', 'terms_accepted_at',
     ];
 
     protected $hidden = ['google_id', 'email'];
 
-    protected $attributes = ['status' => 'active', 'locale' => 'en'];
+    protected $attributes = ['status' => 'active', 'verification' => 'none', 'locale' => 'en'];
 
     protected function casts(): array
     {
         return [
             'status' => UserStatus::class,
+            'verification' => Verification::class,
+            'verified_at' => 'datetime',
             'last_active_at' => 'datetime',
             'terms_accepted_at' => 'datetime',
         ];
@@ -148,6 +151,18 @@ class User extends Authenticatable implements HasLocalePreference
     public function isActive(): bool
     {
         return $this->status === UserStatus::Active;
+    }
+
+    /** Photo and face were checked. Only these people are shown and can invite others. */
+    public function isVerified(): bool
+    {
+        return $this->verification === Verification::Approved;
+    }
+
+    /** Our own copy when there is one. Only for the person and for admins. */
+    public function googlePhotoUrl(): ?string
+    {
+        return $this->google_photo_path ? url('storage/'.$this->google_photo_path) : $this->avatar_url;
     }
 
     /** Is there a block between these two people, in either direction? */

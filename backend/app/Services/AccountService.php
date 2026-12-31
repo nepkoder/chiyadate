@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\InvitationStatus;
 use App\Enums\MeetupStatus;
 use App\Enums\UserStatus;
+use App\Enums\Verification;
 use App\Models\Invitation;
 use App\Models\Meetup;
 use App\Models\SupportMessage;
@@ -37,6 +38,7 @@ class AccountService
     {
         $this->closeEverythingOpen($user);
         $this->photos->remove($user->photos()->get());
+        $this->photos->forgetGooglePhoto($user);
 
         DB::transaction(function () use ($user) {
             $user->tokens()->delete();
@@ -56,6 +58,7 @@ class AccountService
                 'google_id' => null,
                 'avatar_url' => null,
                 'status' => UserStatus::Deleted,
+                'verification' => Verification::None,
             ])->save();
             $user->delete();
         });

@@ -174,6 +174,12 @@ class Notice {
 }
 
 /// The signed-in person.
+/// Is this a real person? Decided by the server, or by an admin when it is not sure.
+enum Verification { none, review, approved, rejected }
+
+/// What the person still has to do for it.
+enum VerifyStep { none, photo, face }
+
 class Me {
   Me.fromJson(Json j)
       : id = j['id'] as String,
@@ -181,6 +187,9 @@ class Me {
         email = j['email'] as String,
         googlePhotoUrl = j['google_photo_url'] as String?,
         isComplete = j['profile_complete'] as bool,
+        verification = Verification.values.asNameMap()[(j['verification'] as Json?)?['status']] ?? Verification.none,
+        nextStep = VerifyStep.values.asNameMap()[(j['verification'] as Json?)?['next']] ?? VerifyStep.none,
+        hasLocation = j['has_location'] as bool? ?? false,
         photoUrl = (j['photo'] as Json?)?['url'] as String?,
         photoStatus = (j['photo'] as Json?)?['status'] as String?,
         birthDate = DateTime.tryParse('${(j['profile'] as Json?)?['birth_date']}'),
@@ -194,7 +203,9 @@ class Me {
 
   final String id, name, email;
   final String? googlePhotoUrl, photoUrl, photoStatus, bio;
-  final bool isComplete;
+  final bool isComplete, hasLocation;
+  final Verification verification;
+  final VerifyStep nextStep;
   final DateTime? birthDate;
   final int? age;
   final Gender? gender;
@@ -202,6 +213,9 @@ class Me {
   final Preferences preferences;
   final Privacy privacy;
   final TeaChoices teas;
+
+  /// Others can see this person, and they can invite others.
+  bool get isVerified => verification == Verification.approved;
 }
 
 class Preferences {

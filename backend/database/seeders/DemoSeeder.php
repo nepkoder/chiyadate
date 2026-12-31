@@ -111,7 +111,8 @@ class DemoSeeder extends Seeder
                 'email' => mb_strtolower($first).self::EMAIL_DOMAIN,
                 'last_active_at' => now()->subMinutes(20 * $i + 3),
             ]);
-            $user->forceFill(['created_at' => now()->subDays([58, 52, 47, 41, 36, 30, 25, 19, 13, 9, 5, 2][$i] ?? 1)])->save();
+            $waits = in_array($first, ['Dipesh', 'Suman'], true); // for the admin to look at
+            $user->forceFill(['verification' => $waits ? 'review' : 'approved', 'verified_at' => $waits ? null : now(), 'created_at' => now()->subDays([58, 52, 47, 41, 36, 30, 25, 19, 13, 9, 5, 2][$i] ?? 1)])->save();
             $user->profile()->create([
                 'birth_date' => now()->subYears($age)->subDays(40 + $i * 9)->toDateString(), 'gender' => $gender,
                 'bio' => $bio, 'completed_at' => now(),
@@ -125,7 +126,7 @@ class DemoSeeder extends Seeder
             if (is_file($source)) {
                 $path = 'profiles/demo-'.mb_strtolower($first).'.jpg';
                 Storage::disk('public')->put($path, file_get_contents($source));
-                ProfilePhoto::query()->create(['user_id' => $user->id, 'path' => $path, 'status' => in_array($first, ['Dipesh', 'Suman'], true) ? 'pending' : 'approved']);
+                ProfilePhoto::query()->create(['user_id' => $user->id, 'path' => $path, 'status' => $waits ? 'pending' : 'approved', 'face_check' => $waits ? ['verdict' => 'review', 'reasons' => ['different_person'], 'scores' => ['same' => 0.36]] : null]);
             }
             $people[$first] = $user;
         }

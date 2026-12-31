@@ -12,14 +12,19 @@ import 'di.dart';
 import 'routes.dart';
 
 /// Why someone is asked to sign in. The sign-in page explains it in these words.
-enum AskFor { general, invite, answer, report, tea }
+enum AskFor {
+  general, invite, answer, report, tea;
+
+  /// Only checked people meet others.
+  bool get needsVerified => this == invite || this == answer;
+}
 
 /// Everybody may look around. This is the one door to everything that needs an account:
-/// it signs people in, finishes their profile, and brings them back to where they were.
+/// it signs people in, finishes their profile, checks who they are, and brings them back to where they were.
 /// True when the action can go on.
 Future<bool> ensureMember([AskFor reason = AskFor.general]) async {
   final session = sl<Session>();
-  if (session.isMember) return true;
+  if (reason.needsVerified ? session.isVerified : session.isMember) return true;
   if (session.me.value == null) {
     sl<Tracker>().event('signin_asked', reason.name);
     await Get.toNamed<dynamic>(Routes.signIn, arguments: reason);
@@ -29,13 +34,14 @@ Future<bool> ensureMember([AskFor reason = AskFor.general]) async {
   if (!session.isMember) return false;
 
   sl<Push>().start().ignore(); // now it is clear what notifications are for
-  return true;
+  if (reason.needsVerified && !session.isVerified) await Get.toNamed<dynamic>(Routes.verify);
+  return !reason.needsVerified || session.isVerified;
 }
 
 /// Starts an invitation to this person. A guest signs in first; only then can the
 /// server say whether the two fit each other, so that is asked before going on.
 Future<void> invitePerson(Person person) async {
-  final known = sl<Session>().isMember;
+  final known = sl<Session>().isVerified;
   if (!await ensureMember(AskFor.invite)) return;
   if (person.id == sl<Session>().me.value?.id) return Toast.info('own_profile'.tr);
   if (known) return Get.toNamed<void>(Routes.create, arguments: person);
@@ -48,6 +54,9 @@ Future<void> invitePerson(Person person) async {
   // They may already have invited you, or have a meetup with you.
   await Get.toNamed<void>(fresh.canInvite ? Routes.create : Routes.person, arguments: fresh);
 }
+
+/// Whatever is still missing: an account, a profile, or the photo and face check.
+Future<void> join() => ensureMember(sl<Session>().isMember ? AskFor.invite : AskFor.general);
 
 /// Opens a page that needs an account.
 Future<void> openAsMember(String route, {Object? arguments, AskFor reason = AskFor.general}) async {

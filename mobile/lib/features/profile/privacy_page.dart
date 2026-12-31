@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/di.dart';
+import '../../core/services/location.dart';
 import '../../core/services/session.dart';
 import '../../core/theme/colors.dart';
 import '../../core/widgets/common.dart';
@@ -40,6 +41,15 @@ class _PrivacyPageState extends State<PrivacyPage> {
     }
   }
 
+  Future<void> _setLocation(bool share) async {
+    final place = share ? await findMe() : null;
+    if (share && place == null || !mounted) return;
+    setState(() => _saving = true);
+    final me = await attempt(() => place == null ? sl<AccountRepository>().forgetLocation() : sl<AccountRepository>().saveLocation(place));
+    if (me != null) sl<Session>().update(me);
+    if (mounted) setState(() => _saving = false);
+  }
+
   Widget _row(IconData icon, String key, bool value, ValueChanged<bool> set) => MergeSemantics(
         child: MenuRow(icon, key.tr, hint: '${key}_hint'.tr, onTap: _saving ? null : () => set(!value), trailing: Switch(value: value, onChanged: _saving ? null : set)),
       );
@@ -53,6 +63,7 @@ class _PrivacyPageState extends State<PrivacyPage> {
             if (_now.discoverable) _row(LucideIcons.globe, 'privacy_guests', _now.guests, (v) => _set(guests: v)),
             _row(LucideIcons.mail, 'privacy_invitations', _now.invitations, (v) => _set(invitations: v)),
             _row(LucideIcons.cake, 'privacy_age', _now.showAge, (v) => _set(showAge: v)),
+            _row(LucideIcons.mapPin, 'share_area', sl<Session>().me.value?.hasLocation ?? false, _setLocation),
           ]),
           InfoLine(LucideIcons.info, 'privacy_activity'.tr, maxLines: 3, color: context.colors.soft),
         ]),

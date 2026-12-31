@@ -2,20 +2,31 @@ This page explains what Chiya Date knows about you, why, and what you can do abo
 
 ## What we collect
 
-- **From Google when you sign in:** your name, email address, account ID and photo link. We never see your Google password.
+- **From Google when you sign in:** your name, email address, account ID and photo. We keep a copy of that photo so you can use it here; others do not see it unless you do. We never see your Google password.
 - **What you add:** photo, birthday, gender, a few lines about you, interests, tea choices, and whom you would like to meet.
+- **When you scan your face:** two live pictures, to see that you are the person on your profile photo. See below.
 - **What you do with others:** invitations and their notes, meetups, private feedback, blocks and reports.
 - **How you use the app:** the screens you open, the actions you take, when, your IP address, and technical details when the app crashes. Never what you type.
 - **When you write to us:** your feedback, rating or question, your app version, and the name and email address you add for an answer.
 - **When you look around without signing in:** a random number for your phone, the screens and profiles you open, when, and your IP address. If you sign in later, this becomes part of your account.
 
-We do **not** ask for your location, contacts or messages.
+- **Your area, if you share it:** when you set up your profile we may ask for your location. You can say no, and the app works the same. We save it once, only as an area of about one kilometre, and never follow where you go.
+
+We do **not** ask for your contacts or messages.
 
 ## What other people see
 
 - **They can see:** your name, photo, a few lines about you, interests, favourite chiya and what you are looking for. Your age is shown unless you turn it off.
 - **People who have not signed in** see the same, but only your first name. You can turn this off.
-- **They never see:** your email address, birthday, gender setting, private feedback, or whom you blocked or reported.
+- **They never see:** your email address, birthday, area, gender setting, private feedback, or whom you blocked or reported.
+
+## Checking photos and faces
+
+- Our own server checks every photo by computer: is it a real photo of one person, and free of nudity? Photos that are clearly not allowed are refused and not kept.
+- Your face scan is compared with your profile photo. If the computer is sure, the live pictures are deleted at once.
+- If it is not sure, one live picture is kept privately until our team has decided, and is then deleted.
+- We never save measurements of your face, and never share the pictures or use them for anything else.
+- Were you refused by mistake? Write to us and a person will look.
 
 ## Why we use it
 
@@ -39,6 +50,7 @@ We use Google services for sign-in, notifications, usage statistics and crash re
 
 - **Hide yourself**, stop invitations or hide your age: **Profile → Privacy**
 - **Hide from people who have not signed in:** **Profile → Privacy**
+- **Remove your area:** **Profile → Privacy**
 - **Change** what you added: **Profile → Edit profile**
 - **Delete everything:** **Profile → Settings → Delete account**
 - Ask us for a copy of your information, or to correct it, at the address below

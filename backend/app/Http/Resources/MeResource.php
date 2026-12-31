@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\PhotoStatus;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -19,9 +20,11 @@ class MeResource extends JsonResource
             'id' => $this->public_id,
             'name' => $this->name,
             'email' => $this->email,
-            'google_photo_url' => $this->avatar_url,
+            'google_photo_url' => $this->googlePhotoUrl(),
             'locale' => $this->locale,
             'profile_complete' => $this->hasCompletedProfile(),
+            'verification' => ['status' => $this->verification, 'next' => $this->nextStep()],
+            'has_location' => $p?->located_at !== null,
             'photo' => $this->latestPhoto ? [
                 'url' => $this->latestPhoto->url(),
                 'status' => $this->latestPhoto->status,
@@ -53,5 +56,18 @@ class MeResource extends JsonResource
                 'to_try_ids' => $this->teasToTry->pluck('id'),
             ],
         ];
+    }
+
+    /** What this person still has to do to be verified: photo, face, or nothing. */
+    private function nextStep(): ?string
+    {
+        $photo = $this->latestPhoto;
+
+        return match (true) {
+            $photo === null || $photo->status === PhotoStatus::Rejected => 'photo',
+            $photo->status === PhotoStatus::Pending && $photo->face_check === null => 'face',
+            ! $this->isVerified() && $photo->status === PhotoStatus::Approved => 'photo',
+            default => null,
+        };
     }
 }

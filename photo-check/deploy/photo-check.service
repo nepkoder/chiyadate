@@ -1,0 +1,18 @@
+# For a server without Docker. Change the folder and the user, then:
+#   sudo cp deploy/photo-check.service /etc/systemd/system/ && sudo systemctl enable --now photo-check
+[Unit]
+Description=Chiya Date photo check
+After=network.target
+
+[Service]
+User=www-data
+WorkingDirectory=/var/www/chiyadate/photo-check
+ExecStart=/var/www/chiyadate/photo-check/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8100 --no-access-log
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
