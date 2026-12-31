@@ -24,7 +24,6 @@ class MeResource extends JsonResource
             'locale' => $this->locale,
             'profile_complete' => $this->hasCompletedProfile(),
             'verification' => ['status' => $this->verification, 'next' => $this->nextStep()],
-            'has_location' => $p?->located_at !== null,
             'photo' => $this->latestPhoto ? [
                 'url' => $this->latestPhoto->url(),
                 'status' => $this->latestPhoto->status,

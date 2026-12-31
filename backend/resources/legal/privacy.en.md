@@ -10,7 +10,7 @@ This page explains what Chiya Date knows about you, why, and what you can do abo
 - **When you write to us:** your feedback, rating or question, your app version, and the name and email address you add for an answer.
 - **When you look around without signing in:** a random number for your phone, the screens and profiles you open, when, and your IP address. If you sign in later, this becomes part of your account.
 
-- **Your area, if you share it:** when you set up your profile we may ask for your location. You can say no, and the app works the same. We save it once, only as an area of about one kilometre, and never follow where you go.
+- **Your location, if you allow it:** your phone asks when you set up your profile. You can say no, and the app works the same. We save it once and do not follow where you go.
 
 We do **not** ask for your contacts or messages.
 
@@ -18,7 +18,7 @@ We do **not** ask for your contacts or messages.
 
 - **They can see:** your name, photo, a few lines about you, interests, favourite chiya and what you are looking for. Your age is shown unless you turn it off.
 - **People who have not signed in** see the same, but only your first name. You can turn this off.
-- **They never see:** your email address, birthday, area, gender setting, private feedback, or whom you blocked or reported.
+- **They never see:** your email address, birthday, location, gender setting, private feedback, or whom you blocked or reported.
 
 ## Checking photos and faces
 
@@ -50,7 +50,7 @@ We use Google services for sign-in, notifications, usage statistics and crash re
 
 - **Hide yourself**, stop invitations or hide your age: **Profile → Privacy**
 - **Hide from people who have not signed in:** **Profile → Privacy**
-- **Remove your area:** **Profile → Privacy**
+- **Location:** say no when your phone asks. Write to us if you want a saved location removed
 - **Change** what you added: **Profile → Edit profile**
 - **Delete everything:** **Profile → Settings → Delete account**
 - Ask us for a copy of your information, or to correct it, at the address below

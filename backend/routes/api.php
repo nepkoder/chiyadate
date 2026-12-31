@@ -44,7 +44,6 @@ Route::prefix('v1')->group(function () {
         Route::middleware('ready:profile')->group(function () {
             Route::put('me/privacy', [MeController::class, 'updatePrivacy'])->name('me.privacy');
             Route::put('me/location', [MeController::class, 'saveLocation'])->name('me.location');
-            Route::delete('me/location', [MeController::class, 'forgetLocation'])->name('me.location.forget');
             Route::put('me/teas', [MeController::class, 'updateTeas'])->name('me.teas');
 
             // People and safety

@@ -225,8 +225,6 @@
   "help_a2": "No. Every invitation says what it is for: friendship, guff, work, interests or a date.",
   "help_q3": "Why can I not chat?",
   "help_a3": "Chiya Date is for meeting in person. Keep the guff for the tea shop.",
-  "help_q4": "Who sees my location?",
-  "help_a4": "Other people never do. If you share your area, we save it once, only roughly. You can remove it under Privacy.",
   "sign_out": "Sign out",
   "sign_out_ask": "Sign out of Chiya Date?",
   "delete_account": "Delete account",
@@ -384,12 +382,5 @@
   "photo_refused": "This photo does not work",
   "photo_other": "Choose another",
   "setup_verify": "Show that it is you",
-  "setup_verify_hint": "The last step. Then you can meet people.",
-  "share_area": "Share my area",
-  "share_area_hint": "About a kilometre, never your address. Others do not see it.",
-  "area_shared": "Area added",
-  "location_off": "Location is turned off on this phone. You can go on without it.",
-  "location_denied": "No problem, you can go on without it.",
-  "location_blocked": "Location is blocked in your phone settings. You can go on without it.",
-  "location_failed": "We could not find your area. You can go on without it."
+  "setup_verify_hint": "The last step. Then you can meet people."
 }

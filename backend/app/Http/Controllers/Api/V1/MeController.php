@@ -90,22 +90,15 @@ class MeController extends ApiController
         return $this->me($request, __('Saved.'));
     }
 
-    /** Optional, and only the area: the exact place is never saved. Other people do not see it. */
+    /** Sent once during setup, if the person allowed it. Only admins see it. */
     public function saveLocation(Request $request): JsonResponse
     {
         $data = $request->validate(['latitude' => ['required', 'numeric', 'between:-90,90'], 'longitude' => ['required', 'numeric', 'between:-180,180']]);
         $request->user()->profile->update([
-            'latitude' => round($data['latitude'], 2), 'longitude' => round($data['longitude'], 2), 'located_at' => now(),
+            'latitude' => $data['latitude'], 'longitude' => $data['longitude'], 'located_at' => now(),
         ]);
 
-        return $this->me($request, __('Saved.'));
-    }
-
-    public function forgetLocation(Request $request): JsonResponse
-    {
-        $request->user()->profile->update(['latitude' => null, 'longitude' => null, 'located_at' => null]);
-
-        return $this->me($request, __('Saved.'));
+        return $this->ok();
     }
 
     public function updateTeas(Request $request): JsonResponse

@@ -27,9 +27,7 @@
 		<key>NSCameraUsageDescription</key>
 		<string>To take your profile photo and to check that it is really you.</string>
 		<key>NSLocationWhenInUseUsageDescription</key>
-		<string>To save roughly which area you are in. This is optional.</string>
-		<key>NSLocationDefaultAccuracyReduced</key>
-		<true/>
+		<string>Chiya Date saves your location once when you set up your profile, to keep the app safe.</string>
 		<key>NSMicrophoneUsageDescription</key>
 		<string>Chiya Date does not record sound.</string>
 		<key>NSPhotoLibraryUsageDescription</key>

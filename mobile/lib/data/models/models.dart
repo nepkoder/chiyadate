@@ -189,7 +189,6 @@ class Me {
         isComplete = j['profile_complete'] as bool,
         verification = Verification.values.asNameMap()[(j['verification'] as Json?)?['status']] ?? Verification.none,
         nextStep = VerifyStep.values.asNameMap()[(j['verification'] as Json?)?['next']] ?? VerifyStep.none,
-        hasLocation = j['has_location'] as bool? ?? false,
         photoUrl = (j['photo'] as Json?)?['url'] as String?,
         photoStatus = (j['photo'] as Json?)?['status'] as String?,
         birthDate = DateTime.tryParse('${(j['profile'] as Json?)?['birth_date']}'),
@@ -203,7 +202,7 @@ class Me {
 
   final String id, name, email;
   final String? googlePhotoUrl, photoUrl, photoStatus, bio;
-  final bool isComplete, hasLocation;
+  final bool isComplete;
   final Verification verification;
   final VerifyStep nextStep;
   final DateTime? birthDate;

@@ -32,9 +32,7 @@ class AccountRepository {
 
   Future<Me> savePrivacy(Privacy p) async => Me.fromJson(await _api.put('me/privacy', p.toJson()) as Json);
 
-  Future<Me> saveLocation(Place p) async => Me.fromJson(await _api.put('me/location', {'latitude': p.latitude, 'longitude': p.longitude}) as Json);
-
-  Future<Me> forgetLocation() async => Me.fromJson(await _api.delete('me/location') as Json);
+  Future<void> saveLocation(Place p) => _api.put('me/location', {'latitude': p.latitude, 'longitude': p.longitude});
 
   Future<Me> saveTeas(TeaChoices t) async => Me.fromJson(await _api.put('me/teas', t.toJson()) as Json);
 

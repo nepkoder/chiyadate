@@ -15,7 +15,7 @@ class HelpPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text('help'.tr)),
       body: PageBody(gap: 9, children: [
-        for (var i = 1; i <= 4; i++)
+        for (var i = 1; i <= 3; i++)
           Panel(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 3, children: [
               Text('help_q$i'.tr, style: context.text.titleSmall),

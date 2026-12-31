@@ -14,8 +14,7 @@ return [
     'me.teas' => 'Updated tea choices',
     'me.photo' => 'Uploaded a photo',
     'me.face' => 'Scanned their face',
-    'me.location' => 'Shared their area',
-    'me.location.forget' => 'Removed their area',
+    'me.location' => 'Allowed the location',
     'me.locale' => 'Changed language',
     'me.destroy' => 'Deleted account',
 

@@ -12,6 +12,7 @@ import 'package:chiyadate/features/people/person_page.dart';
 import 'package:chiyadate/features/setup/setup_page.dart';
 import 'package:chiyadate/features/shell/shell_page.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -241,32 +242,48 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('setup is two short screens, then the photo and face check', (tester) async {
-    await open(tester);
-    server
-      ..complete = false
-      ..verification = 'none'
-      ..next = 'photo';
-    await tap(tester, find.text('Invite'));
-    await tap(tester, find.text('Continue with Google'));
-    expect(find.text('About me'), findsNothing); // can be written later
-    await tap(tester, find.text('Choose your birthday'));
-    await tap(tester, find.text('2000'));
-    await tap(tester, find.text('OK'));
-    await tap(tester, find.text('Man'));
-    await tap(tester, find.text('Next'));
-    await tap(tester, find.text('Networking'));
-    await tester.ensureVisible(find.textContaining('Share my area'));
-    await tap(tester, find.text('Next'));
-    expect(server.calls, containsAllInOrder(['PUT me/profile', 'PUT me/preferences']));
-    expect(server.calls, isNot(contains('PUT me/location')));
-    expect(find.text('Show that it is you'), findsOneWidget);
-    expect(find.text('Add your photo'), findsOneWidget);
+  /// Plays the location part of the phone.
+  void phoneAt(WidgetTester tester, {required bool allowed}) {
+    const channel = MethodChannel('flutter.baseflow.com/geolocator');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async => switch (call.method) {
+          'isLocationServiceEnabled' => true,
+          'checkPermission' => 0,
+          'requestPermission' => allowed ? 2 : 0,
+          'getCurrentPosition' => {'latitude': 27.717245, 'longitude': 85.323959, 'timestamp': 0, 'accuracy': 5.0, 'altitude': 0.0, 'heading': 0.0, 'speed': 0.0, 'speed_accuracy': 0.0},
+          _ => null,
+        });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
+  }
 
-    await tap(tester, find.text('Later'));
-    expect(find.byType(CreatePage), findsNothing);
-    await close(tester);
-  });
+  for (final allowed in [true, false]) {
+    testWidgets('setup is two short screens, then the photo and face check, location allowed: $allowed', (tester) async {
+      phoneAt(tester, allowed: allowed);
+      await open(tester);
+      server
+        ..complete = false
+        ..verification = 'none'
+        ..next = 'photo';
+      await tap(tester, find.text('Invite'));
+      await tap(tester, find.text('Continue with Google'));
+      expect(find.text('About me'), findsNothing); // can be written later
+      await tap(tester, find.text('Choose your birthday'));
+      await tap(tester, find.text('2000'));
+      await tap(tester, find.text('OK'));
+      await tap(tester, find.text('Man'));
+      await tap(tester, find.text('Next'));
+      await tap(tester, find.text('Networking'));
+      await tap(tester, find.text('Next'));
+      expect(server.calls, containsAllInOrder(['PUT me/profile', 'PUT me/preferences']));
+      expect(server.calls.contains('PUT me/location'), allowed);
+      expect(find.textContaining(RegExp('location|area', caseSensitive: false)), findsNothing);
+      expect(find.text('Show that it is you'), findsOneWidget);
+      expect(find.text('Add your photo'), findsOneWidget);
+
+      await tap(tester, find.text('Later'));
+      expect(find.byType(CreatePage), findsNothing);
+      await close(tester);
+    });
+  }
 
   testWidgets('before the photo check people can look around, but not invite', (tester) async {
     await open(tester);

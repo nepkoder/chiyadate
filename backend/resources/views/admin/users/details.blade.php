@@ -19,7 +19,7 @@
             ['mail', 'Email', $user->trashed() ? 'Removed' : $user->email],
             ['smartphone', 'App language', $user->locale === 'ne' ? 'Nepali' : 'English'],
             ['calendar-plus', 'Joined', $user->created_at?->timezone(config('chiya.timezone'))->format('j M Y, g:i a')],
-            ['map-pin', 'Area (shared by them)', $p?->located_at ? $p->latitude.', '.$p->longitude.' on '.$p->located_at->timezone(config('chiya.timezone'))->format('j M Y') : null, $p?->located_at ? 'https://www.google.com/maps?z=13&q='.$p->latitude.','.$p->longitude : null],
+            ['map-pin', 'Location at setup', $p?->located_at ? $p->latitude.', '.$p->longitude.' on '.$p->located_at->timezone(config('chiya.timezone'))->format('j M Y') : null, $p?->located_at ? 'https://www.google.com/maps?q='.$p->latitude.','.$p->longitude : null],
             ['clock', 'Last seen', $user->last_active_at?->timezone(config('chiya.timezone'))->format('j M Y, g:i a')],
             ['fingerprint', 'User ID', $user->public_id],
         ],

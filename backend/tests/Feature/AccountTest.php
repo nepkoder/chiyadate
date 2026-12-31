@@ -106,15 +106,12 @@ class AccountTest extends TestCase
             ->assertJsonPath('message', 'कृपया फेरि साइन इन गर्नुहोस्।');
     }
 
-    public function test_the_area_is_optional_rounded_and_can_be_removed(): void
+    public function test_the_location_is_saved_for_admins_only(): void
     {
         [$asha, $bibek] = [$this->person('Asha'), $this->person('Bibek')];
-        $this->as($asha)->getJson('/api/v1/me')->assertJsonPath('data.has_location', false);
-        $this->as($asha)->putJson('/api/v1/me/location', ['latitude' => 27.717245, 'longitude' => 85.323959])->assertOk()->assertJsonPath('data.has_location', true);
-        $this->assertSame([27.72, 85.32], [$asha->profile()->sole()->latitude, $asha->profile()->sole()->longitude]);
+        $this->as($asha)->putJson('/api/v1/me/location', ['latitude' => 27.717245, 'longitude' => 85.323959])->assertOk();
+        $this->assertSame([27.717245, 85.323959], [$asha->profile()->sole()->latitude, $asha->profile()->sole()->longitude]);
         $this->assertStringNotContainsString('27.7', $this->as($bibek)->getJson("/api/v1/people/{$asha->public_id}")->assertOk()->content());
-
         $this->as($asha)->putJson('/api/v1/me/location', ['latitude' => 127, 'longitude' => 85])->assertJsonValidationErrors('latitude');
-        $this->as($asha)->deleteJson('/api/v1/me/location')->assertOk()->assertJsonPath('data.has_location', false);
     }
 }

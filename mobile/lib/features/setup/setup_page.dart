@@ -29,6 +29,7 @@ class _SetupPageState extends State<SetupPage> {
   void initState() {
     super.initState();
     _track(_steps.first);
+    _form.locate();
   }
 
   void _track(String step) => sl<Tracker>().event('setup_step', step);
@@ -42,7 +43,7 @@ class _SetupPageState extends State<SetupPage> {
       _ => true, // the last step has its own button
     };
     if (!ok || !mounted) return;
-    if (_step == 1) _form.savePlace();
+    if (_step == 1) _form.savePlace().ignore(); // never holds anybody up
     FocusScope.of(context).unfocus();
     setState(() => _step++);
     _track(_steps[_step]);

@@ -34,8 +34,9 @@ class ProfileForm extends GetxController {
   late final interests = <int>{..._me.interestIds}.obs;
   late final preferences = _me.preferences.obs;
 
-  /// The area someone chose to share during setup. Saved together with the rest.
-  final place = Rxn<Place>();
+  /// Asked when setup opens, saved once there is a profile to save it with.
+  Future<Place?>? _place;
+  void locate() => _place ??= findMe();
 
   bool get birthDateLocked => _session.me.value?.birthDate != null;
 
@@ -67,14 +68,9 @@ class ProfileForm extends GetxController {
 
   Future<bool> savePreferences() => _save(() => _accounts.savePreferences(preferences.value));
 
-  /// Optional, so a problem here never holds anybody up.
   Future<void> savePlace() async {
-    if (place.value == null) return;
-    try {
-      _session.update(await _accounts.saveLocation(place.value!));
-    } on ApiException {
-      // They can share it later, under Privacy.
-    }
+    final place = await _place;
+    if (place != null) await _accounts.saveLocation(place);
   }
 
   Future<bool> _save(Future<Me> Function() request) async {
@@ -244,8 +240,6 @@ class LookingFields extends StatelessWidget {
         _Label('who_to_meet'.tr),
         Obx(() => WhoToMeet(form.preferences.value, (next) => form.preferences.value = next)),
         LikesFields(form),
-        const SizedBox(height: 18),
-        _AreaTile(form),
       ]);
 }
 
@@ -265,52 +259,6 @@ class WhoToMeet extends StatelessWidget {
         Choice(label: 'others'.tr, selected: !everyone && p.others, onTap: () => set(everyone ? p.copyWith(men: false, women: false) : p.copyWith(others: !p.others))),
       ]);
   }
-}
-
-/// One optional tap: the phone asks for permission only then.
-class _AreaTile extends StatefulWidget {
-  const _AreaTile(this.form);
-  final ProfileForm form;
-
-  @override
-  State<_AreaTile> createState() => _AreaTileState();
-}
-
-class _AreaTileState extends State<_AreaTile> {
-  bool _looking = false;
-
-  Future<void> _toggle() async {
-    final place = widget.form.place;
-    if (_looking) return;
-    if (place.value != null) return place.value = null;
-    setState(() => _looking = true);
-    place.value = await findMe();
-    if (mounted) setState(() => _looking = false);
-  }
-
-  @override
-  Widget build(BuildContext context) => Obx(() {
-        final c = context.colors, shared = widget.form.place.value != null;
-        return Semantics(
-          button: true, selected: shared,
-          child: Panel(
-            color: shared ? c.goodBg : null, padding: const EdgeInsets.fromLTRB(13, 11, 13, 11), onTap: _toggle,
-            child: Row(children: [
-              Icon(LucideIcons.mapPin, size: 22, color: shared ? c.good : c.teaText),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text.rich(TextSpan(text: (shared ? 'area_shared' : 'share_area').tr, style: context.text.titleSmall, children: [if (!shared) TextSpan(text: '  ${'optional'.tr}', style: context.text.bodySmall)])),
-                  Text('share_area_hint'.tr, style: context.text.bodySmall),
-                ]),
-              ),
-              const SizedBox(width: 8),
-              if (_looking) SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.4, color: c.tea))
-              else Icon(shared ? LucideIcons.check : LucideIcons.plus, size: 20, color: shared ? c.good : c.soft),
-            ]),
-          ),
-        );
-      });
 }
 
 class PurposeTile extends StatelessWidget {
