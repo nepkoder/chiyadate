@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/di.dart';
+import '../../app/member_gate.dart';
 import '../../app/routes.dart';
 import '../../core/services/pulse.dart';
 import '../../core/theme/colors.dart';
@@ -15,6 +16,7 @@ import '../../core/widgets/sheets.dart';
 import '../../core/widgets/toast.dart';
 import '../../data/models/models.dart';
 import '../../data/repositories/repositories.dart';
+import '../invitations/invitation_actions.dart';
 import '../people/person_actions.dart';
 import 'plan_panel.dart';
 
@@ -37,12 +39,21 @@ class MeetupPage extends StatelessWidget {
                   child: Text([m.cancelledByMe ? 'you_cancelled'.tr : 'they_cancelled'.trParams({'name': m.person.firstName}), if (m.cancelReason != null) '“${m.cancelReason}”'].join('\n'), style: context.text.bodyMedium?.copyWith(color: c.bad)),
                 ),
               if (m.status == MeetupStatus.completed) m.rating == null ? _FeedbackForm(m, onSent: update) : Panel(color: c.goodBg, child: InfoLine(LucideIcons.check, 'feedback_given'.trParams({'rating': Format.number(m.rating!)}), color: c.good, strong: true, maxLines: 2)),
+              if (m.newTime != null) _NewTime(m),
               PlanPanel(startsAt: m.startsAt, venueName: m.venueName, venue: m.venue),
               if (m.status == MeetupStatus.upcoming) SafetyTips(plan: m),
             ]),
-            bottomNavigationBar: m.status == MeetupStatus.upcoming ? ActionBar(children: [Expanded(child: BusyButton(label: 'cancel_meetup'.tr, outlined: true, danger: true, onPressed: () => _cancel(context, m)))]) : null,
+            bottomNavigationBar: m.status == MeetupStatus.upcoming ? ActionBar(children: [
+              Expanded(child: BusyButton(label: 'cancel_meetup'.tr, outlined: true, danger: true, onPressed: () => _cancel(context, m))),
+              if (m.canChangeTime) Expanded(child: BusyButton(label: 'change_time'.tr, outlined: true, onPressed: () => _changeTime(context, m))),
+            ]) : null,
           );
         },
+      );
+
+  Future<void> _changeTime(BuildContext context, Meetup m) => askForTime(
+        context, now: m.startsAt, venue: m.venue, hint: 'change_time_hint'.trParams({'name': m.person.firstName}),
+        send: (time) => sl<MeetupRepository>().suggestTime(m.id, time),
       );
 
   Future<void> _cancel(BuildContext context, Meetup meetup) async {
@@ -60,6 +71,44 @@ class MeetupPage extends StatelessWidget {
     if (sure != true) return;
     if (await attempt(() => sl<MeetupRepository>().cancel(meetup.id, reason.text.trim())) != null) Toast.success('meetup_cancelled'.tr);
     sl<Pulse>().everything();
+  }
+}
+
+/// A suggested time that waits for an answer. The agreed time stays below it, unchanged.
+class _NewTime extends StatelessWidget {
+  const _NewTime(this.meetup);
+  final Meetup meetup;
+
+  Future<void> _answer(Future<Meetup> Function() call, String done) async {
+    if (await attempt(call) != null) Toast.success(done.tr);
+    sl<Pulse>().everything(); // also after a refusal: the suggestion may be gone
+  }
+
+  Future<void> _agree() async {
+    if (await ensureMember(AskFor.answer)) await _answer(() => sl<MeetupRepository>().agreeToTime(meetup.id, meetup.newTime!.startsAt), 'time_agreed');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors, mine = meetup.newTime!.byMe, name = {'name': meetup.person.firstName};
+    Future<void> keep() => _answer(() => sl<MeetupRepository>().keepTime(meetup.id), 'time_kept');
+    return Panel(
+      color: c.warnBg,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        InfoLine(LucideIcons.clock3, mine ? 'new_time_waiting'.tr : 'new_time_yours'.trParams(name), color: c.warn, strong: true, maxLines: 2),
+        const SizedBox(height: 6),
+        Text(Format.when(meetup.newTime!.startsAt), style: context.text.titleLarge),
+        Text((mine ? 'new_time_until_they' : 'new_time_until_you').trParams(name), style: context.text.bodySmall),
+        const SizedBox(height: 11),
+        if (mine)
+          BusyButton(label: 'take_back'.tr, outlined: true, onPressed: keep)
+        else
+          Row(spacing: 9, children: [
+            Expanded(child: BusyButton(label: 'keep_time'.tr, outlined: true, onPressed: keep)),
+            Expanded(child: BusyButton(label: 'agree'.tr, onPressed: _agree)),
+          ]),
+      ]),
+    );
   }
 }
 

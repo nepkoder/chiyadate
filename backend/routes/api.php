@@ -69,6 +69,9 @@ Route::prefix('v1')->group(function () {
             Route::get('meetups', [MeetupController::class, 'index'])->name('meetups.index');
             Route::get('meetups/{meetup}', [MeetupController::class, 'show'])->name('meetups.show');
             Route::post('meetups/{meetup}/cancel', [MeetupController::class, 'cancel'])->name('meetups.cancel');
+            Route::post('meetups/{meetup}/time', [MeetupController::class, 'suggestTime'])->middleware('ready:verified')->name('meetups.time');
+            Route::post('meetups/{meetup}/time/agree', [MeetupController::class, 'agreeToTime'])->middleware('ready:verified')->name('meetups.time.agree');
+            Route::delete('meetups/{meetup}/time', [MeetupController::class, 'keepTime'])->name('meetups.time.keep');
             Route::post('meetups/{meetup}/feedback', [MeetupController::class, 'feedback'])->name('meetups.feedback');
 
             // Explore and notifications

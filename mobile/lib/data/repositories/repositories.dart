@@ -142,6 +142,16 @@ class MeetupRepository {
   Future<Meetup> cancel(int id, String reason) async =>
       Meetup.fromJson(await _api.post('meetups/$id/cancel', {'reason': reason}) as Json);
 
+  Future<Meetup> suggestTime(int id, DateTime time) async =>
+      Meetup.fromJson(await _api.post('meetups/$id/time', {'starts_at': NepalTime.toServer(time)}) as Json);
+
+  /// [time] is the one the person saw, so nobody agrees to a time that was replaced meanwhile.
+  Future<Meetup> agreeToTime(int id, DateTime time) async =>
+      Meetup.fromJson(await _api.post('meetups/$id/time/agree', {'starts_at': NepalTime.toServer(time)}) as Json);
+
+  /// Says no to a new time, or takes back your own suggestion.
+  Future<Meetup> keepTime(int id) async => Meetup.fromJson(await _api.delete('meetups/$id/time') as Json);
+
   Future<Meetup> feedback(int id, {required int rating, required bool feltSafe, required String note}) async =>
       Meetup.fromJson(await _api.post('meetups/$id/feedback', {'rating': rating, 'felt_safe': feltSafe, 'note': note}) as Json);
 }
@@ -161,8 +171,8 @@ class ContentRepository {
 
   Future<void> markNoticesRead() => _api.post('notifications/read');
 
-  Future<({int notices, int invitations})> badges() async {
+  Future<({int notices, int invitations, int meetups})> badges() async {
     final data = await _api.get('badges');
-    return (notices: data['notifications'] as int, invitations: data['invitations'] as int);
+    return (notices: data['notifications'] as int, invitations: data['invitations'] as int, meetups: data['meetups'] as int? ?? 0);
   }
 }

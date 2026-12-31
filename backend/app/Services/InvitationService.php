@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\InvitationStatus;
-use App\Enums\MeetupStatus;
 use App\Exceptions\ApiException;
 use App\Models\Invitation;
 use App\Models\Meetup;
@@ -11,26 +10,25 @@ use App\Models\User;
 use App\Models\Venue;
 use App\Notifications\AppNotification;
 use Carbon\CarbonImmutable;
-use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
 class InvitationService
 {
-    public function __construct(private readonly DiscoveryService $discovery) {}
+    public function __construct(private readonly DiscoveryService $discovery, private readonly MeetupService $meetups) {}
 
     /** @param array{purpose: string, starts_at: string, venue_id: int, message?: ?string} $data */
     public function send(User $sender, User $recipient, array $data): Invitation
     {
         $venue = Venue::query()->findOrFail($data['venue_id']);
         $startsAt = CarbonImmutable::parse($data['starts_at'])->utc();
-        $this->assertOpen($venue, $startsAt);
+        $this->meetups->assertOpen($venue, $startsAt);
 
         $invitation = DB::transaction(function () use ($sender, $recipient, $data, $venue, $startsAt) {
             // Lock both people, always in the same order, so two quick taps (or two
             // people inviting each other at once) cannot create two invitations.
             User::query()->whereKey([$sender->id, $recipient->id])->orderBy('id')->lockForUpdate()->get();
             $this->assertCanInvite($sender, $recipient, $data['purpose']);
-            $this->assertFree($sender, $startsAt);
+            $this->meetups->assertFree($sender, $startsAt);
 
             $invitation = Invitation::query()->create([
                 'sender_id' => $sender->id,
@@ -59,8 +57,8 @@ class InvitationService
         $meetup = $this->answer($invitation, $user, function (Invitation $locked) use ($user) {
             // Both are locked, so two answers at once cannot put one person in two places.
             User::query()->whereKey([$locked->sender_id, $locked->recipient_id])->orderBy('id')->lockForUpdate()->get();
-            $this->assertFree($user, $locked->starts_at);
-            $this->assertFree($locked->otherPerson($user), $locked->starts_at, theirs: true);
+            $this->meetups->assertFree($user, $locked->starts_at);
+            $this->meetups->assertFree($locked->otherPerson($user), $locked->starts_at, theirs: true);
             $locked->update(['status' => InvitationStatus::Accepted, 'awaiting_user_id' => null, 'responded_at' => now()]);
 
             $meetup = Meetup::query()->create([
@@ -100,9 +98,9 @@ class InvitationService
                 throw new ApiException(__('This invitation has changed many times. Please accept or decline it.'), 422, 'too_many_changes');
             }
             if ($locked->venue) {
-                $this->assertOpen($locked->venue, $startsAt);
+                $this->meetups->assertOpen($locked->venue, $startsAt);
             }
-            $this->assertFree($user, $startsAt);
+            $this->meetups->assertFree($user, $startsAt);
             $locked->proposals()->create(['proposed_by' => $user->id, 'starts_at' => $startsAt]);
             $locked->update([
                 'starts_at' => $startsAt,
@@ -187,27 +185,6 @@ class InvitationService
             ->where('sender_id', $sender->id)->where('created_at', '>', now()->subDay())->count();
         if ($sentToday >= $limits['per_day']) {
             throw new ApiException(__('You have reached today\'s invitation limit. Try again tomorrow.'), 429, 'daily_limit');
-        }
-    }
-
-    private function assertOpen(Venue $venue, CarbonInterface $startsAt): void
-    {
-        if (! $venue->isOpenAt($startsAt)) {
-            throw new ApiException(__('This Chiya Spot is closed at that time.'), 422, 'spot_closed');
-        }
-    }
-
-    private function assertFree(User $person, CarbonInterface $startsAt, bool $theirs = false): void
-    {
-        $gap = config('chiya.invitations.gap_minutes');
-        $busy = $person->meetups()->where('status', MeetupStatus::Upcoming)
-            ->where('starts_at', '>', $startsAt->copy()->subMinutes($gap))
-            ->where('starts_at', '<', $startsAt->copy()->addMinutes($gap))
-            ->exists();
-        if ($busy) {
-            throw new ApiException($theirs
-                ? __('They are no longer free at this time. Please suggest another time.')
-                : __('You already have a meetup around this time.'), 409, $theirs ? 'they_are_busy' : 'you_are_busy');
         }
     }
 

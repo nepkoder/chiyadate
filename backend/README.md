@@ -38,6 +38,7 @@ Put the Firebase service account in `storage/app/private/firebase/service-accoun
 | When | Who gets it |
 | --- | --- |
 | Someone sends an invitation, suggests a new time, accepts, declines or cancels | The other person |
+| Someone suggests a new time for an accepted meetup | The other person; the old time stays until they agree. The answer goes back to who asked |
 | A day and two hours before a meetup | Both |
 | An admin approves or rejects a photo | The owner |
 | An admin writes under **Notifications** | Everyone, all members, guests, one person, or a group |

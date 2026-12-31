@@ -84,6 +84,7 @@ class _MeetupCard extends StatelessWidget {
             Text(m.person.name, style: context.text.titleSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
             InfoLine(LucideIcons.clock3, '${Format.time(day)}, ${m.purpose.label}'),
             InfoLine(LucideIcons.mapPin, m.venueName),
+            if (m.newTime case final n?) Padding(padding: const EdgeInsets.only(top: 5), child: Tag((n.byMe ? 'new_time_sent_tag' : 'new_time_tag').tr, icon: LucideIcons.clock3, highlight: !n.byMe)),
             if (m.status == MeetupStatus.completed && m.rating == null) Padding(padding: const EdgeInsets.only(top: 5), child: Tag('feedback'.tr, icon: LucideIcons.star, highlight: true)),
           ]),
         ),

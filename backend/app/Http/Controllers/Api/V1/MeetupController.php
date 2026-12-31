@@ -6,6 +6,7 @@ use App\Enums\MeetupStatus;
 use App\Http\Resources\MeetupResource;
 use App\Models\Meetup;
 use App\Rules\CleanText;
+use App\Rules\MeetupTime;
 use App\Services\MeetupService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -43,6 +44,32 @@ class MeetupController extends ApiController
         $this->meetups->cancel($meetup, $request->user(), $data['reason'] ?? null);
 
         return $this->ok($this->resource($meetup->refresh()), __('Meetup cancelled.'));
+    }
+
+    public function suggestTime(Request $request, Meetup $meetup): JsonResponse
+    {
+        $this->authorizeFor($request, $meetup);
+        $data = $request->validate(['starts_at' => ['required', new MeetupTime]]);
+        $this->meetups->suggestTime($meetup, $request->user(), $data['starts_at']);
+
+        return $this->ok($this->resource($meetup->refresh()), __('New time suggested.'));
+    }
+
+    public function agreeToTime(Request $request, Meetup $meetup): JsonResponse
+    {
+        $this->authorizeFor($request, $meetup);
+        $data = $request->validate(['starts_at' => ['required', 'date']]);
+        $this->meetups->agreeToTime($meetup, $request->user(), $data['starts_at']);
+
+        return $this->ok($this->resource($meetup->refresh()), __('New time agreed.'));
+    }
+
+    public function keepTime(Request $request, Meetup $meetup): JsonResponse
+    {
+        $this->authorizeFor($request, $meetup);
+        $this->meetups->keepTime($meetup, $request->user());
+
+        return $this->ok($this->resource($meetup->refresh()), __('The time stays the same.'));
     }
 
     public function feedback(Request $request, Meetup $meetup): JsonResponse

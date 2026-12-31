@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Resources\NotificationResource;
 use App\Http\Resources\VenueResource;
 use App\Models\Invitation;
+use App\Models\Meetup;
 use App\Models\Venue;
 use App\Services\CatalogueService;
 use Illuminate\Http\JsonResponse;
@@ -41,12 +42,13 @@ class ContentController extends ApiController
         return $this->ok();
     }
 
-    /** Small counters for the bell and the Invitations tab. */
+    /** Small counters for the bell and the tabs where somebody waits for an answer. */
     public function badges(Request $request): JsonResponse
     {
         return $this->ok([
             'notifications' => $request->user()->unreadNotifications()->count(),
             'invitations' => Invitation::query()->open()->where('awaiting_user_id', $request->user()->id)->count(),
+            'meetups' => Meetup::query()->awaitingAnswerOf($request->user())->count(),
         ]);
     }
 }

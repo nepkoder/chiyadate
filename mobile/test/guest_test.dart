@@ -31,6 +31,19 @@ class _Server implements HttpClientAdapter {
   bool complete = true, fits = true, online = true;
   String verification = 'approved';
   String? next;
+  Map<String, dynamic>? newTime = {'starts_at': '2030-01-05T11:15:00Z', 'by_me': false};
+  String meetsAt = '2030-01-04T10:15:00Z';
+
+  Map<String, dynamic> get meetup => {
+        'id': 7, 'people': [person('Asha Rai')], 'purpose': 'friendship', 'status': 'upcoming', 'starts_at': meetsAt, 'venue_name': 'Patan cafe',
+        'can_change_time': true, 'new_time': newTime,
+      };
+
+  Map<String, dynamic> agree() {
+    meetsAt = newTime!['starts_at'] as String;
+    newTime = null;
+    return meetup;
+  }
 
   Map<String, dynamic> person(String name) => {
         'id': 'asha', 'name': name, 'age': 26, 'bio': 'Tea and hills', 'accepts_invitations': true, 'connection': 'none',
@@ -49,7 +62,7 @@ class _Server implements HttpClientAdapter {
     final path = options.path, signedIn = options.headers.containsKey('Authorization');
     calls.add('${options.method} $path');
     if (!online) throw DioException.connectionError(requestOptions: options, reason: 'offline');
-    if (path == 'messages') sent.add(options.data);
+    if (path == 'messages' || path.endsWith('/time/agree')) sent.add(options.data);
     final open = path.startsWith('guest/') || path == 'catalogue' || path == 'messages' || path == 'auth/google';
     if (!open && !signedIn) return _reply({'message': 'Please sign in again.', 'code': 'signed_out'}, 401);
     if (path == 'people/asha' && !fits) return _reply({'message': 'Gone', 'code': 'not_found'}, 404);
@@ -62,12 +75,15 @@ class _Server implements HttpClientAdapter {
         'me' => me,
         'discover' => [person('Asha Rai')],
         'people/asha' => person('Asha Rai'),
-        'badges' => {'notifications': 0, 'invitations': 0},
+        'badges' => {'notifications': 0, 'invitations': 0, 'meetups': newTime == null ? 0 : 1},
+        'meetups/7' => meetup,
+        'meetups/7/time/agree' => agree(),
         'notifications' => [
             for (final (i, (type, target)) in const [('photo_rejected', 'verify'), ('verified', 'people'), ('announcement', 'notifications')].indexed)
               {'id': '$i', 'type': type, 'title': 'About $type', 'body': 'Text', 'target': target, 'target_id': null, 'is_read': false, 'created_at': '2026-01-01T10:00:00Z'},
           ],
-        'invitations' || 'meetups' || 'guest/spots' => <Object>[],
+        'meetups' => [if (options.queryParameters['status'] == 'upcoming') meetup],
+        'invitations' || 'guest/spots' => <Object>[],
         'me/profile' => me,
         'me/preferences' => me..['profile_complete'] = complete = true,
         _ => <String, Object>{},
@@ -370,6 +386,23 @@ void main() {
     expect(find.byType(SignInPage), findsNothing);
     await tap(tester, find.text('Done'));
     expect(find.text('Rate the app'), findsOneWidget);
+    await close(tester);
+  });
+
+  testWidgets('a new meetup time counts only after agreeing', (tester) async {
+    await open(tester);
+    await tap(tester, find.text('Sign in'));
+    await tap(tester, find.text('Continue with Google'));
+    await tap(tester, find.text('My Chiya'));
+    await tap(tester, find.text('New time, please answer'));
+    expect(find.text('Asha suggested a new time'), findsOneWidget);
+    expect(find.textContaining('4:00'), findsOneWidget); // still the agreed time
+    expect(find.text('Change time'), findsOneWidget);
+
+    await tap(tester, find.text('Agree'));
+    expect(server.sent.single, {'starts_at': '2030-01-05T11:15:00.000Z'});
+    expect(find.text('Asha suggested a new time'), findsNothing);
+    expect(find.textContaining('5:00'), findsOneWidget);
     await close(tester);
   });
 

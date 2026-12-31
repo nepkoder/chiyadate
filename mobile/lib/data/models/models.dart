@@ -137,6 +137,8 @@ class Meetup {
         startsAt = _time(j['starts_at']),
         venueName = j['venue_name'] as String,
         venue = j['venue'] == null ? null : Venue.fromJson(j['venue'] as Json),
+        canChangeTime = j['can_change_time'] as bool? ?? false,
+        newTime = switch (j['new_time']) { final Json n => (startsAt: _time(n['starts_at']), byMe: n['by_me'] as bool), _ => null },
         cancelledByMe = j['cancelled_by_me'] as bool? ?? false,
         cancelReason = j['cancel_reason'] as String?,
         rating = (j['feedback'] as Json?)?['rating'] as int?;
@@ -148,6 +150,10 @@ class Meetup {
   final DateTime startsAt;
   final String venueName;
   final Venue? venue;
+  final bool canChangeTime;
+
+  /// Suggested, but not agreed yet: [startsAt] is still the time to meet.
+  final ({DateTime startsAt, bool byMe})? newTime;
   final bool cancelledByMe;
   final String? cancelReason;
   final int? rating;

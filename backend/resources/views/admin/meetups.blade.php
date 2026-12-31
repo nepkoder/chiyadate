@@ -18,7 +18,7 @@
                     @foreach ($meetup->participants->take(2) as $person)<td><x-admin.person :user="$person" /></td>@endforeach
                     <td>{{ $meetup->purpose->label() }}</td>
                     <td><x-admin.status :value="$meetup->status" /></td>
-                    <td><x-admin.time :at="$meetup->starts_at" format="D j M, g:i a" /></td>
+                    <td><x-admin.time :at="$meetup->starts_at" format="D j M, g:i a" />@if ($meetup->hasNewTime())<div class="text-xs text-soft">{{ $meetup->newTimeBy?->name }} suggests <x-admin.time :at="$meetup->new_starts_at" format="D j M, g:i a" /></div>@endif</td>
                     <td>{{ $meetup->venue_name }}</td>
                     <td>{{ $meetup->venue?->address ?? '–' }}</td>
                     <td>{{ collect(['Day before' => $meetup->day_reminder_at, '2 hours' => $meetup->hour_reminder_at])->filter()->keys()->join(', ') ?: 'None' }}</td>

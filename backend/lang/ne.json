@@ -82,5 +82,19 @@
     ":name suggested a new time: :when, :place.": ":name ले नयाँ समय सुझाउनुभयो: :when, :place।",
     "You are meeting :name: :when, :place.": "तपाईं :name लाई भेट्दै हुनुहुन्छ: :when, :place।",
     "Meeting :name: :when, :place. Let a friend know where you are.": ":name सँग भेट: :when, :place। साथीलाई आफू कहाँ छु भनी जानकारी दिनुहोस्।",
-    ":name cancelled the meetup: :when, :place.": ":name ले भेट रद्द गर्नुभयो: :when, :place।"
+    ":name cancelled the meetup: :when, :place.": ":name ले भेट रद्द गर्नुभयो: :when, :place।",
+    ":name would like to change the time of your Chiya.": ":name चियाको समय बदल्न चाहनुहुन्छ।",
+    ":name would like to meet at another time: :when. Do you agree?": ":name अर्को समयमा भेट्न चाहनुहुन्छ: :when। मिल्छ?",
+    "New time agreed": "नयाँ समय मिल्यो",
+    ":name agreed to the new time.": ":name नयाँ समयमा सहमत हुनुभयो।",
+    ":name agreed: :when, :place. See you there!": ":name सहमत हुनुभयो: :when, :place। त्यहीँ भेटौँ!",
+    "The time stays the same": "समय उही रह्यो",
+    ":name can't make the new time.": ":name लाई नयाँ समय मिलेन।",
+    ":name can't make the new time. It stays: :when, :place.": ":name लाई नयाँ समय मिलेन। पहिलेकै समय: :when, :place।",
+    "This is already the time of your Chiya.": "तपाईंहरूको चियाको समय यही हो।",
+    "The time has been changed many times. Please keep it or cancel the meetup.": "समय धेरै पटक बदलियो। कृपया यही राख्नुहोस् वा भेट रद्द गर्नुहोस्।",
+    "This suggestion is no longer open.": "यो सुझाव अब खुला छैन।",
+    "The time of this meetup can no longer be changed.": "यो भेटको समय अब बदल्न मिल्दैन।",
+    "New time agreed.": "नयाँ समय मिल्यो।",
+    "The time stays the same.": "समय उही रह्यो।"
 }

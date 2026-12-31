@@ -26,6 +26,7 @@ return [
 
     'meetups' => [
         'completed_after_hours' => 3,
+        'max_time_changes' => 6,
     ],
 
     'activity' => [

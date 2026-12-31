@@ -24,7 +24,7 @@ import '../profile/profile_page.dart';
 /// The five main tabs and the small counters on them.
 class ShellController extends GetxController with WidgetsBindingObserver {
   final tab = 0.obs;
-  final notices = 0.obs, invitations = 0.obs;
+  final notices = 0.obs, invitations = 0.obs, meetups = 0.obs;
   Timer? _timer;
 
   static ShellController get to => Get.find();
@@ -64,13 +64,14 @@ class ShellController extends GetxController with WidgetsBindingObserver {
 
   Future<void> refreshBadges() async {
     if (!sl<Session>().isMember) {
-      notices.value = invitations.value = 0;
+      notices.value = invitations.value = meetups.value = 0;
       return;
     }
     try {
       final counts = await sl<ContentRepository>().badges();
       notices.value = counts.notices;
       invitations.value = counts.invitations;
+      meetups.value = counts.meetups;
     } on ApiException {
       // Counters are a nicety; keep the old ones.
     }
@@ -151,7 +152,7 @@ class _ShellPageState extends State<ShellPage> {
                 height: 60,
                 child: Row(children: [
                   for (final (i, (label, icon)) in _tabs.indexed)
-                    Expanded(child: _TabButton(label: label.tr, icon: icon, selected: i == current, badge: i == 1 ? _shell.invitations.value : 0, onTap: () => _shell.open(i))),
+                    Expanded(child: _TabButton(label: label.tr, icon: icon, selected: i == current, badge: switch (i) { 1 => _shell.invitations.value, 2 => _shell.meetups.value, _ => 0 }, onTap: () => _shell.open(i))),
                 ]),
               ),
             ),

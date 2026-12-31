@@ -17,7 +17,7 @@ class InvitationTest extends TestCase
 
         $this->as($b)->getJson('/api/v1/invitations?box=received')->assertOk()
             ->assertJsonPath('data.0.person.name', 'Asha')->assertJsonPath('data.0.can_answer', true)->assertJsonPath('data.0.message', 'Chiya and books?');
-        $this->as($b)->getJson('/api/v1/badges')->assertJsonPath('data', ['notifications' => 1, 'invitations' => 1]);
+        $this->as($b)->getJson('/api/v1/badges')->assertJsonPath('data', ['notifications' => 1, 'invitations' => 1, 'meetups' => 0]);
 
         // Bibek suggests another time, so now it is Asha's turn.
         $newTime = now()->addDays(3)->startOfHour();

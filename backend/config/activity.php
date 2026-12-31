@@ -39,6 +39,9 @@ return [
 
     'meetups.index' => 'Opened My Chiya',
     'meetups.show' => 'Viewed a meetup',
+    'meetups.time' => 'Suggested a new meetup time',
+    'meetups.time.agree' => 'Agreed to a new meetup time',
+    'meetups.time.keep' => 'Kept the meetup time',
     'meetups.cancel' => 'Cancelled a meetup',
     'meetups.feedback' => 'Left meetup feedback',
 

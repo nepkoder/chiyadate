@@ -55,12 +55,16 @@ Future<void> withdrawInvitation(BuildContext context, Invitation invitation) asy
   _changed();
 }
 
-Future<void> suggestTime(BuildContext context, Invitation invitation) async {
+Future<void> suggestTime(BuildContext context, Invitation invitation) =>
+    askForTime(context, now: invitation.startsAt, venue: invitation.venue, send: (time) => _repo.suggest(invitation.id, time));
+
+/// One sheet for every new time: for an invitation, and for a meetup that was already agreed.
+Future<void> askForTime(BuildContext context, {required DateTime now, required Venue? venue, required Future<Object?> Function(DateTime time) send, String? hint}) async {
   if (!await ensureMember(AskFor.answer) || !context.mounted) return;
   DateTime? chosen;
   await showSheet<void>(
-    context, title: 'suggest_title'.tr, hint: Format.when(invitation.startsAt),
-    children: [StatefulBuilder(builder: (_, redraw) => DayTimePicker(value: chosen, isOpen: invitation.venue?.isOpenAt, onChanged: (t) => redraw(() => chosen = t)))],
+    context, title: 'suggest_title'.tr, hint: hint ?? Format.when(now),
+    children: [StatefulBuilder(builder: (_, redraw) => DayTimePicker(value: chosen, isOpen: venue?.isOpenAt, onChanged: (t) => redraw(() => chosen = t)))],
     footer: Builder(
       builder: (context) => SizedBox(
         width: double.infinity,
@@ -68,7 +72,7 @@ Future<void> suggestTime(BuildContext context, Invitation invitation) async {
           label: 'send_time'.tr,
           onPressed: () async {
             if (chosen == null) return Toast.info('missing_fields'.trParams({'fields': 'when'.tr}));
-            if (await attempt(() => _repo.suggest(invitation.id, chosen!)) == null) return;
+            if (await attempt(() => send(chosen!)) == null) return;
             if (context.mounted) Navigator.pop(context);
             Toast.success('time_sent'.tr);
             _changed();
