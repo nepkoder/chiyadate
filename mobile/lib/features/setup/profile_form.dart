@@ -369,7 +369,7 @@ class PhotoPicker extends StatelessWidget {
               onTap: () => me.isVerified && me.nextStep == VerifyStep.none ? changePhoto(context) : Get.toNamed<void>(Routes.verify),
               borderRadius: BorderRadius.circular(size * .32),
               child: Stack(clipBehavior: Clip.none, children: [
-                Face(name: me.name, url: me.photoUrl ?? me.googlePhotoUrl, size: size),
+                Face(name: me.name, url: me.photoUrl, size: size),
                 Positioned(
                   right: -5, bottom: -5,
                   child: Container(

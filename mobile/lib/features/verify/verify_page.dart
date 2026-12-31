@@ -125,7 +125,7 @@ class _Portrait extends StatelessWidget {
                 builder: (_, value, _) => CircularProgressIndicator(value: value, strokeWidth: 6, strokeCap: StrokeCap.round, color: ink, backgroundColor: c.sunk),
               ),
             ),
-            Face(name: me.name, url: me.photoUrl ?? me.googlePhotoUrl, size: 146, radius: 73),
+            Face(name: me.name, url: me.photoUrl, size: 146, radius: 73),
             Positioned(
               right: 8, bottom: 8,
               child: Container(
