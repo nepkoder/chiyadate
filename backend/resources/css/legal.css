@@ -19,7 +19,7 @@ h1, h2 { font-family: 'Baloo 2', Mukta, sans-serif; font-weight: 700; line-heigh
 h1 { font-size: 30px; margin: 0; }
 h2 { font-size: 20px; margin: 28px 0 4px; }
 p { margin: 8px 0; }
-ul { margin: 8px 0; padding-left: 20px; }
+ul, ol { margin: 8px 0; padding-left: 20px; }
 li { margin: 5px 0; }
 li::marker { color: var(--tea); }
 strong { font-weight: 600; }

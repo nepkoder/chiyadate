@@ -178,8 +178,8 @@ Chiya Date को पहिलो संस्करणमा स्वागत
 | Target age | 18 and over only. If the console offers to block minors, turn it on |
 | Content rating | A social or dating app. People can interact: yes. Shares a person's location with others: no. Nudity, violence, gambling, drugs: no |
 | News, health, finance, government app | No |
-| Account deletion | In the app: Profile, Settings, Delete account. A web page is needed too, see part 6 |
-| Child safety standards | A web page is needed, see part 6 |
+| Account deletion | `https://chiya.fantasynepal.online/delete-account`. In the app: Profile, Settings, Delete account |
+| Child safety standards | `https://chiya.fantasynepal.online/child-safety` |
 
 **Data safety**
 
@@ -202,8 +202,7 @@ These answers follow the privacy page. When one changes, change the other too.
 
 ## 6. To do before sending it for review
 
-- [ ] **Child safety page.** Google asks every dating app for a public page with its rules against child sexual abuse and exploitation, and a contact address. The site does not have one yet.
-- [ ] **Account deletion page.** A public page that says how to ask for deletion without the app. The site does not have one yet.
+- [ ] **Deploy the backend**, so that the child safety and account deletion pages are online. Open both links before you send them to Google.
 - [ ] **Google sign-in check on the server.** Today anyone who knows an email address can sign in as that person.
 - [ ] Remove the demo people: `php artisan chiya:clear-demo`. Do this after making the screenshots.
 - [ ] Add the SHA-1 of the app signing key to Firebase.

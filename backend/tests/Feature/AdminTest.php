@@ -200,7 +200,8 @@ class AdminTest extends TestCase
 
     public function test_terms_and_privacy_are_public_and_edited_in_the_admin(): void
     {
-        $this->get('/terms')->assertOk()->assertSee('Terms and conditions')->assertSee('18 or older');
+        $this->get('/terms')->assertOk()->assertSee('Terms and conditions')->assertSee('18 or older')->assertSee('href="/child-safety"', false);
+        $this->get('/privacy?lang=en')->assertSee('href="/child-safety"', false)->assertSee('href="/delete-account"', false)->assertSee('advertising ID');
         $this->get('/privacy?lang=ne&app=1&theme=dark')->assertOk()->assertSee('data-theme="dark"', false)->assertSee('पछिल्लो परिवर्तन');
         $this->get('/anything-else')->assertNotFound();
         $this->put('/admin/legal/terms', ['body_en' => 'x', 'body_ne' => 'x'])->assertRedirect(route('admin.login'));
@@ -209,5 +210,16 @@ class AdminTest extends TestCase
         $this->put('/admin/legal/terms', ['body_en' => "## Be kind\n<script>alert(1)</script>", 'body_ne' => 'शिष्ट बन्नुहोस्'])->assertSessionHasNoErrors();
         $this->get('/terms')->assertSee('<h2>Be kind</h2>', false)->assertDontSee('<script>alert', false);
         $this->get('/terms?lang=ne')->assertSee('शिष्ट बन्नुहोस्');
+    }
+
+    /** Their addresses are in the Play Console: they must keep working without an account. */
+    public function test_google_play_finds_the_child_safety_and_deletion_pages(): void
+    {
+        $this->get('/child-safety?lang=en')->assertOk()->assertSee('child sexual abuse and exploitation (CSAE)')->assertSee('1098')->assertSee(config('chiya.support_email'));
+        $this->get('/delete-account?lang=en')->assertOk()->assertSee('Without the app')->assertSee('<ol>', false)->assertSee(config('chiya.support_email'));
+        $this->get('/child-safety?lang=ne')->assertOk()->assertSee('बाल सुरक्षा मापदण्ड');
+        $this->get('/terms?app=1&lang=en')->assertDontSee('>Child safety standards<', false); // the app itself opens only two pages
+        $this->admin()->get('/admin/legal/terms')->assertOk()->assertDontSee('Child safety standards');
+        $this->get('/admin/legal/child-safety')->assertNotFound();
     }
 }

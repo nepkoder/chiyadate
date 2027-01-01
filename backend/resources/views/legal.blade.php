@@ -1,7 +1,7 @@
 @use('App\Models\LegalPage')
 @php
     $ne = $language === 'ne';
-    $other = $key === 'terms' ? 'privacy' : 'terms';
+    $others = array_diff($inApp ? ['terms', 'privacy'] : array_keys(LegalPage::TITLES), [$key]);
     $keep = array_filter(['theme' => $theme, 'app' => $inApp ? 1 : null]);
 @endphp
 <!doctype html>
@@ -22,7 +22,7 @@
         <h2>{{ $ne ? 'हामीलाई लेख्नुहोस्' : 'Write to us' }}</h2>
         <p><a href="mailto:{{ config('chiya.support_email') }}">{{ config('chiya.support_email') }}</a></p>
         <nav class="links">
-            <a href="{{ route('legal', [$other, 'lang' => $language] + $keep) }}">{{ LegalPage::TITLES[$other][$language] }}</a>
+            @foreach ($others as $other) <a href="{{ route('legal', [$other, 'lang' => $language] + $keep) }}">{{ LegalPage::TITLES[$other][$language] }}</a> @endforeach
             @unless ($inApp) <a href="{{ route('legal', [$key, 'lang' => $ne ? 'en' : 'ne'] + $keep) }}" lang="{{ $ne ? 'en' : 'ne' }}">{{ $ne ? 'English' : 'नेपाली' }}</a> @endunless
         </nav>
     </main>

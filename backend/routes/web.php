@@ -18,10 +18,11 @@ use App\Http\Controllers\Admin\VenueController;
 use App\Http\Controllers\LegalController;
 use App\Http\Middleware\LogActivity;
 use App\Http\Middleware\RedirectInPlace;
+use App\Models\LegalPage;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/admin');
-Route::get('{page}', LegalController::class)->whereIn('page', ['terms', 'privacy'])->name('legal');
+Route::get('{page}', LegalController::class)->whereIn('page', array_keys(LegalPage::TITLES))->name('legal');
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest:admin')->group(function () {
@@ -77,8 +78,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('features', [FeatureController::class, 'index'])->name('features.index');
         Route::put('features/{feature}', [FeatureController::class, 'update'])->name('features.update');
 
-        Route::get('legal/{page}', [AdminLegalController::class, 'edit'])->whereIn('page', ['terms', 'privacy'])->name('legal.edit');
-        Route::put('legal/{page}', [AdminLegalController::class, 'update'])->whereIn('page', ['terms', 'privacy'])->name('legal.update');
+        Route::get('legal/{page}', [AdminLegalController::class, 'edit'])->whereIn('page', LegalPage::EDITED)->name('legal.edit');
+        Route::put('legal/{page}', [AdminLegalController::class, 'update'])->whereIn('page', LegalPage::EDITED)->name('legal.update');
 
         Route::get('lists/{list}', [CatalogueController::class, 'index'])->name('catalogue.index');
         Route::post('lists/{list}', [CatalogueController::class, 'store'])->name('catalogue.store');

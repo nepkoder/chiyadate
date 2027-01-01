@@ -6,13 +6,18 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
-/** The terms and the privacy policy: public web pages that the app opens too. */
+/** Public web pages. The app opens the terms and the privacy policy; Google Play asks for links to the other two. */
 class LegalPage extends Model
 {
     public const TITLES = [
         'terms' => ['en' => 'Terms and conditions', 'ne' => 'नियम र सर्त'],
         'privacy' => ['en' => 'Privacy policy', 'ne' => 'गोपनीयता नीति'],
+        'child-safety' => ['en' => 'Child safety standards', 'ne' => 'बाल सुरक्षा मापदण्ड'],
+        'delete-account' => ['en' => 'Delete your account', 'ne' => 'खाता मेटाउनुहोस्'],
     ];
+
+    /** The admin panel only shows these. The others change with the project, in resources/legal. */
+    public const EDITED = ['terms', 'privacy'];
 
     protected $primaryKey = 'key';
 

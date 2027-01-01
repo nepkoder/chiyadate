@@ -7,7 +7,7 @@ use App\Models\LegalPage;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-/** Public: /terms and /privacy. The app adds lang, theme and app=1 to match its own look. */
+/** Public: /terms, /privacy, /child-safety and /delete-account. The app adds lang, theme and app=1 to match its own look. */
 class LegalController extends Controller
 {
     public function __invoke(Request $request, string $page): View

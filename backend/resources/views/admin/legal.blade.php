@@ -1,6 +1,6 @@
 @use('App\Models\LegalPage')
 <x-admin.layout title="Terms and privacy">
-    <nav class="tabs" aria-label="Page">@foreach (LegalPage::TITLES as $name => $titles)<a href="{{ route('admin.legal.edit', $name) }}" @if ($name === $key) aria-current="page" @endif>{{ $titles['en'] }}</a>@endforeach</nav>
+    <nav class="tabs" aria-label="Page">@foreach (Arr::only(LegalPage::TITLES, LegalPage::EDITED) as $name => $titles)<a href="{{ route('admin.legal.edit', $name) }}" @if ($name === $key) aria-current="page" @endif>{{ $titles['en'] }}</a>@endforeach</nav>
     <div class="grid gap-3 lg:grid-cols-[minmax(0,1fr)_400px]">
         <form class="card grid content-start gap-3 p-3.5" method="post" action="{{ route('admin.legal.update', $key) }}">
             @csrf @method('put')

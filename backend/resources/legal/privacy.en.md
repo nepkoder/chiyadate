@@ -7,6 +7,7 @@ This page explains what Chiya Date knows about you, why, and what you can do abo
 - **When you scan your face:** two live pictures, to see that you are the person on your profile photo. See below.
 - **What you do with others:** invitations and their notes, meetups, private feedback, blocks and reports.
 - **How you use the app:** the screens you open, the actions you take, when, your IP address, and technical details when the app crashes. Never what you type.
+- **Your phone's advertising ID:** Google Analytics can use it to count how the app is used. Chiya Date shows no ads. You can delete or reset this ID in the settings of your phone.
 - **When you write to us:** your feedback, rating or question, your app version, and the name and email address you add for an answer.
 - **When you look around without signing in:** a random number for your phone, the screens and profiles you open, when, and your IP address. If you allow notifications, also the address Google gives your phone for them. If you sign in later, this becomes part of your account.
 
@@ -38,13 +39,19 @@ We do **not** ask for your contacts or messages.
 
 ## Who helps us
 
-We use Google services for sign-in, notifications, usage statistics and crash reports (Firebase). Google handles that information under its own privacy policy. Our team can see the information above when it is needed to run the app or keep people safe. We share details with authorities only when the law requires it.
+We use Google services for sign-in, notifications, usage statistics and crash reports (Firebase). Google handles that information under its own privacy policy. Our team can see the information above when it is needed to run the app or keep people safe. We do not give your information to advertisers.
+
+We share details with authorities only when the law requires it, or to protect a child: we report child sexual abuse and exploitation to the police.
+
+## How we protect it
+
+Information travels between the app and our server over an encrypted connection (HTTPS). Only our team can open the admin panel. No system is perfectly safe, so please tell us at once if something looks wrong with your account.
 
 ## How long we keep it
 
 - Your profile stays until you delete your account.
 - Records of app use are removed after **180 days**, and activity records after **90 days**.
-- When you delete your account, your profile, photos, email address, the notes you wrote and your messages to us are removed. Past invitations and meetups stay without your name. Reports may be kept to protect others.
+- When you delete your account, your profile, photos, email address, the notes you wrote and your messages to us are removed. Past invitations and meetups stay without your name. Reports may be kept to protect others, or when the law requires it.
 
 ## Your choices
 
@@ -52,12 +59,14 @@ We use Google services for sign-in, notifications, usage statistics and crash re
 - **Hide from people who have not signed in:** **Profile → Privacy**
 - **Location:** say no when your phone asks. Write to us if you want a saved location removed
 - **Change** what you added: **Profile → Edit profile**
-- **Delete everything:** **Profile → Settings → Delete account**
+- **Delete everything:** **Profile → Settings → Delete account**. You no longer have the app? See [how to delete your account](/delete-account)
 - Ask us for a copy of your information, or to correct it, at the address below
 
 ## Children
 
-Chiya Date is only for people who are 18 or older. If you believe a child is using it, please report the profile or write to us.
+Chiya Date is only for people who are 18 or older. We do not knowingly collect information about children. When we learn that somebody is under 18, we close the account.
+
+If you believe a child is using the app, please report the profile and choose **Under 18**, or write to us. Our rules against the sexual abuse and exploitation of children, and how we act on them, are in our [child safety standards](/child-safety).
 
 ## Changes
 
