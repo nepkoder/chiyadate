@@ -43,4 +43,4 @@ The app opens without an account. Reading is free; anything that needs an accoun
 | Texts | `assets/i18n/en.json`, `np.json` (the phone's language, or the choice in Settings) |
 | Colours | `lib/core/theme/colors.dart` |
 
-After changing the logo in `assets/brand`: `dart run flutter_launcher_icons` and `dart run flutter_native_splash:create`.
+The Android icon is made by hand in `android/app/src/main/res/mipmap-*`. After changing the logo in `assets/brand`: `dart run flutter_launcher_icons` (iPhone and web) and `dart run flutter_native_splash:create`.
