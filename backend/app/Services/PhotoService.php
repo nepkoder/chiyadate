@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Enums\PhotoProblem;
 use App\Enums\PhotoStatus;
 use App\Enums\Verification;
 use App\Exceptions\ApiException;
@@ -18,6 +17,7 @@ use Illuminate\Support\Str;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\Encoders\JpegEncoder;
 use Intervention\Image\ImageManager;
+use RuntimeException;
 
 class PhotoService
 {
@@ -61,7 +61,7 @@ class PhotoService
         if ($photo?->status === PhotoStatus::Approved && $user->isVerified()) {
             return Verification::Approved;
         }
-        if ($photo?->status !== PhotoStatus::Pending) {
+        if ($photo?->status !== PhotoStatus::Pending || ! $this->disk()->exists($photo->path)) {
             throw new ApiException(__('Please add a profile photo first.'), 422, 'photo_needed');
         }
 
@@ -109,23 +109,6 @@ class PhotoService
         }
     }
 
-    /** Google's picture is never shown to others; it is offered as a profile photo. Nudity is not kept at all. */
-    public function keepGooglePhoto(User $user, string $data): void
-    {
-        $jpeg = $this->encode($data);
-        $check = $this->scanner->photo($jpeg, $user, 'google');
-        $refused = $check->refused() && in_array(PhotoProblem::Nudity, $check->problems, true);
-        $user->update($refused ? ['avatar_url' => null] : ['google_photo_path' => $this->save($jpeg, 'google')]);
-    }
-
-    public function forgetGooglePhoto(User $user): void
-    {
-        if ($user->google_photo_path !== null) {
-            $this->disk()->delete($user->google_photo_path);
-            $user->update(['google_photo_path' => null]);
-        }
-    }
-
     /** @param Collection<int, ProfilePhoto> $photos */
     public function remove(Collection $photos): void
     {
@@ -167,7 +150,10 @@ class PhotoService
     private function save(string $jpeg, string $folder, string $disk = 'public'): string
     {
         $path = $folder.'/'.Str::random(40).'.jpg';
-        Storage::disk($disk)->put($path, $jpeg);
+        // Without this check a full disk or wrong permissions would leave people with a photo that is not there.
+        if (! Storage::disk($disk)->put($path, $jpeg)) {
+            throw new RuntimeException("The photo could not be saved. Is the folder of the \"{$disk}\" disk writable for the web server? ({$path})");
+        }
 
         return $path;
     }

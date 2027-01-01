@@ -2,24 +2,22 @@ This page explains what Chiya Date knows about you, why, and what you can do abo
 
 ## What we collect
 
-- **From Google when you sign in:** your name, email address, account ID and photo. We keep a copy of that photo so you can use it here; others do not see it unless you do. We never see your Google password.
+- **From Google when you sign in:** your name, email address and account ID. We do not use your Google photo. We never see your Google password.
 - **What you add:** photo, birthday, gender, a few lines about you, interests, tea choices, and whom you would like to meet.
 - **When you scan your face:** two live pictures, to see that you are the person on your profile photo. See below.
 - **What you do with others:** invitations and their notes, meetups, private feedback, blocks and reports.
 - **How you use the app:** the screens you open, the actions you take, when, your IP address, and technical details when the app crashes. Never what you type.
 - **Your phone's advertising ID:** Google Analytics can use it to count how the app is used. Chiya Date shows no ads. You can delete or reset this ID in the settings of your phone.
-- **When you write to us:** your feedback, rating or question, your app version, and the name and email address you add for an answer.
+- **When you write to us:** your question, your app version, and the name and email address you add for an answer.
 - **When you look around without signing in:** a random number for your phone, the screens and profiles you open, when, and your IP address. If you allow notifications, also the address Google gives your phone for them. If you sign in later, this becomes part of your account.
 
-- **Your location, if you allow it:** your phone asks when you set up your profile. You can say no, and the app works the same. We save it once and do not follow where you go.
-
-We do **not** ask for your contacts or messages.
+We do **not** ask for your location, contacts or messages. An early test version could save your location once, if you allowed it. Write to us if you want it removed.
 
 ## What other people see
 
 - **They can see:** your name, photo, a few lines about you, interests, favourite chiya and what you are looking for. Your age is shown unless you turn it off.
 - **People who have not signed in** see the same, but only your first name. You can turn this off.
-- **They never see:** your email address, birthday, location, gender setting, private feedback, or whom you blocked or reported.
+- **They never see:** your email address, birthday, gender setting, private feedback, or whom you blocked or reported.
 
 ## Checking photos and faces
 
@@ -57,9 +55,8 @@ Information travels between the app and our server over an encrypted connection 
 
 - **Hide yourself**, stop invitations or hide your age: **Profile → Privacy**
 - **Hide from people who have not signed in:** **Profile → Privacy**
-- **Location:** say no when your phone asks. Write to us if you want a saved location removed
 - **Change** what you added: **Profile → Edit profile**
-- **Delete everything:** **Profile → Settings → Delete account**. You no longer have the app? See [how to delete your account](/delete-account)
+- **Delete everything:** **Profile → Delete account**. You no longer have the app? See [how to delete your account](/delete-account)
 - Ask us for a copy of your information, or to correct it, at the address below
 
 ## Children

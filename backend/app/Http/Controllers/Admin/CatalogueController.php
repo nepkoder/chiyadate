@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\CatalogueItem;
-use App\Models\GuffTopic;
 use App\Models\Interest;
 use App\Models\Tea;
 use App\Services\PhotoService;
@@ -23,23 +22,22 @@ class CatalogueController extends Controller
     /** list => [model, title, has description] */
     public const LISTS = [
         'teas' => [Tea::class, 'Teas', true],
-        'topics' => [GuffTopic::class, 'Guff topics', true],
         'interests' => [Interest::class, 'Interests', false],
     ];
 
     /** list => where people meet it in the app */
     private const SHOWN_IN = [
-        'teas' => 'Shown in Explore, and as the favourite Chiya on profiles', 'topics' => 'Shown in Explore, to help people start talking',
+        'teas' => 'Shown in Explore, and as the favourite Chiya on profiles',
         'interests' => 'People pick these for their profile, and can filter by them',
     ];
 
     /** list => relations worth counting, and their column titles */
     private const USED_BY = [
-        'teas' => ['favouriteOf', 'secondOf', 'triedBy'], 'topics' => [], 'interests' => ['users'],
+        'teas' => ['favouriteOf', 'secondOf', 'triedBy'], 'interests' => ['users'],
     ];
 
     private const USED_LABELS = [
-        'teas' => ['Favourite of', 'Second for', 'Want to try'], 'topics' => [], 'interests' => ['People'],
+        'teas' => ['Favourite of', 'Second for', 'Want to try'], 'interests' => ['People'],
     ];
 
     public function index(Request $request, string $list): View

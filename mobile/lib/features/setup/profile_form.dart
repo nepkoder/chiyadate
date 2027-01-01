@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:dio/dio.dart';
-import 'package:get/get.dart' hide ContextExtensionss, FormData, MultipartFile, Response;
+import 'package:get/get.dart' hide ContextExtensionss;
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,12 +9,12 @@ import '../../app/di.dart';
 import '../../app/routes.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/services/catalogue_store.dart';
-import '../../core/services/location.dart';
 import '../../core/services/session.dart';
 import '../../core/services/tracker.dart';
 import '../../core/theme/colors.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/photo_viewer.dart';
 import '../../core/widgets/sheets.dart';
 import '../../core/widgets/toast.dart';
 import '../../data/models/models.dart';
@@ -33,10 +32,6 @@ class ProfileForm extends GetxController {
   late final gender = Rxn(_me.gender);
   late final interests = <int>{..._me.interestIds}.obs;
   late final preferences = _me.preferences.obs;
-
-  /// Asked when setup opens, saved once there is a profile to save it with.
-  Future<Place?>? _place;
-  void locate() => _place ??= findMe();
 
   bool get birthDateLocked => _session.me.value?.birthDate != null;
 
@@ -67,11 +62,6 @@ class ProfileForm extends GetxController {
       }));
 
   Future<bool> savePreferences() => _save(() => _accounts.savePreferences(preferences.value));
-
-  Future<void> savePlace() async {
-    final place = await _place;
-    if (place != null) await _accounts.saveLocation(place);
-  }
 
   Future<bool> _save(Future<Me> Function() request) async {
     final me = await attempt(request);
@@ -300,16 +290,17 @@ class PurposeTile extends StatelessWidget {
 
 /// Picks, shrinks and uploads the profile photo.
 Future<bool> changePhoto(BuildContext context) async {
-  final google = sl<Session>().user.googlePhotoUrl;
+  final session = sl<Session>(), before = session.picked.value;
+  if (before != null && before.url == null) return false; // one is still being sent
   final choice = await showSheet<String>(context, title: 'setup_photo'.tr, hint: 'setup_photo_hint'.tr, children: [
-    for (final (key, icon) in [('take_photo', LucideIcons.camera), ('choose_photo', LucideIcons.image), if (google != null) ('use_google_photo', LucideIcons.userRound)])
+    for (final (key, icon) in [('take_photo', LucideIcons.camera), ('choose_photo', LucideIcons.image)])
       ListTile(contentPadding: EdgeInsets.zero, leading: Icon(icon, color: context.colors.teaText), title: Text(key.tr), onTap: () => Navigator.pop(context, key)),
   ]);
   if (choice == null) return false;
 
   final Uint8List? bytes;
   try {
-    bytes = choice == 'use_google_photo' ? await _googlePhoto(google!) : await _pick(choice == 'take_photo' ? ImageSource.camera : ImageSource.gallery);
+    bytes = await _pick(choice == 'take_photo' ? ImageSource.camera : ImageSource.gallery);
   } catch (_) {
     Toast.error('photo_failed'.tr);
     return false;
@@ -318,9 +309,13 @@ Future<bool> changePhoto(BuildContext context) async {
 
   final photo = bytes;
   final Me me;
+  session.picked.value = (bytes: photo, url: null);
   try {
     me = await sl<AccountRepository>().uploadPhoto(photo);
+    session.picked.value = (bytes: photo, url: me.photoUrl);
+    session.update(me);
   } on ApiException catch (e) {
+    session.picked.value = before; // not accepted: back to the photo from before
     if (e.code != 'photo_refused' || !context.mounted) {
       Toast.error(e);
       return false;
@@ -329,7 +324,6 @@ Future<bool> changePhoto(BuildContext context) async {
     final again = await ask(context, title: 'photo_refused'.tr, body: e.message, yes: 'photo_other'.tr);
     return again && context.mounted && await changePhoto(context);
   }
-  sl<Session>().update(me);
   sl<Tracker>().event('photo');
   if (me.nextStep == VerifyStep.none) Toast.success((me.photoStatus == 'approved' ? 'photo_approved' : 'photo_sent').tr);
   return true;
@@ -340,12 +334,28 @@ Future<Uint8List?> _pick(ImageSource source) async {
   return file?.readAsBytes();
 }
 
-/// Google links end in a size such as "=s96-c"; ask for a sharper one.
-Future<Uint8List> _googlePhoto(String url) async {
-  final response = await Dio().get<List<int>>(url.replaceFirst(RegExp(r'=s\d+(-c)?$'), '=s720-c'), options: Options(responseType: ResponseType.bytes));
-  return Uint8List.fromList(response.data!);
+/// Your own photo. A new one shows right away, with a turning ring while it is being sent.
+class MyFace extends StatelessWidget {
+  const MyFace(this.me, {super.key, required this.size, this.radius});
+  final Me me;
+  final double size;
+  final double? radius;
+
+  @override
+  Widget build(BuildContext context) => Obx(() {
+        final picked = sl<Session>().picked.value;
+        final sending = picked != null && picked.url == null;
+        return Stack(alignment: Alignment.center, children: [
+          Face(name: me.name, url: me.photoUrl, bytes: sl<Session>().pickedPhoto, size: size, radius: radius),
+          if (sending) ...[
+            Container(width: size, height: size, decoration: BoxDecoration(color: Colors.black38, borderRadius: BorderRadius.circular(radius ?? size * .32))),
+            SizedBox.square(dimension: size * .28, child: const CircularProgressIndicator(strokeWidth: 3, color: Colors.white)),
+          ],
+        ]);
+      });
 }
 
+/// Your photo with its status. A tap shows it on the whole screen, the camera changes it.
 class PhotoPicker extends StatelessWidget {
   const PhotoPicker({super.key, this.size = 104});
   final double size;
@@ -362,24 +372,38 @@ class PhotoPicker extends StatelessWidget {
           Verification.rejected => ('photo_rejected', Tone.bad),
           _ => ('not_verified', Tone.neutral),
         };
+        final hasPhoto = me.photoUrl != null || sl<Session>().pickedPhoto != null;
+        void change() => me.isVerified && me.nextStep == VerifyStep.none ? changePhoto(context) : Get.toNamed<void>(Routes.verify);
         return Column(mainAxisSize: MainAxisSize.min, children: [
-          Semantics(
-            button: true, label: 'setup_photo'.tr,
-            child: InkWell(
-              onTap: () => me.isVerified && me.nextStep == VerifyStep.none ? changePhoto(context) : Get.toNamed<void>(Routes.verify),
-              borderRadius: BorderRadius.circular(size * .32),
-              child: Stack(clipBehavior: Clip.none, children: [
-                Face(name: me.name, url: me.photoUrl, size: size),
-                Positioned(
-                  right: -5, bottom: -5,
-                  child: Container(
-                    padding: const EdgeInsets.all(7),
-                    decoration: BoxDecoration(color: c.tea, shape: BoxShape.circle, border: Border.all(color: c.page, width: 2.5)),
-                    child: const Icon(LucideIcons.camera, size: 16, color: Color(0xFF2A160B)),
+          SizedBox(
+            width: size + 10, height: size + 5, // the camera sticks out a little
+            child: Stack(alignment: Alignment.topCenter, children: [
+              Semantics(
+                button: true, label: (hasPhoto ? 'view_photo' : 'setup_photo').tr,
+                child: InkWell(
+                  onTap: hasPhoto ? () => viewPhoto(context, name: me.name, url: me.photoUrl, bytes: sl<Session>().pickedPhoto) : change,
+                  borderRadius: BorderRadius.circular(size * .32),
+                  child: MyFace(me, size: size),
+                ),
+              ),
+              Positioned(
+                right: 0, bottom: 0,
+                child: Semantics(
+                  button: true, label: 'setup_photo'.tr,
+                  child: GestureDetector(
+                    onTap: change, behavior: HitTestBehavior.opaque,
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 12, top: 12), // easier to hit than it looks
+                      child: Container(
+                        padding: const EdgeInsets.all(7),
+                        decoration: BoxDecoration(color: c.tea, shape: BoxShape.circle, border: Border.all(color: c.page, width: 2.5)),
+                        child: const Icon(LucideIcons.camera, size: 16, color: Color(0xFF2A160B)),
+                      ),
+                    ),
                   ),
                 ),
-              ]),
-            ),
+              ),
+            ]),
           ),
           Padding(padding: const EdgeInsets.only(top: 10), child: StatusPill(note.tr, tone)),
         ]);

@@ -26,8 +26,6 @@
 		<string>$(FLUTTER_BUILD_NUMBER)</string>
 		<key>NSCameraUsageDescription</key>
 		<string>To take your profile photo and to check that it is really you.</string>
-		<key>NSLocationWhenInUseUsageDescription</key>
-		<string>Chiya Date saves your location once when you set up your profile, to keep the app safe.</string>
 		<key>NSMicrophoneUsageDescription</key>
 		<string>Chiya Date does not record sound.</string>
 		<key>NSPhotoLibraryUsageDescription</key>

@@ -27,10 +27,13 @@ class TabHeader extends StatelessWidget {
 
 /// Two or three choices side by side.
 class Segments extends StatelessWidget {
-  const Segments({super.key, required this.labels, required this.selected, required this.onChanged});
+  const Segments({super.key, required this.labels, required this.selected, required this.onChanged, this.position});
   final List<String> labels;
   final int selected;
   final ValueChanged<int> onChanged;
+
+  /// Where the highlight is right now, such as 0.4 on the way from the first to the second. It follows a finger.
+  final double? position;
 
   @override
   Widget build(BuildContext context) {
@@ -40,8 +43,8 @@ class Segments extends StatelessWidget {
       decoration: BoxDecoration(color: c.sunk, borderRadius: BorderRadius.circular(13)),
       child: Stack(children: [
         AnimatedAlign(
-          duration: const Duration(milliseconds: 200), curve: Curves.easeOutCubic,
-          alignment: Alignment(labels.length == 1 ? 0 : selected / (labels.length - 1) * 2 - 1, 0),
+          duration: position == null ? const Duration(milliseconds: 200) : Duration.zero, curve: Curves.easeOutCubic,
+          alignment: Alignment(labels.length == 1 ? 0 : (position ?? selected) / (labels.length - 1) * 2 - 1, 0),
           child: FractionallySizedBox(widthFactor: 1 / labels.length, heightFactor: 1, child: DecoratedBox(decoration: BoxDecoration(color: c.brand, borderRadius: BorderRadius.circular(10)))),
         ),
         Row(children: [
@@ -58,6 +61,66 @@ class Segments extends StatelessWidget {
         ]),
       ]),
     );
+  }
+}
+
+/// Pages next to each other under their [Segments]. Swipe left and right, or tap a name.
+class SwipeTabs extends StatefulWidget {
+  const SwipeTabs({super.key, required this.labels, required this.page});
+  final List<String> labels;
+  final Widget Function(int index) page;
+
+  @override
+  State<SwipeTabs> createState() => _SwipeTabsState();
+}
+
+class _SwipeTabsState extends State<SwipeTabs> {
+  final _pages = PageController();
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+          child: ListenableBuilder(
+            listenable: _pages,
+            builder: (_, _) {
+              final position = (_pages.hasClients && _pages.position.hasContentDimensions ? _pages.page! : 0.0).clamp(0.0, widget.labels.length - 1.0);
+              return Segments(
+                labels: widget.labels, selected: position.round(), position: position,
+                onChanged: (i) => _pages.animateToPage(i, duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic),
+              );
+            },
+          ),
+        ),
+        Expanded(
+          child: PageView.builder(controller: _pages, itemCount: widget.labels.length, itemBuilder: (_, i) => _KeptPage(child: widget.page(i))),
+        ),
+      ]);
+}
+
+/// Stays as it was, and as far scrolled, while another page is shown.
+class _KeptPage extends StatefulWidget {
+  const _KeptPage({required this.child});
+  final Widget child;
+
+  @override
+  State<_KeptPage> createState() => _KeptPageState();
+}
+
+class _KeptPageState extends State<_KeptPage> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }
 

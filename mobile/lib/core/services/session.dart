@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart' hide ContextExtensionss;
 
@@ -32,6 +34,16 @@ class Session {
   static const _tokenKey = 'token';
 
   final me = Rxn<Me>();
+
+  /// The photo just chosen on this phone. It is shown at once; [url] is null while it is being sent.
+  final picked = Rxn<({Uint8List bytes, String? url})>();
+
+  /// The picture of [picked], unless another photo took its place since.
+  Uint8List? get pickedPhoto => switch (picked.value) {
+        (:final bytes, :final url) when url == null || url == me.value?.photoUrl => bytes,
+        _ => null,
+      };
+
   Me get user => me.value!;
 
   /// Signed in with a finished profile. Everybody else looks around as a guest.
@@ -111,6 +123,7 @@ class Session {
     await _google.signOut();
     _telemetry.user(null);
     _tracker.startOver();
+    picked.value = null;
     if (me.value != null) {
       // Back to the tabs, which carry on as a guest. While starting up there are none yet.
       Get.until((route) => route.settings.name == Routes.shell);

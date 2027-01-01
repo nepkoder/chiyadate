@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:get/get.dart' hide ContextExtensionss;
 import 'package:lottie/lottie.dart';
@@ -75,9 +77,12 @@ class LoadingView extends StatelessWidget {
 
 /// A photo, or a calm coloured initial when there is none.
 class Face extends StatelessWidget {
-  const Face({super.key, required this.name, this.url, this.size = 48, this.height, this.radius});
+  const Face({super.key, required this.name, this.url, this.bytes, this.size = 48, this.height, this.radius});
   final String name;
   final String? url;
+
+  /// A picture that is already on this phone, shown instead of [url].
+  final Uint8List? bytes;
   final double size;
   final double? height, radius;
 
@@ -104,7 +109,9 @@ class Face extends StatelessWidget {
       borderRadius: BorderRadius.circular(radius ?? size * .32),
       child: SizedBox(
         width: size, height: height ?? size,
-        child: url == null
+        child: bytes != null
+            ? Image.memory(bytes!, fit: BoxFit.cover, cacheHeight: pixels, gaplessPlayback: true, errorBuilder: (_, _, _) => letter)
+            : url == null
             ? letter
             : CachedNetworkImage(
                 imageUrl: url!, fit: BoxFit.cover, memCacheHeight: pixels, // decode only what is shown

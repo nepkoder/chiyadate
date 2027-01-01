@@ -39,6 +39,15 @@ class ProfilePage extends StatelessWidget {
     Toast.info('store_failed'.tr);
   }
 
+  Future<void> _delete(BuildContext context) async {
+    if (!await ask(context, title: 'delete_ask'.tr, body: 'delete_body'.tr, yes: 'delete_confirm'.tr, no: 'keep_it'.tr, danger: true)) return;
+    final done = await attempt(() async {
+      await sl<Session>().deleteAccount();
+      return true;
+    });
+    if (done == true) Toast.success('account_deleted'.tr);
+  }
+
   @override
   Widget build(BuildContext context) => Obx(() {
         final me = sl<Session>().me.value;
@@ -80,13 +89,13 @@ class ProfilePage extends StatelessWidget {
                 row(LucideIcons.circleQuestionMark, 'help', Routes.help),
               ]),
               RowGroup(children: [
-                row(LucideIcons.messageSquareHeart, 'app_feedback', Routes.feedback, hint: 'app_feedback_row'.tr),
                 if (_store case final link?) MenuRow(LucideIcons.star, 'rate_app'.tr, hint: 'rate_app_row'.tr, onTap: () => _review(link)),
                 row(LucideIcons.mail, 'contact', Routes.contact, hint: 'contact_row'.tr),
               ]),
               RowGroup(children: [
                 MenuRow(LucideIcons.fileText, 'terms'.tr, onTap: Legal.terms.open),
                 MenuRow(LucideIcons.lock, 'privacy_policy'.tr, onTap: Legal.privacy.open),
+                if (me != null) MenuRow(LucideIcons.trash2, 'delete_account'.tr, danger: true, trailing: const SizedBox(), onTap: () => _delete(context)),
               ]),
               if (me != null) RowGroup(children: [
                 MenuRow(LucideIcons.logOut, 'sign_out'.tr, trailing: const SizedBox(), onTap: () async {

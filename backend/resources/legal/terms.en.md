@@ -39,7 +39,7 @@ Your photo and words stay yours. You allow us to show them in the app so that ot
 
 ## Pausing or ending an account
 
-You can delete your account at any time in **Profile → Settings**, or [without the app](/delete-account). Our [privacy policy](/privacy) says what is deleted and what we keep. We may pause or close an account that breaks these terms or puts others at risk.
+You can delete your account at any time in **Profile → Delete account**, or [without the app](/delete-account). Our [privacy policy](/privacy) says what is deleted and what we keep. We may pause or close an account that breaks these terms or puts others at risk.
 
 ## Our responsibility
 

@@ -52,7 +52,7 @@ class UserController extends Controller
         $verification = Verification::tryFrom((string) $request->query('verification'));
 
         return User::query()->withTrashed()
-            ->with(['profile.favouriteTea', 'approvedPhoto', 'latestPhoto', 'purposeRows'])
+            ->with(['profile.favouriteTea', 'photos', 'purposeRows'])
             ->withCount(['sentInvitations as sent_count', 'receivedInvitations as received_count', 'meetups', 'reports', 'deviceTokens'])
             ->when($search !== '', function ($q) use ($search) {
                 $like = '%'.addcslashes($search, '%_\\').'%';
@@ -66,11 +66,11 @@ class UserController extends Controller
     /** The full page, or only the details when the side drawer asks for them. */
     public function show(Request $request, User $user, ActivityLogger $log, JourneyService $journeys): View
     {
-        $user->load(['profile.favouriteTea', 'purposeRows', 'interests', 'latestPhoto', 'approvedPhoto']);
+        $user->load(['profile.favouriteTea', 'purposeRows', 'interests', 'photos', 'approvedPhoto']);
 
         return view($request->header('X-Drawer') ? 'admin.users.details' : 'admin.users.show', [
             'user' => $user,
-            'meetups' => $user->meetups()->with('participants.approvedPhoto')->latest('starts_at')->limit(20)->get(),
+            'meetups' => $user->meetups()->with('participants.photos')->latest('starts_at')->limit(20)->get(),
             'reports' => Report::query()->where('reported_id', $user->id)->with('reporter')->latest('id')->limit(10)->get(),
             'activity' => $log->read($log->today(), ['search' => $user->public_id], perPage: 12)['entries'],
             'sessions' => $journeys->sessions(8, $user),

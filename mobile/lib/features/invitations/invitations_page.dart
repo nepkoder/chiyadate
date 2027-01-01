@@ -18,15 +18,8 @@ import '../../data/repositories/repositories.dart';
 import '../shell/shell_page.dart';
 import 'invitation_actions.dart';
 
-class InvitationsPage extends StatefulWidget {
+class InvitationsPage extends StatelessWidget {
   const InvitationsPage({super.key});
-
-  @override
-  State<InvitationsPage> createState() => _InvitationsPageState();
-}
-
-class _InvitationsPageState extends State<InvitationsPage> {
-  int _box = 0;
 
   static final _sample = Invitation.fromJson({
     'id': 0, 'is_mine': false, 'person': {'id': '', 'name': 'Sample Person'}, 'purpose': 'friendship', 'status': 'pending', 'starts_at': '2030-01-01T10:00:00Z',
@@ -34,24 +27,22 @@ class _InvitationsPageState extends State<InvitationsPage> {
   });
 
   @override
-  Widget build(BuildContext context) => Obx(() => sl<Session>().isMember
-      ? _list(context)
-      : Column(children: [TabHeader('tab_invitations'.tr), Expanded(child: GuestView(title: 'guest_invitations'.tr, body: 'guest_invitations_body'.tr, reason: AskFor.answer))]));
-
-  Widget _list(BuildContext context) {
-    final sent = _box == 1, key = sent ? 'sent' : 'received';
-    return Column(children: [
-      TabHeader('tab_invitations'.tr),
-      Padding(padding: const EdgeInsets.fromLTRB(14, 0, 14, 8), child: Segments(labels: ['received'.tr, 'sent'.tr], selected: _box, onChanged: (i) => setState(() => _box = i))),
-      Expanded(
-        child: PagedList<Invitation>(
-          key: ValueKey(key),
-          controller: Get.put(PagedController<Invitation>((page) => sl<InvitationRepository>().list(sent: sent, page: page), refreshOn: [sl<Pulse>().invitations]), tag: key, permanent: true),
-          wideColumns: 2, builder: InvitationCard.new, sample: InvitationCard(_sample),
-          empty: StateView(anim: Anim.empty, title: 'empty_$key'.tr, body: 'empty_${key}_body'.tr, action: 'go_discover'.tr, onAction: () => ShellController.to.open(0)),
+  Widget build(BuildContext context) => Column(children: [
+        TabHeader('tab_invitations'.tr),
+        Expanded(
+          child: Obx(() => sl<Session>().isMember
+              ? SwipeTabs(labels: ['received'.tr, 'sent'.tr], page: (i) => _box(sent: i == 1))
+              : GuestView(title: 'guest_invitations'.tr, body: 'guest_invitations_body'.tr, reason: AskFor.answer)),
         ),
-      ),
-    ]);
+      ]);
+
+  Widget _box({required bool sent}) {
+    final key = sent ? 'sent' : 'received';
+    return PagedList<Invitation>(
+      controller: Get.put(PagedController<Invitation>((page) => sl<InvitationRepository>().list(sent: sent, page: page), refreshOn: [sl<Pulse>().invitations]), tag: key, permanent: true),
+      wideColumns: 2, builder: InvitationCard.new, sample: InvitationCard(_sample),
+      empty: StateView(anim: Anim.empty, title: 'empty_$key'.tr, body: 'empty_${key}_body'.tr, action: 'go_discover'.tr, onAction: () => ShellController.to.open(0)),
+    );
   }
 }
 

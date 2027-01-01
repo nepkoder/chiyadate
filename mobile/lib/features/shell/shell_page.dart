@@ -20,6 +20,7 @@ import '../explore/explore_page.dart';
 import '../invitations/invitations_page.dart';
 import '../meetups/meetups_page.dart';
 import '../profile/profile_page.dart';
+import 'exit_sheet.dart';
 
 /// The five main tabs and the small counters on them.
 class ShellController extends GetxController with WidgetsBindingObserver {
@@ -132,9 +133,10 @@ class _ShellPageState extends State<ShellPage> {
       final current = _shell.tab.value;
       _opened.add(current);
       return PopScope(
-        canPop: current == 0,
+        canPop: false, // back leads to Discover first, and from there asks before closing the app
         onPopInvokedWithResult: (popped, _) {
-          if (!popped) _shell.open(0);
+          if (popped) return;
+          current == 0 ? askToExit(context) : _shell.open(0);
         },
         child: Scaffold(
           body: SafeArea(

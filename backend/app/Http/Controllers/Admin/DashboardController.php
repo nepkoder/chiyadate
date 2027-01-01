@@ -24,7 +24,7 @@ class DashboardController extends Controller
                 ['photos to review', ProfilePhoto::query()->toReview()->count(), route('admin.photos.index'), 'image'],
                 ['felt unsafe', MeetupFeedback::query()->needsCheck()->count(), route('admin.feedback.index', ['show' => 'unsafe']), 'shield-alert'],
             ],
-            'nextMeetups' => Meetup::query()->where('status', MeetupStatus::Upcoming)->where('starts_at', '>=', now())->with('participants.approvedPhoto')->orderBy('starts_at')->limit(3)->get(),
+            'nextMeetups' => Meetup::query()->where('status', MeetupStatus::Upcoming)->where('starts_at', '>=', now())->with('participants.photos')->orderBy('starts_at')->limit(3)->get(),
         ]);
     }
 

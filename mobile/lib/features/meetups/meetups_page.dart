@@ -16,46 +16,31 @@ import '../../data/models/models.dart';
 import '../../data/repositories/repositories.dart';
 import '../shell/shell_page.dart';
 
-class MeetupsPage extends StatefulWidget {
+class MeetupsPage extends StatelessWidget {
   const MeetupsPage({super.key});
-
-  @override
-  State<MeetupsPage> createState() => _MeetupsPageState();
-}
-
-class _MeetupsPageState extends State<MeetupsPage> {
-  MeetupStatus _status = MeetupStatus.upcoming;
 
   static final _sample = Meetup.fromJson({
     'id': 0, 'people': [{'id': '', 'name': 'Sample Person'}], 'purpose': 'friendship', 'status': 'completed', 'starts_at': '2030-01-01T10:00:00Z', 'venue_name': 'A Chiya Spot',
   });
 
   @override
-  Widget build(BuildContext context) => Obx(() => sl<Session>().isMember
-      ? _list(context)
-      : Column(children: [TabHeader('tab_meetups'.tr), Expanded(child: GuestView(title: 'guest_meetups'.tr, body: 'guest_meetups_body'.tr))]));
-
-  Widget _list(BuildContext context) {
-    final status = _status;
-    return Column(children: [
-      TabHeader('tab_meetups'.tr),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
-        child: Segments(labels: [for (final s in MeetupStatus.values) 'status_${s.name}'.tr], selected: status.index, onChanged: (i) => setState(() => _status = MeetupStatus.values[i])),
-      ),
-      Expanded(
-        child: PagedList<Meetup>(
-          key: ValueKey(status),
-          controller: Get.put(PagedController<Meetup>((page) => sl<MeetupRepository>().list(status, page), refreshOn: [sl<Pulse>().meetups]), tag: status.name, permanent: true),
-          wideColumns: 2, builder: _MeetupCard.new, sample: _MeetupCard(_sample),
-          empty: StateView(
-            anim: Anim.empty, title: 'empty_${status.name}'.tr, body: 'empty_${status.name}_body'.tr,
-            action: status == MeetupStatus.upcoming ? 'go_discover'.tr : null, onAction: () => ShellController.to.open(0),
-          ),
+  Widget build(BuildContext context) => Column(children: [
+        TabHeader('tab_meetups'.tr),
+        Expanded(
+          child: Obx(() => sl<Session>().isMember
+              ? SwipeTabs(labels: [for (final s in MeetupStatus.values) 'status_${s.name}'.tr], page: (i) => _list(MeetupStatus.values[i]))
+              : GuestView(title: 'guest_meetups'.tr, body: 'guest_meetups_body'.tr)),
         ),
-      ),
-    ]);
-  }
+      ]);
+
+  Widget _list(MeetupStatus status) => PagedList<Meetup>(
+        controller: Get.put(PagedController<Meetup>((page) => sl<MeetupRepository>().list(status, page), refreshOn: [sl<Pulse>().meetups]), tag: status.name, permanent: true),
+        wideColumns: 2, builder: _MeetupCard.new, sample: _MeetupCard(_sample),
+        empty: StateView(
+          anim: Anim.empty, title: 'empty_${status.name}'.tr, body: 'empty_${status.name}_body'.tr,
+          action: status == MeetupStatus.upcoming ? 'go_discover'.tr : null, onAction: () => ShellController.to.open(0),
+        ),
+      );
 }
 
 class _MeetupCard extends StatelessWidget {

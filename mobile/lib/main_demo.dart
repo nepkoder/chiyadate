@@ -12,7 +12,7 @@ class _DemoAuth implements GoogleAuth {
   static const _name = String.fromEnvironment('DEMO_NAME', defaultValue: 'Demo Person');
 
   @override
-  Future<GoogleProfile?> signIn() async => (email: _email, name: _name, photoUrl: null, id: 'demo-$_email');
+  Future<GoogleProfile?> signIn() async => (email: _email, name: _name, id: 'demo-$_email');
 
   @override
   Future<void> signOut() async {}

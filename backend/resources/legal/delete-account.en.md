@@ -3,8 +3,8 @@ You can delete your **Chiya Date** account and your information at any time, in 
 ## In the app
 
 1. Open Chiya Date and go to **Profile**
-2. Open **Settings**
-3. Choose **Delete account**, then **Delete for good**
+2. Below **Privacy policy**, choose **Delete account**. In older versions of the app it is under **Settings**
+3. Choose **Delete for good**
 
 Your account is deleted at once. This cannot be undone.
 

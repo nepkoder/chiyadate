@@ -9,10 +9,10 @@ return [
         'setup' => 'Profile setup', 'verify' => 'Verify yourself', 'face_scan' => 'Face scan',
         'discover' => 'Discover', 'invitations' => 'Invitations', 'my_chiya' => 'My Chiya', 'explore' => 'Explore', 'profile' => 'Profile',
         'person' => 'A person', 'create' => 'Create meetup', 'invitation' => 'An invitation', 'meetup' => 'A meetup', 'notifications' => 'Notifications',
-        'spots' => 'Chiya Spots', 'teas' => 'Chiya Menu', 'topics' => 'Guff Topics',
+        'spots' => 'Chiya Spots', 'teas' => 'Chiya Menu',
         'edit_profile' => 'Edit profile', 'preferences' => 'Who to meet', 'personality' => 'Chiya personality',
         'privacy' => 'Privacy', 'safety' => 'Safety', 'settings' => 'Settings', 'help' => 'Help',
-        'feedback' => 'App feedback', 'contact' => 'Contact us',
+        'contact' => 'Contact us',
     ],
 
     'events' => [
@@ -27,7 +27,6 @@ return [
         'photo' => 'Chose a photo',
         'face_scan' => 'Started a face scan',
         'map' => 'Opened a map',
-        'topic' => 'Picked a guff topic',
         'notification' => 'Opened a notification',
         'language' => 'Switched language',
         'theme' => 'Switched theme',

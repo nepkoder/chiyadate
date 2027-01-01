@@ -12,7 +12,7 @@ use Tests\TestCase;
 
 class AccountTest extends TestCase
 {
-    private const GOOGLE = ['email' => 'Asha@Gmail.com', 'name' => 'Asha', 'google_id' => 'g-1', 'photo_url' => 'https://lh3.googleusercontent.com/a/x'];
+    private const GOOGLE = ['email' => 'Asha@Gmail.com', 'name' => 'Asha', 'google_id' => 'g-1'];
 
     public function test_google_details_register_once_and_then_sign_in(): void
     {
@@ -26,10 +26,10 @@ class AccountTest extends TestCase
         $this->withToken($first->json('data.token'))->getJson('/api/v1/me')->assertOk();
     }
 
-    public function test_photo_links_outside_google_are_dropped(): void
+    public function test_the_google_photo_of_older_app_versions_is_ignored(): void
     {
-        $this->postJson('/api/v1/auth/google', ['photo_url' => 'https://evil.example/x.png'] + self::GOOGLE)->assertCreated()
-            ->assertJsonPath('data.user.google_photo_url', null);
+        $this->postJson('/api/v1/auth/google', ['photo_url' => 'https://lh3.googleusercontent.com/a/x'] + self::GOOGLE)->assertCreated()
+            ->assertJsonPath('data.user.photo', null)->assertDontSee('googleusercontent');
     }
 
     public function test_suspended_people_cannot_sign_in(): void

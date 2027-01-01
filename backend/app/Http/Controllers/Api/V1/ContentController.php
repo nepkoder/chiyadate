@@ -8,6 +8,7 @@ use App\Models\Invitation;
 use App\Models\Meetup;
 use App\Models\Venue;
 use App\Services\CatalogueService;
+use App\Services\InvitationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -43,12 +44,13 @@ class ContentController extends ApiController
     }
 
     /** Small counters for the bell and the tabs where somebody waits for an answer. */
-    public function badges(Request $request): JsonResponse
+    public function badges(Request $request, InvitationService $invitations): JsonResponse
     {
         return $this->ok([
             'notifications' => $request->user()->unreadNotifications()->count(),
             'invitations' => Invitation::query()->open()->where('awaiting_user_id', $request->user()->id)->count(),
             'meetups' => Meetup::query()->awaitingAnswerOf($request->user())->count(),
+            'invites' => ['left' => $invitations->leftToday($request->user()), 'per_day' => config('chiya.invitations.per_day')],
         ]);
     }
 }

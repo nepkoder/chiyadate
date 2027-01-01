@@ -20,7 +20,6 @@ class MeResource extends JsonResource
             'id' => $this->public_id,
             'name' => $this->name,
             'email' => $this->email,
-            'google_photo_url' => $this->googlePhotoUrl(),
             'locale' => $this->locale,
             'profile_complete' => $this->hasCompletedProfile(),
             'verification' => ['status' => $this->verification, 'next' => $this->nextStep()],

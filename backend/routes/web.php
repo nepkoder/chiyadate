@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\SessionController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VenueController;
 use App\Http\Controllers\LegalController;
+use App\Http\Controllers\PictureController;
 use App\Http\Middleware\LogActivity;
 use App\Http\Middleware\RedirectInPlace;
 use App\Models\LegalPage;
@@ -23,6 +24,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/admin');
 Route::get('{page}', LegalController::class)->whereIn('page', array_keys(LegalPage::TITLES))->name('legal');
+
+// The web server sends these itself through the public/storage link. This answers when that link is missing or an old copy.
+Route::get('storage/{path}', PictureController::class)->where('path', '[\w/-]+\.(?:jpe?g|png|webp)')->withoutMiddleware('web')->name('picture');
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest:admin')->group(function () {

@@ -21,7 +21,6 @@ class GoogleAuth {
       return (
         email: user.email ?? account.email,
         name: user.displayName ?? account.displayName ?? '',
-        photoUrl: user.photoURL ?? account.photoUrl,
         id: account.id,
       );
     } on GoogleSignInException catch (e) {

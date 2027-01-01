@@ -23,7 +23,6 @@
         'App content',
         ['admin.venues.index', [], 'Chiya Spots', 'map-pin', null],
         ['admin.catalogue.index', ['teas'], 'Chiya Menu', 'leaf', null],
-        ['admin.catalogue.index', ['topics'], 'Guff topics', 'message-circle', null],
         ['admin.features.index', [], 'Explore sections', 'toggle-right', null],
         ['admin.catalogue.index', ['interests'], 'Interests', 'heart', null],
         ['admin.legal.edit', ['terms'], 'Terms and privacy', 'file-text', null],

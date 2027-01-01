@@ -175,8 +175,6 @@ class InvitationService
 
     private function assertCanInvite(User $sender, User $recipient, string $purpose): void
     {
-        $limits = config('chiya.invitations');
-
         if (! $recipient->profile?->allow_invitations || ! $this->discovery->canMeet($sender, $recipient)) {
             throw new ApiException(__('This person is not available for invitations right now.'), 422, 'unavailable');
         }
@@ -197,11 +195,17 @@ class InvitationService
             throw new ApiException(__('You invited them several times without an answer. Please give it a few days.'), 422, 'asked_enough');
         }
 
-        $sentToday = Invitation::query()
-            ->where('sender_id', $sender->id)->where('created_at', '>', now()->subDay())->count();
-        if ($sentToday >= $limits['per_day']) {
-            throw new ApiException(__('You have reached today\'s invitation limit. Try again tomorrow.'), 429, 'daily_limit');
+        if ($this->leftToday($sender) === 0) {
+            throw new ApiException(__('You can send :count invitations a day. Please try again tomorrow.', ['count' => config('chiya.invitations.per_day')]), 429, 'daily_limit');
         }
+    }
+
+    /** How many new invitations this person may still send. Taking one back does not give it back. */
+    public function leftToday(User $sender): int
+    {
+        $sent = Invitation::query()->where('sender_id', $sender->id)->where('created_at', '>', now()->subDay())->count();
+
+        return max(0, config('chiya.invitations.per_day') - $sent);
     }
 
     private function expiry(CarbonImmutable $startsAt): CarbonImmutable

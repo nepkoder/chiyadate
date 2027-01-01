@@ -12,9 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->nullable()->constrained()->cascadeOnDelete(); // empty for guests
             $table->string('guest', 32)->nullable()->index();
-            $table->string('kind', 20);
             $table->string('topic', 30);
-            $table->unsignedTinyInteger('rating')->nullable();
             $table->string('message', 2000)->nullable();
             $table->string('name', 80)->nullable();
             $table->string('email')->nullable();

@@ -56,7 +56,7 @@ class MeetingController extends Controller
     {
         $status = InvitationStatus::tryFrom((string) $request->query('status'));
 
-        return Invitation::query()->with(['sender.approvedPhoto', 'recipient.approvedPhoto', 'venue', 'meetup'])->withCount('proposals')
+        return Invitation::query()->with(['sender.photos', 'recipient.photos', 'venue', 'meetup'])->withCount('proposals')
             ->when($status, fn ($q) => $q->where('status', $status))
             ->tap(fn ($q) => $this->whereInRange($q, 'created_at', $this->dateRange($request)))
             ->latest('id');
@@ -66,7 +66,7 @@ class MeetingController extends Controller
     {
         $status = MeetupStatus::tryFrom((string) $request->query('status'));
 
-        return Meetup::query()->with(['participants.approvedPhoto', 'canceller', 'feedback.user', 'venue'])
+        return Meetup::query()->with(['participants.photos', 'canceller', 'feedback.user', 'venue'])
             ->when($status, fn ($q) => $q->where('status', $status))
             ->tap(fn ($q) => $this->whereInRange($q, 'starts_at', $this->dateRange($request)))
             ->latest('starts_at')->latest('id');

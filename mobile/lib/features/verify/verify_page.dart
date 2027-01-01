@@ -83,10 +83,6 @@ class VerifyButton extends StatelessWidget {
   const VerifyButton({super.key, required this.onDone});
   final VoidCallback onDone;
 
-  Future<void> _photo(BuildContext context) async {
-    if (await changePhoto(context) && sl<Session>().user.nextStep == VerifyStep.face) await _scan();
-  }
-
   /// Nothing is left to do after an approval, so the page closes too.
   Future<void> _scan() async {
     await Get.toNamed<void>(Routes.faceScan);
@@ -96,7 +92,7 @@ class VerifyButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Obx(() => switch (sl<Session>().me.value?.nextStep ?? VerifyStep.none) {
-        VerifyStep.photo => BusyButton(label: 'setup_photo'.tr, icon: LucideIcons.camera, onPressed: () => _photo(context)),
+        VerifyStep.photo => BusyButton(label: 'setup_photo'.tr, icon: LucideIcons.camera, onPressed: () => changePhoto(context)), // it shows above, then the scan is next
         VerifyStep.face => BusyButton(label: 'verify_scan'.tr, icon: LucideIcons.scanFace, onPressed: _scan),
         VerifyStep.none => BusyButton(label: (sl<Session>().isVerified ? 'finish' : 'got_it').tr, onPressed: () async => onDone()),
       });
@@ -125,7 +121,7 @@ class _Portrait extends StatelessWidget {
                 builder: (_, value, _) => CircularProgressIndicator(value: value, strokeWidth: 6, strokeCap: StrokeCap.round, color: ink, backgroundColor: c.sunk),
               ),
             ),
-            Face(name: me.name, url: me.photoUrl, size: 146, radius: 73),
+            MyFace(me, size: 146, radius: 73),
             Positioned(
               right: 8, bottom: 8,
               child: Container(

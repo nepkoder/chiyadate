@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Exceptions\ApiException;
-use App\Jobs\KeepGooglePhoto;
 use App\Models\User;
 
 /**
@@ -15,10 +14,10 @@ use App\Models\User;
  */
 class GoogleSignInService
 {
-    public function __construct(private readonly AppTracker $tracker, private readonly PhotoService $photos) {}
+    public function __construct(private readonly AppTracker $tracker) {}
 
     /**
-     * @param  array{email: string, name: string, google_id?: ?string, photo_url?: ?string}  $google
+     * @param  array{email: string, name: string, google_id?: ?string}  $google
      * @return array{user: User, token: string, is_new: bool}
      */
     public function handle(array $google, string $locale, string $device): array
@@ -32,35 +31,18 @@ class GoogleSignInService
             throw new ApiException(__('Your account is paused. Please contact support.'), 403, 'account_suspended');
         }
 
-        $picture = $this->googleImage($google['photo_url'] ?? null) ?? $user->avatar_url;
-        if ($picture !== $user->avatar_url) {
-            $this->photos->forgetGooglePhoto($user); // they changed it at Google
-        }
-
         // The name is only taken from Google once; people can edit it afterwards.
         $user->fill([
             'google_id' => $google['google_id'] ?? $user->google_id,
-            'avatar_url' => $picture,
             'locale' => $locale,
             'last_active_at' => now(),
         ])->save();
         $this->tracker->visit($user);
-        if ($picture !== null && $user->google_photo_path === null) {
-            KeepGooglePhoto::dispatchAfterResponse($user);
-        }
 
         return [
             'user' => $user,
             'token' => $user->createToken($device)->plainTextToken,
             'is_new' => $user->wasRecentlyCreated,
         ];
-    }
-
-    /** Only keep links that point to Google's own image host. */
-    private function googleImage(?string $url): ?string
-    {
-        $parts = $url ? parse_url($url) : null;
-
-        return ($parts['scheme'] ?? null) === 'https' && str_ends_with($parts['host'] ?? '', '.googleusercontent.com') ? $url : null;
     }
 }

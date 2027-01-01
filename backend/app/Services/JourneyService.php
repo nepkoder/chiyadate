@@ -71,7 +71,7 @@ class JourneyService
             ->selectRaw('session, min(user_id) as user_id, min(guest) as guest, min(happened_at) as started, max(happened_at) as ended')
             ->groupBy('session')->orderByDesc('started')->limit($limit)->get();
         $events = DB::table('app_events')->whereIn('session', $sessions->pluck('session'))->orderBy('happened_at')->orderBy('id')->limit(2000)->get()->groupBy('session');
-        $people = $user ? collect([$user->id => $user]) : User::query()->withTrashed()->with('approvedPhoto')->findMany($sessions->pluck('user_id')->filter())->keyBy('id');
+        $people = $user ? collect([$user->id => $user]) : User::query()->withTrashed()->with('photos')->findMany($sessions->pluck('user_id')->filter())->keyBy('id');
 
         return $sessions->map(fn ($s) => [
             'user' => $s->user_id === null ? null : $people[$s->user_id], // null for a guest who never signed in

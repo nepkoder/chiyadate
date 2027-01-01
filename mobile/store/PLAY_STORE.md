@@ -43,7 +43,6 @@ Does the time not suit you? Suggest another one. The plan only changes when you 
 MADE FOR REAL MEETINGS
 • Chiya Spots: tea shops and cafes to meet at
 • Chiya Menu: milk, masala, ginger, elaichi and more. Find your cup
-• Guff Topics: easy questions for when you do not know how to begin
 • Reminders before your meetup
 • The whole app in English and Nepali
 
@@ -59,7 +58,7 @@ We do not check anyone's background. Please meet in public, tell a friend where 
 
 YOU DECIDE WHAT PEOPLE SEE
 • Hide your age, or hide your whole profile
-• Your birthday, email address and location are never shown to others
+• Your birthday and email address are never shown to others
 • Decline any invitation without giving a reason
 • Delete your account in the app whenever you like
 
@@ -114,7 +113,7 @@ Chiya Date ले तपाईंलाई नेपालमा नयाँ �
 
 हामी कसैको पृष्ठभूमि जाँच गर्दैनौँ। सार्वजनिक ठाउँमा भेट्नुहोस्, साथीलाई भन्नुहोस्, र असहज लागे तुरुन्तै निस्कनुहोस्।
 
-उमेर वा पूरै प्रोफाइल लुकाउन सकिन्छ। जन्ममिति, इमेल र स्थान अरूलाई कहिल्यै देखाइँदैन। खाता एपबाटै मेटाउन सकिन्छ।
+उमेर वा पूरै प्रोफाइल लुकाउन सकिन्छ। जन्ममिति र इमेल अरूलाई कहिल्यै देखाइँदैन। खाता एपबाटै मेटाउन सकिन्छ।
 
 Chiya Date १८ वर्ष वा माथिका लागि मात्र हो।
 ```
@@ -127,7 +126,7 @@ Chiya Date १८ वर्ष वा माथिका लागि मात�
 | Feature graphic | 1024 × 500 PNG | `feature-graphic-1024x500.png` |
 | Phone screenshots | 2 to 8, 1080 × 1920 or larger | still to be made |
 
-Good screenshots, in this order: Discover, a person, sending an invitation, a planned meetup, Chiya Spots, Guff Topics, Safety. Use the demo people, never real members.
+Good screenshots, in this order: Discover, a person, sending an invitation, a planned meetup, Chiya Spots, Safety. Use the demo people, never real members.
 
 ## 4. Store settings
 
@@ -178,7 +177,7 @@ Chiya Date को पहिलो संस्करणमा स्वागत
 | Target age | 18 and over only. If the console offers to block minors, turn it on |
 | Content rating | A social or dating app. People can interact: yes. Shares a person's location with others: no. Nudity, violence, gambling, drugs: no |
 | News, health, finance, government app | No |
-| Account deletion | `https://chiya.fantasynepal.online/delete-account`. In the app: Profile, Settings, Delete account |
+| Account deletion | `https://chiya.fantasynepal.online/delete-account`. In the app: Profile, Delete account |
 | Child safety standards | `https://chiya.fantasynepal.online/child-safety` |
 
 **Data safety**
@@ -191,7 +190,6 @@ Chiya Date को पहिलो संस्करणमा स्वागत
 | Name, email address, user ID | Account, app features |
 | Other personal details: birthday, gender, about you, interests | App features |
 | Sexual orientation: whom somebody wants to meet can reveal it, so declare it to be safe | App features |
-| Approximate and precise location (optional) | App features |
 | Photos: profile photo and face scan pictures | App features, safety |
 | Other content people write: invitation notes, feedback, reports | App features, safety |
 | App interactions | Analytics, app features |

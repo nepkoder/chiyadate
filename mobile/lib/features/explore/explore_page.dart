@@ -14,8 +14,8 @@ import '../../data/models/models.dart';
 class ExplorePage extends StatelessWidget {
   const ExplorePage({super.key});
 
-  static const _pages = {'chiya_spots': Routes.spots, 'chiya_menu': Routes.teas, 'guff_topics': Routes.topics};
-  static const _icons = {'chiya_spots': LucideIcons.mapPin, 'chiya_menu': LucideIcons.leaf, 'guff_topics': LucideIcons.messageCircle, 'group_chiya': LucideIcons.users};
+  static const _pages = {'chiya_spots': Routes.spots, 'chiya_menu': Routes.teas};
+  static const _icons = {'chiya_spots': LucideIcons.mapPin, 'chiya_menu': LucideIcons.leaf, 'group_chiya': LucideIcons.users};
 
   @override
   Widget build(BuildContext context) => Column(children: [

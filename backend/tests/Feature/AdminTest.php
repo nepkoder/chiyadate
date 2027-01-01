@@ -50,10 +50,11 @@ class AdminTest extends TestCase
 
         $this->admin();
         foreach (['', '/users', '/users?status=deleted', "/users/{$a->public_id}", "/users/{$b->public_id}", '/photos', '/reports', '/invitations', '/meetups',
-            '/push', '/activity', '/venues', '/venues?edit=1', '/reports?status=dismissed', '/features', '/lists/teas', '/lists/topics', '/lists/interests?edit=1'] as $page) {
+            '/push', '/activity', '/venues', '/venues?edit=1', '/reports?status=dismissed', '/features', '/lists/teas', '/lists/interests?edit=1'] as $page) {
             $this->get('/admin'.$page)->assertOk()->assertDontSee('<script>x</script>', false);
         }
         $this->get('/admin/lists/nope')->assertNotFound();
+        $this->get('/admin/lists/topics')->assertNotFound();
         $this->get('/admin/activity?date=../../.env')->assertNotFound();
     }
 
@@ -131,12 +132,12 @@ class AdminTest extends TestCase
     public function test_admin_lists_and_features_change_what_the_app_gets(): void
     {
         $this->seed(CatalogueSeeder::class);
-        $this->getJson('/api/v1/catalogue')->assertOk()->assertJsonCount(3, 'data.features')->assertJsonCount(10, 'data.teas');
+        $this->getJson('/api/v1/catalogue')->assertOk()->assertJsonCount(2, 'data.features')->assertJsonCount(10, 'data.teas')->assertJsonMissingPath('data.topics');
         $this->admin()->post('/admin/lists/teas', ['name' => 'Tulsi Chiya', 'name_ne' => 'तुलसी चिया', 'sort_order' => 11, 'is_active' => 1])->assertSessionHasNoErrors();
         $group = Feature::firstWhere('key', 'group_chiya');
         $this->put("/admin/features/{$group->id}", ['status' => 'live'])->assertSessionHasErrors('status');
         $this->put("/admin/features/{$group->id}", ['status' => 'soon'])->assertSessionHasNoErrors();
-        $this->getJson('/api/v1/catalogue')->assertJsonCount(4, 'data.features')->assertJsonCount(11, 'data.teas');
+        $this->getJson('/api/v1/catalogue')->assertJsonCount(3, 'data.features')->assertJsonCount(11, 'data.teas');
     }
 
     public function test_demo_data_can_be_removed_without_touching_anything_else(): void

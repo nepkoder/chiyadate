@@ -38,7 +38,6 @@ class AccountService
     {
         $this->closeEverythingOpen($user);
         $this->photos->remove($user->photos()->get());
-        $this->photos->forgetGooglePhoto($user);
 
         DB::transaction(function () use ($user) {
             $user->tokens()->delete();
@@ -56,7 +55,6 @@ class AccountService
                 'name' => 'Deleted user',
                 'email' => "deleted-{$user->public_id}@deleted.invalid",
                 'google_id' => null,
-                'avatar_url' => null,
                 'status' => UserStatus::Deleted,
                 'verification' => Verification::None,
             ])->save();

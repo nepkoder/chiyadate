@@ -15,7 +15,7 @@ return [
     'min_age' => 18,
 
     'invitations' => [
-        'per_day' => 10,            // new invitations one person may send in 24 hours
+        'per_day' => 5,             // new invitations one person may send in 24 hours, withdrawn ones included
         'decline_pause_days' => 7,  // wait after a decline before inviting the same person
         'max_unanswered' => 2,      // to one person, withdrawn or expired, within the days below
         'unanswered_pause_days' => 7,

@@ -191,7 +191,6 @@ class Me {
       : id = j['id'] as String,
         name = j['name'] as String,
         email = j['email'] as String,
-        googlePhotoUrl = j['google_photo_url'] as String?,
         isComplete = j['profile_complete'] as bool,
         verification = Verification.values.asNameMap()[(j['verification'] as Json?)?['status']] ?? Verification.none,
         nextStep = VerifyStep.values.asNameMap()[(j['verification'] as Json?)?['next']] ?? VerifyStep.none,
@@ -207,7 +206,7 @@ class Me {
         teas = TeaChoices.fromJson(j['teas'] as Json);
 
   final String id, name, email;
-  final String? googlePhotoUrl, photoUrl, photoStatus, bio;
+  final String? photoUrl, photoStatus, bio;
   final bool isComplete;
   final Verification verification;
   final VerifyStep nextStep;
@@ -303,14 +302,13 @@ class Catalogue {
   Catalogue.fromJson(Json j)
       : interests = _items(j['interests']),
         teas = _items(j['teas']),
-        topics = _items(j['topics']),
         features = _list(j['features'], (f) => (key: f['key'] as String, isOpen: f['status'] == 'live', photoUrl: f['photo_url'] as String?)),
         supportEmail = j['support_email'] as String? ?? '',
         _stores = j['stores'] as Json? ?? const {};
 
   static List<CatalogueItem> _items(Object? value) => _list(value, (i) => CatalogueItem.fromJson(i as Json));
 
-  final List<CatalogueItem> interests, teas, topics;
+  final List<CatalogueItem> interests, teas;
   final List<Feature> features;
   final String supportEmail;
   final Json _stores;

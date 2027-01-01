@@ -115,26 +115,47 @@ class PhotoCheckTest extends TestCase
         $this->assertModelMissing($old);
     }
 
-    public function test_the_google_picture_is_checked_and_kept_for_the_person_alone(): void
+    public function test_a_photo_opens_without_the_storage_link(): void
     {
-        $google = ['email' => 'new@gmail.com', 'name' => 'New', 'photo_url' => 'https://lh3.googleusercontent.com/a/x=s96-c'];
-        $this->service(scan: ['refuse', 'no_face']);
-        $this->postJson('/api/v1/auth/google', $google)->assertCreated();
-        $user = User::query()->where('email', 'new@gmail.com')->sole();
-        Http::assertSent(fn ($r) => $r->url() === 'https://lh3.googleusercontent.com/a/x=s720-c');
-        Storage::disk('public')->assertExists($user->google_photo_path);
-        $this->as($user)->getJson('/api/v1/me')->assertJsonPath('data.google_photo_url', url('storage/'.$user->google_photo_path));
-        $this->as($user)->deleteJson('/api/v1/me')->assertOk();
-        Storage::disk('public')->assertMissing($user->google_photo_path);
+        $this->service(scan: ['ok']);
+        $url = $this->upload()->assertOk()->json('data.photo.url');
+        $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+
+        $this->get('/storage/profiles/nobody.jpg')->assertNotFound();
+        Storage::disk('local')->put('selfies/a.jpg', 'x');
+        $this->get('/storage/selfies/a.jpg')->assertNotFound(); // live pictures stay private
+        $this->get('/storage/../private/selfies/a.jpg')->assertNotFound();
     }
 
-    public function test_a_google_picture_with_nudity_is_not_kept(): void
+    public function test_a_photo_that_cannot_be_saved_is_an_error_and_not_an_empty_profile(): void
     {
-        $this->service(scan: ['refuse', 'nudity']);
-        $this->postJson('/api/v1/auth/google', ['email' => 'new@gmail.com', 'name' => 'New', 'photo_url' => 'https://lh3.googleusercontent.com/a/x'])->assertCreated();
-        $user = User::query()->where('email', 'new@gmail.com')->sole();
-        $this->assertNull($user->google_photo_path);
-        $this->assertNull($user->avatar_url);
+        $this->service(scan: ['ok']);
+        $disk = Storage::disk('public');
+        Storage::shouldReceive('disk')->with('public')->andReturn(tap(\Mockery::mock($disk), fn ($m) => $m->shouldReceive('put')->andReturnFalse()));
+        $this->upload()->assertServerError();
+        $this->assertSame(0, ProfilePhoto::count());
+    }
+
+    public function test_the_face_scan_needs_the_file_of_the_photo(): void
+    {
+        $this->service(scan: ['ok'], faces: ['ok']);
+        $this->upload();
+        Storage::disk('public')->delete(ProfilePhoto::sole()->path);
+        $this->scanFace()->assertUnprocessable()->assertJsonPath('code', 'photo_needed');
+    }
+
+    public function test_admins_see_the_photo_the_person_chose(): void
+    {
+        $this->service(scan: ['ok']);
+        $this->upload();
+        $first = ProfilePhoto::sole();
+        $this->admin()->get('/admin/users')->assertOk()->assertSee($first->url()); // also before it is approved
+        $this->get("/admin/users/{$this->asha->public_id}")->assertOk()->assertSee($first->url());
+
+        // With an approved photo, a newer one that still waits does not replace it.
+        $first->update(['status' => 'approved']);
+        $new = ProfilePhoto::create(['user_id' => $this->asha->id, 'path' => 'profiles/new.jpg']);
+        $this->get('/admin/users')->assertSee($first->url())->assertDontSee($new->url());
     }
 
     public function test_the_admin_sees_the_numbers_of_the_service(): void
@@ -143,12 +164,12 @@ class PhotoCheckTest extends TestCase
         Http::fake([
             '*/v1/status*' => Http::response(['status' => 'ok', 'version' => '1.0.0', 'uptime_seconds' => 7200, 'days' => [$day], 'total' => ['scans' => 8, 'failed' => 0, 'denied' => 0] + $day,
                 'faces' => ['ok' => 4, 'review' => 1, 'refuse' => 0], 'average_ms' => 41, 'reasons' => ['nudity' => 2], 'sources' => []]),
-            '*/v1/logs*' => Http::response(['lines' => [['at' => '2026-01-01T10:20:30.000+05:45', 'event' => 'scan', 'source' => 'google', 'ref' => $this->asha->public_id, 'verdict' => 'refuse', 'reasons' => ['nudity'], 'ms' => 39]]]),
+            '*/v1/logs*' => Http::response(['lines' => [['at' => '2026-01-01T10:20:30.000+05:45', 'event' => 'scan', 'source' => 'profile', 'ref' => $this->asha->public_id, 'verdict' => 'refuse', 'reasons' => ['nudity'], 'ms' => 39]]]),
         ]);
         $this->admin()->get('/admin/photos')->assertOk()->assertSee('data-panel="'.route('admin.photos.safety').'"', false);
         $this->get('/admin/photos/check')->assertRedirect('/admin/photos');
         $this->get('/admin/photos/check', ['X-Panel' => '1'])->assertOk()
-            ->assertSee('The service is healthy')->assertSee('41 ms')->assertSee('10:20:30')->assertSee('Asha')->assertSee('Google picture');
+            ->assertSee('The service is healthy')->assertSee('41 ms')->assertSee('10:20:30')->assertSee('Asha')->assertSee('Profile photo');
     }
 
     /** @param array<int, string> $scan verdict, then reasons */
@@ -157,8 +178,7 @@ class PhotoCheckTest extends TestCase
         $answer = fn (array $a) => Http::response(['verdict' => array_shift($a), 'reasons' => $a, 'scores' => ['same' => 0.4], 'ms' => 40]);
         Http::swap(new Factory);
         Http::preventStrayRequests();
-        Http::fake(['*/v1/scan' => $answer($scan), '*/v1/faces' => $answer($faces), '*/v1/same' => Http::response(['same' => $same]),
-            '*googleusercontent.com/*' => Http::response(UploadedFile::fake()->image('g.jpg', 720, 720)->getContent())]);
+        Http::fake(['*/v1/scan' => $answer($scan), '*/v1/faces' => $answer($faces), '*/v1/same' => Http::response(['same' => $same])]);
     }
 
     private function upload(): TestResponse

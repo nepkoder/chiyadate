@@ -88,7 +88,7 @@ void main() {
     expect(names(), ['map']);
 
     server.status = 422;
-    tracker.event('topic');
+    tracker.event('filter');
     await tracker.send();
     server
       ..status = 200

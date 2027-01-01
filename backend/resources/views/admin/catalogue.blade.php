@@ -2,7 +2,7 @@
     <x-slot:actions><span class="text-soft">{{ $shownIn }}</span></x-slot:actions>
     <div class="grid gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
         <section class="card overflow-x-auto"><table>
-            <thead><tr><th>ID</th><th>Name</th><th>Nepali</th>@if ($described)<th>{{ $list === 'topics' ? 'Opening question' : 'Description' }}</th><th>In Nepali</th>@endif
+            <thead><tr><th>ID</th><th>Name</th><th>Nepali</th>@if ($described)<th>Description</th><th>In Nepali</th>@endif
                 @foreach ($counts as $label)<th class="text-right!">{{ $label }}</th>@endforeach<th class="text-right!">Order</th><th>Status</th><th>Updated</th><th></th></tr></thead>
             <tbody>@foreach ($items as $item)<tr @class(['bg-sunk' => $editing?->is($item)])>
                 <td class="text-soft tabular-nums">#{{ $item->id }}</td><td class="font-semibold whitespace-nowrap">@if ($list === 'teas')<span class="who">@if ($item->photoUrl())<img src="{{ $item->photoUrl() }}" alt="" loading="lazy" class="h-10 w-14 rounded-lg object-cover">@else<span class="grid h-10 w-14 place-items-center rounded-lg bg-sunk text-tea"><x-lucide-coffee class="i" /></span>@endif {{ $item->name }}</span>@else{{ $item->name }}@endif</td><td lang="ne" class="whitespace-nowrap">{{ $item->name_ne ?? '–' }}</td>
@@ -21,8 +21,8 @@
             <x-admin.field name="name" label="Name" :value="$editing?->name" required maxlength="60" />
             <x-admin.field name="name_ne" label="Name in Nepali" :value="$editing?->name_ne" maxlength="60" lang="ne" />
             @if ($described)
-                <x-admin.field name="description" :label="$list === 'topics' ? 'Opening question' : 'Description'" :value="$editing?->description" maxlength="160" />
-                <x-admin.field name="description_ne" :label="$list === 'topics' ? 'Opening question in Nepali' : 'Description in Nepali'" :value="$editing?->description_ne" maxlength="160" lang="ne" />
+                <x-admin.field name="description" label="Description" :value="$editing?->description" maxlength="160" />
+                <x-admin.field name="description_ne" label="Description in Nepali" :value="$editing?->description_ne" maxlength="160" lang="ne" />
             @endif
             @if ($list === 'teas') <x-admin.photo-upload name="photo" label="Photo" :current="$editing?->photoUrl()" /> @endif
             <x-admin.field name="sort_order" label="Order" hint="small numbers come first" type="number" min="0" max="999" :value="$editing?->sort_order ?? $items->count()" required />

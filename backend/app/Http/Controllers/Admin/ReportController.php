@@ -20,7 +20,7 @@ class ReportController extends Controller
         return view('admin.reports', [
             'status' => $status,
             'reports' => Report::query()->where('status', $status)
-                ->with(['reporter.approvedPhoto', 'reported' => fn ($q) => $q->with('approvedPhoto')->withCount('reports'), 'handler'])
+                ->with(['reporter.photos', 'reported' => fn ($q) => $q->with('photos')->withCount('reports'), 'handler'])
                 ->latest('id')->paginate(20)->withQueryString(),
         ]);
     }

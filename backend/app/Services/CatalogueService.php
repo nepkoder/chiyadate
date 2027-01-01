@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Enums\FeatureStatus;
 use App\Models\Feature;
-use App\Models\GuffTopic;
 use App\Models\Interest;
 use App\Models\Tea;
 use Illuminate\Support\Facades\Cache;
@@ -12,14 +11,13 @@ use Illuminate\Support\Facades\Cache;
 /** Everything the app needs to draw its forms, in one cached response. */
 class CatalogueService
 {
-    private const KEY = 'catalogue.v3';
+    private const KEY = 'catalogue.v4';
 
     public function all(): array
     {
         $lists = Cache::rememberForever(self::KEY, fn () => [
             'interests' => $this->items(Interest::class),
             'teas' => $this->items(Tea::class),
-            'topics' => $this->items(GuffTopic::class),
             'features' => Feature::query()
                 ->whereNot('status', FeatureStatus::Hidden)
                 ->orderBy('sort_order')
@@ -37,7 +35,7 @@ class CatalogueService
         }
 
         foreach ($lists['features'] as &$feature) {
-            $feature['photo_url'] = asset('images/features/'.str_replace(['chiya_', 'guff_', '_chiya'], '', $feature['key']).'.jpg');
+            $feature['photo_url'] = asset('images/features/'.str_replace(['chiya_', '_chiya'], '', $feature['key']).'.jpg');
         }
 
         return $lists;
@@ -51,7 +49,7 @@ class CatalogueService
     private function items(string $model): array
     {
         return $model::query()->active()->get()->map(fn ($item) => array_filter(
-            $item->only(['id', 'name', 'name_ne', ...(in_array($model, [Tea::class, GuffTopic::class], true) ? ['description', 'description_ne'] : []), ...($model === Tea::class ? ['photo_path'] : [])]),
+            $item->only(['id', 'name', 'name_ne', ...($model === Tea::class ? ['description', 'description_ne', 'photo_path'] : [])]),
             fn ($value) => $value !== null,
         ))->all();
     }

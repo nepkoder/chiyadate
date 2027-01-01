@@ -17,7 +17,6 @@ class AuthController extends ApiController
             'email' => ['required', 'email', 'max:255'],
             'name' => ['required', 'string', 'max:60'],
             'google_id' => ['nullable', 'string', 'max:128'],
-            'photo_url' => ['nullable', 'url:https', 'max:512'],
             'device' => ['nullable', 'string', 'max:60'],
         ]);
 

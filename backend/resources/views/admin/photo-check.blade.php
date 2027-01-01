@@ -34,7 +34,7 @@
             @forelse ($lines as $line)
                 @php
                     $user = $users[$line['ref'] ?? ''] ?? null;
-                    $what = ['scan' => ($line['source'] ?? '') === 'google' ? 'Google picture' : 'Profile photo', 'faces' => 'Face scan', 'same' => 'New photo compared', 'failed' => 'Could not be checked', 'denied' => 'Wrong key', 'started' => 'Service started', 'stopped' => 'Service stopped'][$line['event']] ?? $line['event'];
+                    $what = ['scan' => 'Profile photo', 'faces' => 'Face scan', 'same' => 'New photo compared', 'failed' => 'Could not be checked', 'denied' => 'Wrong key', 'started' => 'Service started', 'stopped' => 'Service stopped'][$line['event']] ?? $line['event'];
                     [$tone, $result] = ['ok' => ['good', 'Fine'], 'review' => ['warn', 'For admin'], 'refuse' => ['bad', 'Refused']][$line['verdict'] ?? ''] ?? (in_array($line['event'], ['failed', 'denied']) ? ['bad', 'Problem'] : ['', 'Noted']);
                     $why = collect($line['reasons'] ?? [])->map(fn ($r) => PhotoProblem::tryFrom($r)?->label() ?? $r)->join(', ') ?: ($line['problem'] ?? '');
                 @endphp

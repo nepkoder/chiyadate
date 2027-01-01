@@ -20,9 +20,9 @@ class PhotoScanner
     }
 
     /** Can this picture be a profile photo? */
-    public function photo(string $jpeg, User $user, string $source = 'profile'): PhotoCheck
+    public function photo(string $jpeg, User $user): PhotoCheck
     {
-        return $this->check('scan', ['photo' => $jpeg], ['source' => $source, 'ref' => $user->public_id]);
+        return $this->check('scan', ['photo' => $jpeg], ['source' => 'profile', 'ref' => $user->public_id]);
     }
 
     /** Is the live person, first looking straight and then turned, the one on the photo? */

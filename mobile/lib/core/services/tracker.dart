@@ -24,9 +24,9 @@ class Tracker extends NavigatorObserver with WidgetsBindingObserver {
   /// Route name to screen name. Tabs report themselves.
   static const _screens = {
     '/sign-in': 'sign_in', '/setup': 'setup', '/verify': 'verify', '/face-scan': 'face_scan', '/person': 'person', '/invite': 'create', '/invitation': 'invitation', '/meetup': 'meetup', '/notifications': 'notifications',
-    '/spots': 'spots', '/teas': 'teas', '/topics': 'topics', '/profile/edit': 'edit_profile', '/profile/preferences': 'preferences',
+    '/spots': 'spots', '/teas': 'teas', '/profile/edit': 'edit_profile', '/profile/preferences': 'preferences',
     '/profile/personality': 'personality', '/profile/privacy': 'privacy', '/profile/safety': 'safety', '/profile/settings': 'settings', '/profile/help': 'help',
-    '/profile/feedback': 'feedback', '/profile/contact': 'contact',
+    '/profile/contact': 'contact',
   };
 
   final _waiting = <Json>[];

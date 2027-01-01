@@ -30,7 +30,7 @@ class User extends Authenticatable implements HasLocalePreference
     public ?array $blockedBy = null;
 
     protected $fillable = [
-        'name', 'email', 'google_id', 'avatar_url', 'google_photo_path', 'locale', 'status', 'suspended_reason', 'last_active_at', 'terms_accepted_at',
+        'name', 'email', 'google_id', 'locale', 'status', 'suspended_reason', 'last_active_at', 'terms_accepted_at',
     ];
 
     protected $hidden = ['google_id', 'email'];
@@ -162,10 +162,12 @@ class User extends Authenticatable implements HasLocalePreference
         return $this->verification === Verification::Approved;
     }
 
-    /** Our own copy when there is one. Only for the person and for admins. */
-    public function googlePhotoUrl(): ?string
+    /** The photo admins see: the one in the app, or the newest one this person chose. Load "photos" first. */
+    public function chosenPhoto(): ?ProfilePhoto
     {
-        return $this->google_photo_path ? url('storage/'.$this->google_photo_path) : $this->avatar_url;
+        $newestFirst = $this->photos->sortByDesc('id');
+
+        return $newestFirst->firstWhere('status', PhotoStatus::Approved) ?? $newestFirst->first();
     }
 
     /**

@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Admin;
 use App\Models\Feature;
-use App\Models\GuffTopic;
 use App\Models\Interest;
 use App\Models\Tea;
 use Illuminate\Database\Seeder;
@@ -35,21 +34,10 @@ class CatalogueSeeder extends Seeder
             ['Other', 'अन्य', 'Something of your own.', 'तपाईंको आफ्नै रोजाइ।'],
         ]);
         $this->teaPhotos();
-        $this->fill(GuffTopic::class, [
-            ['Technology', 'प्रविधि', 'Which app could you not live without?', 'कुन एपबिना तपाईं बस्न सक्नुहुन्न?'],
-            ['Business', 'व्यवसाय', 'What small business would you start tomorrow?', 'भोलि नै कुन सानो व्यवसाय सुरु गर्नुहुन्थ्यो?'],
-            ['Travel', 'यात्रा', 'Which place in Nepal surprised you the most?', 'नेपालको कुन ठाउँले तपाईंलाई चकित पार्‍यो?'],
-            ['Movies', 'चलचित्र', 'Which film can you watch again and again?', 'कुन चलचित्र बारम्बार हेर्न सक्नुहुन्छ?'],
-            ['Music', 'संगीत', 'Which song takes you back to school days?', 'कुन गीतले स्कुलका दिन सम्झाउँछ?'],
-            ['Food', 'खाना', 'Where are the best momos in the valley?', 'उपत्यकामा सबैभन्दा मीठो मम कहाँ पाइन्छ?'],
-            ['Life experiences', 'जीवनका अनुभव', 'What advice changed the way you live?', 'कुन सल्लाहले तपाईंको जीवन बदल्यो?'],
-            ['Random conversations', 'जे पनि गफ', 'Morning Chiya or evening Chiya, and why?', 'बिहानको चिया कि साँझको, किन?'],
-        ]);
 
         $features = [
             ['chiya_spots', 'Chiya Spots', 'Tea shops and cafes to meet at', 'live', true],
             ['chiya_menu', 'Chiya Menu', 'Tea varieties to explore', 'live', true],
-            ['guff_topics', 'Guff Topics', 'Easy conversation starters', 'live', true],
             ['group_chiya', 'Group Chiya', 'Group meetups (planned for a later release)', 'hidden', false],
         ];
         foreach ($features as $i => [$key, $name, $description, $status, $built]) {

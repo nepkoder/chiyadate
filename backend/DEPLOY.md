@@ -130,7 +130,7 @@ art() { sudo -u www-data php8.4 artisan "$@"; }
 ### A. Without demo data (for real people)
 
 ```bash
-art migrate --seed --force     # tables, teas, interests, topics, features
+art migrate --seed --force     # tables, teas, interests, features
 art chiya:admin                # makes the admin account; the same email again sets a new password
 art optimize
 ```
@@ -318,5 +318,18 @@ After every change in `backend/.env`: `art optimize && art queue:restart`.
 | Error 503 | `systemctl status php8.4-fpm`, or the site is still down: `art up` |
 | Error 521 or 526 from Cloudflare | Apache does not run, or the certificate is wrong |
 | Another site opens | `sudo apache2ctl -S`: is `chiya.fantasynepal.online` listed on port 443? Is the DNS address right? |
+| Profile photos are missing | See below |
 | Photos always wait for an admin | `journalctl -u photo-check -n 50`; is the key the same in both `.env` files? |
 | No push messages | `journalctl -u chiya-queue -n 50`, `art queue:failed` |
+
+**Profile photos are missing.** Uploads are stored in `backend/storage/app/public/profiles`. Make that folder writable for the web server, and make `public/storage` a link, not a copied folder:
+
+```bash
+cd /var/www/chiyadate/backend
+ls -ld public/storage storage/app/public/profiles      # the first line must start with "l" and show an arrow
+sudo chown -R www-data:www-data storage/app/public && sudo chmod -R ug+rwX storage/app/public
+[ -L public/storage ] || { mv public/storage ~/old-public-storage 2>/dev/null; php8.4 artisan storage:link; }
+sudo -u www-data test -w storage/app/public/profiles && echo "writable"
+```
+
+A photo that was never saved cannot come back: that person has to choose it again.

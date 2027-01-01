@@ -26,7 +26,7 @@ class SafetyController extends Controller
             'range' => $range,
             'average' => MeetupFeedback::query()->avg('rating'),
             'safe' => MeetupFeedback::query()->avg('felt_safe'),
-            'feedback' => MeetupFeedback::query()->with(['user.approvedPhoto', 'meetup.participants.approvedPhoto'])
+            'feedback' => MeetupFeedback::query()->with(['user.photos', 'meetup.participants.photos'])
                 ->when($show === 'unsafe', fn ($q) => $q->where('felt_safe', false))
                 ->when($show === 'low', fn ($q) => $q->where('rating', '<=', 2))
                 ->tap(fn ($q) => $this->whereInRange($q, 'created_at', $range))
@@ -50,7 +50,7 @@ class SafetyController extends Controller
             'repeated' => $repeated,
             'blocks' => Block::query()->select('blocks.*')
                 ->selectSub($count('blocked_id'), 'times_blocked')
-                ->with(['blocker.approvedPhoto', 'blocked' => fn ($q) => $q->with('approvedPhoto')->withCount('reports')])
+                ->with(['blocker.photos', 'blocked' => fn ($q) => $q->with('photos')->withCount('reports')])
                 ->when($repeated, fn ($q) => $q->whereIn('blocked_id', Block::query()->select('blocked_id')->groupBy('blocked_id')->havingRaw('count(*) > 1')))
                 ->latest('id')->paginate(25)->withQueryString(),
         ]);
@@ -64,7 +64,7 @@ class SafetyController extends Controller
             ->whereColumn('meetup_user.user_id', 'users.id')->whereColumn('meetup_feedback.user_id', '!=', 'users.id')->where('felt_safe', false);
 
         return view('admin.watch', [
-            'people' => User::query()->select('users.*')->with('approvedPhoto')->withCount(['reports', 'meetups'])
+            'people' => User::query()->select('users.*')->with('photos')->withCount(['reports', 'meetups'])
                 ->selectSub($unsafe, 'unsafe_count')
                 ->selectSub(Block::query()->selectRaw('count(*)')->whereColumn('blocked_id', 'users.id'), 'blocked_count')
                 ->selectSub(Meetup::query()->selectRaw('count(*)')->whereColumn('cancelled_by', 'users.id'), 'cancelled_count')

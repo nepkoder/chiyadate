@@ -254,7 +254,7 @@ class DemoSeeder extends Seeder
             'person' => ['create', 'create', 'discover', 'discover', null], 'create' => ['invitations', 'discover', null],
             'invitations' => ['invitation', 'invitation', 'my_chiya', 'discover', null], 'invitation' => ['my_chiya', 'invitations', 'person', null],
             'my_chiya' => ['meetup', 'discover', 'explore', null], 'meetup' => ['my_chiya', null, null],
-            'explore' => ['spots', 'teas', 'topics', 'profile', null], 'spots' => ['create', 'explore', null], 'teas' => ['explore', null], 'topics' => ['explore', null],
+            'explore' => ['spots', 'teas', 'profile', null], 'spots' => ['create', 'explore', null], 'teas' => ['explore', null],
             'profile' => ['edit_profile', 'personality', 'settings', 'privacy', 'discover', null], 'edit_profile' => ['profile', null], 'personality' => ['profile', null],
             'settings' => ['profile', null], 'privacy' => ['safety', 'profile', null], 'safety' => ['profile', null], 'notifications' => ['invitation', 'meetup', null],
         ];
@@ -295,7 +295,7 @@ class DemoSeeder extends Seeder
                             }
                         } elseif (mt_rand(1, 6) === 1) {
                             match ($screen) {
-                                'discover' => $add('filter', 'discover'), 'spots' => $add('map', 'spots'), 'topics' => $add('topic', 'topics'),
+                                'discover' => $add('filter', 'discover'), 'spots' => $add('map', 'spots'),
                                 'settings' => $add('theme', 'settings'), 'edit_profile' => $add('photo', 'edit_profile'), default => null,
                             };
                         }

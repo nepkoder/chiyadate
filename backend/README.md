@@ -67,7 +67,7 @@ Tests use the MySQL database `chiya_date_test`. Create it once, then run `php ar
 | --- | --- |
 | App API (`/api/v1`) | `routes/api.php`, `app/Http/Controllers/Api/V1` |
 | Looking around without an account (`/api/v1/guest`) | `GuestController`, `GuestPersonResource`, rules in `DiscoveryService` |
-| Feedback and questions from the app (`/api/v1/messages`) | `Api/V1/MessageController`, `SupportMessage`; read in the admin panel under Messages |
+| Contact us: questions from the app (`/api/v1/messages`) | `Api/V1/MessageController`, `SupportMessage`; read in the admin panel under Messages |
 | Admin pages | `routes/web.php`, `app/Http/Controllers/Admin`, `resources/views/admin` |
 | Rules for inviting and meeting | `app/Services`, limits in `config/chiya.php` |
 | Photo and face check, Approved / Review / Rejected | `PhotoService`, `PhotoScanner`, `app/Enums/Verification.php`; live pictures wait in `storage/app/private/selfies` until an admin has decided |

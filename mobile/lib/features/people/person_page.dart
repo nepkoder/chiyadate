@@ -11,6 +11,7 @@ import '../../core/services/push.dart';
 import '../../core/services/session.dart';
 import '../../core/theme/colors.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/photo_viewer.dart';
 import '../../data/models/models.dart';
 import '../../data/repositories/repositories.dart';
 import '../shell/shell_page.dart';
@@ -73,12 +74,28 @@ class _PersonPageState extends State<PersonPage> {
     final photoHeight = (MediaQuery.sizeOf(context).height * .42).clamp(240.0, 420.0);
 
     return Scaffold(
-      appBar: AppBar(actions: [PersonMenu(p, onBlocked: Get.back<void>)]),
+      appBar: AppBar(title: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis), actions: [PersonMenu(p, onBlocked: Get.back<void>)]),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(14, 0, 14, 20),
         child: PageWidth(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            LayoutBuilder(builder: (_, box) => Face(name: p.name, url: p.photoUrl, size: box.maxWidth, height: photoHeight, radius: 24)),
+            Semantics(
+              button: p.photoUrl != null, label: p.photoUrl == null ? null : 'view_photo'.tr,
+              child: GestureDetector(
+                onTap: p.photoUrl == null ? null : () => viewPhoto(context, name: p.name, url: p.photoUrl),
+                child: Stack(children: [
+                  LayoutBuilder(builder: (_, box) => Face(name: p.name, url: p.photoUrl, size: box.maxWidth, height: photoHeight, radius: 24)),
+                  if (p.photoUrl != null)
+                    const Positioned(
+                      right: 12, bottom: 12,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(color: Colors.black45, shape: BoxShape.circle),
+                        child: Padding(padding: EdgeInsets.all(9), child: Icon(LucideIcons.maximize2, size: 17, color: Colors.white)),
+                      ),
+                    ),
+                ]),
+              ),
+            ),
             const SizedBox(height: 14),
             Text(p.title, style: context.text.headlineMedium),
             if (p.bio != null) ...[const SizedBox(height: 10), Text(p.bio!, style: context.text.bodyLarge)],

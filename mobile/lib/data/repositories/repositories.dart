@@ -1,12 +1,11 @@
 import 'package:dio/dio.dart' show FormData, MultipartFile;
 
 import '../../core/network/api_client.dart';
-import '../../core/services/location.dart' show Place;
 import '../../core/utils/nepal_time.dart';
 import '../models/models.dart';
 
 /// Details we get from Google after a successful sign-in.
-typedef GoogleProfile = ({String email, String name, String? photoUrl, String id});
+typedef GoogleProfile = ({String email, String name, String id});
 
 class AccountRepository {
   AccountRepository(this._api);
@@ -17,7 +16,6 @@ class AccountRepository {
       'email': google.email,
       'name': google.name.isEmpty ? google.email.split('@').first : google.name,
       'google_id': google.id,
-      'photo_url': google.photoUrl,
     });
     return (token: data['token'] as String, me: Me.fromJson(data['user'] as Json), isNew: data['is_new'] as bool);
   }
@@ -31,8 +29,6 @@ class AccountRepository {
   Future<Me> savePreferences(Preferences p) async => Me.fromJson(await _api.put('me/preferences', p.toJson()) as Json);
 
   Future<Me> savePrivacy(Privacy p) async => Me.fromJson(await _api.put('me/privacy', p.toJson()) as Json);
-
-  Future<void> saveLocation(Place p) => _api.put('me/location', {'latitude': p.latitude, 'longitude': p.longitude});
 
   Future<Me> saveTeas(TeaChoices t) async => Me.fromJson(await _api.put('me/teas', t.toJson()) as Json);
 
@@ -171,8 +167,13 @@ class ContentRepository {
 
   Future<void> markNoticesRead() => _api.post('notifications/read');
 
-  Future<({int notices, int invitations, int meetups})> badges() async {
+  /// [invites] is how many new invitations may still be sent today, out of how many.
+  Future<({int notices, int invitations, int meetups, ({int left, int perDay})? invites})> badges() async {
     final data = await _api.get('badges');
-    return (notices: data['notifications'] as int, invitations: data['invitations'] as int, meetups: data['meetups'] as int? ?? 0);
+    final invites = data['invites'] as Json?;
+    return (
+      notices: data['notifications'] as int, invitations: data['invitations'] as int, meetups: data['meetups'] as int? ?? 0,
+      invites: invites == null ? null : (left: invites['left'] as int, perDay: invites['per_day'] as int),
+    );
   }
 }

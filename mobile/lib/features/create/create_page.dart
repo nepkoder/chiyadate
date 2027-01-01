@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/di.dart';
 import '../../app/routes.dart';
+import '../../core/network/api_exception.dart';
 import '../../core/services/pulse.dart';
 import '../../core/services/tracker.dart';
 import '../../core/theme/colors.dart';
@@ -46,6 +47,7 @@ class _CreatePageState extends State<CreatePage> {
   DateTime? _time;
   final _note = TextEditingController();
   int _index = 0;
+  ({int left, int perDay})? _invites; // null until the server said how many are left today
   bool _sent = false, _moving = false, _reviewed = false;
 
   _Step get _step => _steps[_index];
@@ -55,6 +57,17 @@ class _CreatePageState extends State<CreatePage> {
     super.initState();
     if (_person?.purposes case [final only]) _purpose = only; // nothing to ask
     _track();
+    _countInvites();
+  }
+
+  /// Better to know before filling in everything. The server checks it again when sending.
+  Future<void> _countInvites() async {
+    try {
+      final counts = await sl<ContentRepository>().badges();
+      if (mounted) setState(() => _invites = counts.invites);
+    } on ApiException {
+      // Sending will tell.
+    }
   }
 
   @override
@@ -133,6 +146,12 @@ class _CreatePageState extends State<CreatePage> {
   @override
   Widget build(BuildContext context) {
     if (_sent) return _Sent(_person!);
+    if (_invites case (left: 0, :final perDay)) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: StateView(anim: Anim.steam, title: 'invites_used'.tr, body: 'invites_used_body'.trParams({'count': Format.number(perDay)}), action: 'got_it'.tr, onAction: () => Navigator.pop(context)),
+      );
+    }
     return PopScope(
       canPop: _index == 0,
       onPopInvokedWithResult: (popped, _) {
@@ -186,6 +205,7 @@ class _CreatePageState extends State<CreatePage> {
   String? get _hint => switch (_step) {
         _Step.place => 'create_where_hint'.tr,
         _Step.note => 'create_note_hint'.tr,
+        _Step.review when _invites != null => 'invites_left'.trParams({'count': Format.number(_invites!.left)}),
         _ when widget.person != null && _step != _Step.review => widget.person!.title,
         _ => null,
       };

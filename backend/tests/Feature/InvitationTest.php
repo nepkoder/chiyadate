@@ -17,7 +17,7 @@ class InvitationTest extends TestCase
 
         $this->as($b)->getJson('/api/v1/invitations?box=received')->assertOk()
             ->assertJsonPath('data.0.person.name', 'Asha')->assertJsonPath('data.0.can_answer', true)->assertJsonPath('data.0.message', 'Chiya and books?');
-        $this->as($b)->getJson('/api/v1/badges')->assertJsonPath('data', ['notifications' => 1, 'invitations' => 1, 'meetups' => 0]);
+        $this->as($b)->getJson('/api/v1/badges')->assertJsonPath('data', ['notifications' => 1, 'invitations' => 1, 'meetups' => 0, 'invites' => ['left' => 5, 'per_day' => 5]]);
 
         // Bibek suggests another time, so now it is Asha's turn.
         $newTime = now()->addDays(3)->startOfHour();
@@ -124,12 +124,24 @@ class InvitationTest extends TestCase
 
     public function test_daily_limit(): void
     {
-        config(['chiya.invitations.per_day' => 2]);
         $a = $this->person('Asha');
-        $this->invite($a, $this->person('B'));
-        $this->invite($a, $this->person('C'));
-        $this->as($a)->postJson('/api/v1/invitations', ['person_id' => $this->person('D')->public_id, 'purpose' => 'friendship',
-            'starts_at' => now()->addDay()->toIso8601String(), 'venue_id' => $this->spot()])->assertTooManyRequests()->assertJsonPath('code', 'daily_limit');
+        $left = fn () => $this->as($a)->getJson('/api/v1/badges')->json('data.invites.left');
+        $one = fn () => $this->as($a)->postJson('/api/v1/invitations', ['person_id' => $this->person('Somebody')->public_id, 'purpose' => 'friendship',
+            'starts_at' => now()->addDays(2)->toIso8601String(), 'venue_id' => $this->spot()]);
+        $this->assertSame(5, $left());
+        for ($i = 0; $i < 5; $i++) {
+            $id = $one()->assertCreated()->json('data.id');
+        }
+        $this->assertSame(0, $left());
+        $one()->assertTooManyRequests()->assertJsonPath('code', 'daily_limit')->assertJsonPath('message', 'You can send 5 invitations a day. Please try again tomorrow.');
+
+        // Taking one back does not make room for another.
+        $this->as($a)->postJson("/api/v1/invitations/{$id}/withdraw")->assertOk();
+        $one()->assertTooManyRequests();
+
+        $this->travel(25)->hours();
+        $this->assertSame(5, $left());
+        $one()->assertCreated();
     }
 
     public function test_old_invitations_expire(): void

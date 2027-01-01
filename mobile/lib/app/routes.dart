@@ -8,7 +8,6 @@ import '../features/auth/splash_page.dart';
 import '../features/create/create_page.dart';
 import '../features/explore/spots_page.dart';
 import '../features/explore/teas_page.dart';
-import '../features/explore/topics_page.dart';
 import '../features/invitations/invitation_page.dart';
 import '../features/legal/legal_page.dart';
 import '../features/meetups/meetup_page.dart';
@@ -32,10 +31,10 @@ import 'member_gate.dart';
 abstract final class Routes {
   static const splash = '/', signIn = '/sign-in', setup = '/setup', verify = '/verify', faceScan = '/face-scan', shell = '/home';
   static const person = '/person', create = '/invite', invitation = '/invitation', meetup = '/meetup', notifications = '/notifications';
-  static const spots = '/spots', teas = '/teas', topics = '/topics';
+  static const spots = '/spots', teas = '/teas';
   static const editProfile = '/profile/edit', preferences = '/profile/preferences', personality = '/profile/personality';
   static const privacy = '/profile/privacy', safety = '/profile/safety', settings = '/profile/settings', help = '/profile/help';
-  static const feedback = '/profile/feedback', contact = '/profile/contact';
+  static const contact = '/profile/contact';
   static const legal = '/legal';
 
   static Route<dynamic> build(RouteSettings route) {
@@ -53,7 +52,6 @@ abstract final class Routes {
       notifications => () => const NotificationsPage(),
       spots => () => const SpotsPage(),
       teas => () => const TeasPage(),
-      topics => () => const TopicsPage(),
       editProfile => () => const EditProfilePage(),
       preferences => () => const PreferencesPage(),
       personality => () => const PersonalityPage(),
@@ -61,8 +59,7 @@ abstract final class Routes {
       safety => () => const SafetyPage(),
       settings => () => const SettingsPage(),
       help => () => const HelpPage(),
-      feedback => () => const MessagePage(MessageKind.feedback),
-      contact => () => const MessagePage(MessageKind.contact),
+      contact => () => const MessagePage(),
       legal => () => LegalPage(args! as Legal),
       _ => () => const SplashPage(),
     };

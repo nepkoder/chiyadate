@@ -16,6 +16,7 @@ import '../../core/widgets/paged_list.dart';
 import '../../data/models/models.dart';
 import '../../data/repositories/repositories.dart';
 import '../people/person_page.dart';
+import '../setup/profile_form.dart' show MyFace;
 import '../shell/shell_page.dart';
 import 'filter_sheet.dart';
 
@@ -52,13 +53,12 @@ class DiscoverPage extends StatelessWidget {
       if (next != null) people.apply(next);
     }
 
-    return PagedList<Person>(
+    final list = PagedList<Person>(
       controller: people, wideColumns: 2,
       builder: PersonCard.new,
       sample: PersonCard(Person(id: '', name: 'Sample Person', age: 27, bio: 'A short line about tea and hills', purposes: const [Purpose.friendship])),
       header: Column(children: [
-        const _TopBar(),
-        Padding(padding: const EdgeInsets.fromLTRB(14, 4, 14, 0), child: _Hero(onFind: openFilters)),
+        Padding(padding: const EdgeInsets.fromLTRB(14, 12, 14, 0), child: _Hero(onFind: openFilters)),
         const _Waiting(),
         Obx(() => sl<Session>().isVerified ? const SizedBox() : const Padding(padding: EdgeInsets.fromLTRB(14, 10, 14, 0), child: GuestNote())),
         Padding(
@@ -81,27 +81,55 @@ class DiscoverPage extends StatelessWidget {
         );
       }),
     );
+    return Column(children: [const _TopBar(), Expanded(child: list)]);
   }
 }
 
+/// Who is signed in, and the bell. Stays in place while the people below scroll.
 class _TopBar extends StatelessWidget {
   const _TopBar();
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(14, 6, 6, 4),
-        child: Row(children: [
-          Image.asset('assets/brand/logo.png', width: 38, height: 38, cacheWidth: 120, excludeFromSemantics: true),
-          const SizedBox(width: 10),
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 6, 6, 8),
+      decoration: BoxDecoration(color: c.page, border: Border(bottom: BorderSide(color: c.line))),
+      child: Obx(() {
+        final me = sl<Session>().me.value;
+        return Row(children: [
+          // The photo, name and email all open the Profile tab.
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('app_name'.tr, style: context.text.titleLarge?.copyWith(height: 1.1)),
-              Text('tagline'.tr, style: context.text.bodySmall),
-            ]),
+            child: Semantics(
+              button: true,
+              child: InkWell(
+                onTap: () => ShellController.to.open(4),
+                borderRadius: BorderRadius.circular(16),
+                child: Row(children: [
+                  if (me != null)
+                    MyFace(me, size: 46)
+                  else
+                    Container(
+                      width: 46, height: 46,
+                      decoration: BoxDecoration(color: c.warnBg, borderRadius: BorderRadius.circular(15)),
+                      child: Icon(LucideIcons.userRound, color: c.teaText),
+                    ),
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(me?.name ?? 'guest'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.titleMedium?.copyWith(height: 1.2)),
+                      Text(me?.email ?? 'tagline'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.bodySmall),
+                    ]),
+                  ),
+                ]),
+              ),
+            ),
           ),
-          Obx(() => sl<Session>().isMember ? BellButton(onTap: () => Get.toNamed<void>(Routes.notifications)) : TextButton(onPressed: ensureMember, child: Text(joinLabel))),
-        ]),
-      );
+          sl<Session>().isMember ? BellButton(onTap: () => Get.toNamed<void>(Routes.notifications)) : TextButton(onPressed: ensureMember, child: Text(joinLabel)),
+        ]);
+      }),
+    );
+  }
 }
 
 class _Hero extends StatelessWidget {
